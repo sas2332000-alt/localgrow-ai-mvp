@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json(
-        { error: 'Server par GEMINI_API_KEY missing hai.' },
+        { error: '[LIVE-V3] Server par GEMINI_API_KEY missing hai.' },
         { status: 500 }
       );
     }
@@ -38,6 +38,7 @@ CRITICAL RULES:
       'gemini-2.0-flash',
       'gemini-2.0-flash-lite',
       'gemini-1.5-flash',
+      'gemini-1.5-pro',
     ];
 
     try {
@@ -51,7 +52,8 @@ CRITICAL RULES:
             (m: any) =>
               Array.isArray(m.supportedGenerationMethods) &&
               m.supportedGenerationMethods.includes('generateContent') &&
-              m.name?.includes('gemini')
+              typeof m.name === 'string' &&
+              m.name.toLowerCase().includes('gemini')
           )
           .map((m: any) => m.name.replace('models/', ''));
 
@@ -102,7 +104,7 @@ CRITICAL RULES:
 
     if (lastError) {
       return NextResponse.json(
-        { error: `AI Error (${lastError})` },
+        { error: `[LIVE-V3] AI Error (${lastError})` },
         { status: 500 }
       );
     }
@@ -139,7 +141,7 @@ CRITICAL RULES:
     });
   } catch (err: any) {
     return NextResponse.json(
-      { error: err?.message || 'Unexpected server error' },
+      { error: `[LIVE-V3] ${err?.message || 'Unexpected server error'}` },
       { status: 500 }
     );
   }
