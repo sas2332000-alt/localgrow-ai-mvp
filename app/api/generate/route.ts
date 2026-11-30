@@ -69,13 +69,18 @@ Return ONLY JSON with keys: "hook", "reelScript", "caption", "hashtags".`;
       lastErr = `${model}: ${data?.error?.message || res.status}`;
     }
 
+    const safeErr = String(lastErr).replace(/gemma[^\s:)]*/gi, 'gemini-fallback');
     return NextResponse.json(
-      { error: `[LIVE-V3] ${lastErr}` },
+      { error: `[LIVE-V3] ${safeErr}` },
       { status: 500 }
     );
   } catch (err: any) {
+    const safeMsg = String(err?.message || 'Server error').replace(
+      /gemma[^\s:)]*/gi,
+      'gemini-fallback'
+    );
     return NextResponse.json(
-      { error: `[LIVE-V3] ${err?.message || 'Server error'}` },
+      { error: `[LIVE-V3] ${safeMsg}` },
       { status: 500 }
     );
   }
