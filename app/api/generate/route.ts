@@ -8,7 +8,7 @@ export async function POST(req: Request) {
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json(
-        { error: '[LIVE-V3] GEMINI_API_KEY missing' },
+        { error: 'Server par GEMINI_API_KEY missing hai.' },
         { status: 500 }
       );
     }
@@ -20,12 +20,43 @@ export async function POST(req: Request) {
     const style = tone || 'Friendly';
 
     const prompt = `Write engaging social media content in ${lang} for business "${shop}" (category: ${category || 'Retail'}, location: ${loc}, tone: ${style}) promoting "${item}".
-Return ONLY JSON with keys: "hook", "reelScript", "caption", "hashtags".`;
+Return ONLY valid JSON with exact keys: "hook", "reelScript", "caption", "hashtags".
+"hashtags" must be a single string of 5 relevant hashtags separated by spaces.`;
 
-    const models = ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'];
-    let lastErr = 'No model responded';
+    let modelsToTry: string[] = [];
 
-    for (const model of models) {
+    try {
+      const listResp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`
+      );
+      if (listResp.ok) {
+        const listJson = await listResp.json();
+        modelsToTry = (listJson.models || [])
+          .filter(
+            (m: any) =>
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              typeof m.name === 'string' &&
+              m.name.toLowerCase().includes('gemini')
+          )
+          .map((m: any) => m.name.replace('models/', ''));
+      }
+    } catch {}
+
+    if (modelsToTry.length === 0) {
+      modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+    }
+
+    // Prefer flash models first
+    modelsToTry.sort((a, b) => {
+      const aFlash = a.includes('flash') ? 0 : 1;
+      const bFlash = b.includes('flash') ? 0 : 1;
+      return aFlash - bFlash;
+    });
+
+    const errors: string[] = [];
+
+    for (const model of modelsToTry.slice(0, 6)) {
       const res = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
         {
@@ -36,25 +67,30 @@ Return ONLY JSON with keys: "hook", "reelScript", "caption", "hashtags".`;
           }),
         }
       );
+
       const data = await res.json();
+
       if (res.ok) {
-        const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const clean = raw
+        const rawText =
+          data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+        const cleaned = rawText
           .replace(/^```json\s*/i, '')
           .replace(/^```\s*/i, '')
           .replace(/\s*```$/i, '')
           .trim();
+
         let parsed: any;
         try {
-          parsed = JSON.parse(clean);
+          parsed = JSON.parse(cleaned);
         } catch {
           parsed = {
             hook: `${item} at ${shop}, ${loc}!`,
-            reelScript: clean,
-            caption: clean,
-            hashtags: `#${shop.replace(/\s+/g, '')} #${loc.replace(/\s+/g, '')}`,
+            reelScript: cleaned,
+            caption: cleaned,
+            hashtags: `#${shop.replace(/\s+/g, '')} #${loc.replace(/\s+/g, '')} #LocalBusiness`,
           };
         }
+
         return NextResponse.json({
           result: {
             hook: parsed.hook || '',
@@ -66,21 +102,17 @@ Return ONLY JSON with keys: "hook", "reelScript", "caption", "hashtags".`;
           },
         });
       }
-      lastErr = `${model}: ${data?.error?.message || res.status}`;
+
+      errors.push(`${model} (${res.status}): ${data?.error?.message || 'Failed'}`);
     }
 
-    const safeErr = String(lastErr).replace(/gemma[^\s:)]*/gi, 'gemini-fallback');
     return NextResponse.json(
-      { error: `[LIVE-V3] ${safeErr}` },
+      { error: `AI Error: ${errors.join(' | ')}` },
       { status: 500 }
     );
   } catch (err: any) {
-    const safeMsg = String(err?.message || 'Server error').replace(
-      /gemma[^\s:)]*/gi,
-      'gemini-fallback'
-    );
     return NextResponse.json(
-      { error: `[LIVE-V3] ${safeMsg}` },
+      { error: err?.message || 'Unexpected server error' },
       { status: 500 }
     );
   }
