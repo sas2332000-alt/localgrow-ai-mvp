@@ -20,8 +20,11 @@ export async function POST(req: Request) {
     const style = tone || 'Friendly';
 
     const prompt = `Write engaging social media content in ${lang} for business "${shop}" (category: ${category || 'Retail'}, location: ${loc}, tone: ${style}) promoting "${item}".
-Return ONLY valid JSON with exact keys: "hook", "reelScript", "caption", "hashtags".
-"hashtags" must be a single string of 5 relevant hashtags separated by spaces.`;
+Return ONLY valid JSON with exact non-empty keys:
+- "hook": catchy opening line
+- "reelScript": a complete 15-20 second short Instagram/YouTube Reel script with scene/voiceover lines in ${lang}
+- "caption": engaging post caption in ${lang}
+- "hashtags": a single string of 5 relevant hashtags separated by spaces`;
 
     let modelsToTry: string[] = [];
 
@@ -47,7 +50,6 @@ Return ONLY valid JSON with exact keys: "hook", "reelScript", "caption", "hashta
       modelsToTry = ['gemini-2.5-flash', 'gemini-2.0-flash'];
     }
 
-    // Prefer flash models first
     modelsToTry.sort((a, b) => {
       const aFlash = a.includes('flash') ? 0 : 1;
       const bFlash = b.includes('flash') ? 0 : 1;
@@ -79,7 +81,7 @@ Return ONLY valid JSON with exact keys: "hook", "reelScript", "caption", "hashta
           .replace(/\s*```$/i, '')
           .trim();
 
-        let parsed: any;
+        let parsed: any = {};
         try {
           parsed = JSON.parse(cleaned);
         } catch {
@@ -91,14 +93,31 @@ Return ONLY valid JSON with exact keys: "hook", "reelScript", "caption", "hashta
           };
         }
 
+        const hookText =
+          parsed.hook || parsed.reel_hook || `${item} - ${shop} (${loc})`;
+        const captionText =
+          parsed.caption || parsed.post_caption || `${item} available at ${shop}, ${loc}.`;
+        const rawScript =
+          parsed.reelScript ||
+          parsed.reel_script ||
+          parsed.script ||
+          parsed.videoScript ||
+          '';
+        const finalReelScript =
+          String(rawScript).trim() ||
+          `[0-3s] ${hookText}\n[3-12s] ${shop}, ${loc} madhil latest ${item} chi style aani quality dakhva.\n[12-15s] ${captionText}`;
+
+        const finalHashtags = Array.isArray(parsed.hashtags)
+          ? parsed.hashtags.join(' ')
+          : parsed.hashtags ||
+            `#${shop.replace(/\s+/g, '')} #${loc.replace(/\s+/g, '')} #${item.replace(/\s+/g, '')} #ReelIndia #ShopLocal`;
+
         return NextResponse.json({
           result: {
-            hook: parsed.hook || '',
-            reelScript: parsed.reelScript || '',
-            caption: parsed.caption || '',
-            hashtags: Array.isArray(parsed.hashtags)
-              ? parsed.hashtags.join(' ')
-              : parsed.hashtags || '',
+            hook: hookText,
+            reelScript: finalReelScript,
+            caption: captionText,
+            hashtags: finalHashtags,
           },
         });
       }
