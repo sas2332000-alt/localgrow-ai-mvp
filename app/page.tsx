@@ -228,21 +228,18 @@ const finalScript =
   r.reel_script ||
   `[0-3s] ${r.hook || ''}\n[3-15s] ${r.caption || ''}`;
 
-setOutput({
-  hook: r.hook || '',
-  script: finalScript,
-  caption: r.caption || '',
-  hashtags: r.hashtags || '',
-});
-const computedScript =
+const finalReelScript =
   r.reelScript ||
   r.reel_script ||
   r.script ||
-  `[0-3s] ${r.hook || ''}\n[3-15s] ${r.caption || ''}`;
+  finalScript ||
+  `${r.hook || ""} — ${r.caption || ""}`;
 
 setOutput({
-  ...r,
-  reelScript: computedScript,
+  hook: r.hook || "",
+  script: finalReelScript,
+  caption: r.caption || "",
+  hashtags: r.hashtags || "",
 });
       setContentCount((c) => c + 1);
       await saveGenerationToDB("reel_and_caption", topic, data.result);
