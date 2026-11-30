@@ -1,13 +1,4 @@
 "use client";
-<div className="content-piece">
-  <small>SHORT REEL SCRIPT</small>
-  <p style={{ whiteSpace: 'pre-line' }}>
-    {output.reelScript ||
-      output.reel_script ||
-      output.script ||
-      `[0-3s] ${output.hook || ''}\n[3-15s] ${output.caption || ''}`}
-  </p>
-</div>
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
