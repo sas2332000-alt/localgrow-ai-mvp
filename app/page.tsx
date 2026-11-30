@@ -221,7 +221,17 @@ export default function Home() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
-      setOutput(data.result);
+      const r = data.result || {};
+const computedScript =
+  r.reelScript ||
+  r.reel_script ||
+  r.script ||
+  `[0-3s] ${r.hook || ''}\n[3-15s] ${r.caption || ''}`;
+
+setOutput({
+  ...r,
+  reelScript: computedScript,
+});
       setContentCount((c) => c + 1);
       await saveGenerationToDB("reel_and_caption", topic, data.result);
     } catch (err: unknown) {
