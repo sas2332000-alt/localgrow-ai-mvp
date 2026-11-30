@@ -60,11 +60,11 @@ Return ONLY a valid JSON object (no markdown, no backticks) with these exact 4 k
 }`;
     }
 
-    const models = [
-      'gemini-3.0-flash',
-      'gemma-3-27b-it',
+    )const models = [
       'gemini-2.5-flash',
       'gemini-2.5-flash-lite',
+      'gemini-2.5-pro',
+      'gemma-3-27b-it',
     ];
 
     let data: any = null;
@@ -72,7 +72,7 @@ Return ONLY a valid JSON object (no markdown, no backticks) with these exact 4 k
 
     for (const model of models) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 15000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
       try {
         const bodyPayload: any = {
           contents: [{ parts: [{ text: systemPrompt }] }],
@@ -84,12 +84,11 @@ Return ONLY a valid JSON object (no markdown, no backticks) with these exact 4 k
         }
 
         const response = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
           {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey,
             },
             body: JSON.stringify(bodyPayload),
             signal: controller.signal,
@@ -101,7 +100,7 @@ Return ONLY a valid JSON object (no markdown, no backticks) with these exact 4 k
           lastError = '';
           break;
         }
-        lastError = data?.error?.message || lastError;
+        lastError = `${model}: ${data?.error?.message || response.status}`;
       } catch (e: any) {
         lastError = e?.name === 'AbortError' ? `${model} timed out` : e?.message || lastError;
       } finally {
@@ -110,12 +109,10 @@ Return ONLY a valid JSON object (no markdown, no backticks) with these exact 4 k
     }
 
     if (lastError) {
-      const shop = businessName || 'Our Store';
-      const loc = city || 'Gargoti';
-      if (mode === 'planner') {
-        return NextResponse.json({
-          plan: `Week 1: Announce ${shop} Weekend New Arrivals on WhatsApp Status & Instagram Reels.\nWeek 2: Share customer lookbook & festive styling tips in ${loc}.\nWeek 3: Run limited-time bundle offer for repeat buyers.\nWeek 4: Collect Google Reviews & share top-selling outfits.`,
-        });
+      return NextResponse.json(
+        { error: `AI Error (${lastError})` },
+        { status: 500 }
+      );
       }
       return NextResponse.json({
         result: {
