@@ -222,6 +222,18 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
       const r = data.result || {};
+const finalScript =
+  r.script ||
+  r.reelScript ||
+  r.reel_script ||
+  `[0-3s] ${r.hook || ''}\n[3-15s] ${r.caption || ''}`;
+
+setOutput({
+  hook: r.hook || '',
+  script: finalScript,
+  caption: r.caption || '',
+  hashtags: r.hashtags || '',
+});
 const computedScript =
   r.reelScript ||
   r.reel_script ||
