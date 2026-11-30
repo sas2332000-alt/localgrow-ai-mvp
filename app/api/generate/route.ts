@@ -3,16 +3,9 @@ import { NextResponse } from 'next/server';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const {
-      businessName,
-      category,
-      topic,
-      location,
-      language,
-      tone,
-    } = body;
+    const { businessName, category, topic, location, language, tone } = body;
 
-    const apiKey = process.env.GEMINI_API_KEY;
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json(
         { error: 'Server par GEMINI_API_KEY missing hai.' },
@@ -35,42 +28,58 @@ Generate completely original, fresh, engaging social media content in ${lang} fo
 - Tone: ${style}
 
 CRITICAL RULES:
-1. Write specifically about "${item}"—do NOT use generic weekend arrival filler if the user asked about a specific product or offer.
+1. Write specifically about "${item}"—do NOT use generic filler.
 2. Return ONLY valid JSON with exact keys: "hook", "reelScript", "caption", "hashtags".
 3. "hashtags" must be a single string of 5 relevant hashtags separated by spaces.
 4. Do not wrap in markdown code fences.`;
 
-    const models = [
+    let candidateModels = [
       'gemini-2.5-flash',
-      'gemini-2.5-flash-lite',
-      'gemini-2.5-pro',
-      'gemma-3-27b-it',
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite',
+      'gemini-1.5-flash',
     ];
+
+    try {
+      const listRes = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`
+      );
+      if (listRes.ok) {
+        const listData = await listRes.json();
+        const available = (listData.models || [])
+          .filter(
+            (m: any) =>
+              Array.isArray(m.supportedGenerationMethods) &&
+              m.supportedGenerationMethods.includes('generateContent') &&
+              m.name?.includes('gemini')
+          )
+          .map((m: any) => m.name.replace('models/', ''));
+
+        if (available.length > 0) {
+          const sorted = [
+            ...available.filter((n: string) => n.includes('flash')),
+            ...available.filter((n: string) => !n.includes('flash')),
+          ];
+          candidateModels = Array.from(new Set([...sorted, ...candidateModels]));
+        }
+      }
+    } catch {}
 
     let data: any = null;
     let lastError = 'Google API rejected the request';
 
-    for (const model of models) {
+    for (const model of candidateModels.slice(0, 6)) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 20000);
       try {
-        const bodyPayload: any = {
-          contents: [{ parts: [{ text: systemPrompt }] }],
-        };
-        if (model.includes('2.5')) {
-          bodyPayload.generationConfig = {
-            thinkingConfig: { thinkingBudget: 0 },
-          };
-        }
-
         const response = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
           {
             method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(bodyPayload),
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: systemPrompt }] }],
+            }),
             signal: controller.signal,
           }
         );
