@@ -97,10 +97,6 @@ const posterTemplates = [
 
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
-  if (tpl.id.includes("festive") || tpl.id.includes("gudi") || tpl.id.includes("diwali")) {
-    const festive = posterThemes.find((t) => t.name === "Festive Orange");
-    if (festive) setPosterTheme(festive);
-  }
 }
 }
 
