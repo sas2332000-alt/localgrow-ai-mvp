@@ -97,7 +97,6 @@ const posterTemplates = [
 
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
-  setPosterOffer(tpl.offer);
   setPosterData({
     badge: tpl.badge,
     headline: tpl.headline,
