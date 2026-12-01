@@ -3,8 +3,9 @@ import { NextResponse } from 'next/server';
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { businessName, category, topic, location, language, tone } = body;
-
+    const { businessName, category, topic, location, language, tone, mode, goal } = body;
+    const isPlanner = mode === "planner";
+    const planGoal = goal || "Grow local business & customer visits";
     const apiKey = process.env.GEMINI_API_KEY?.trim();
     if (!apiKey) {
       return NextResponse.json(
@@ -19,10 +20,13 @@ export async function POST(req: Request) {
     const item = topic || 'New Collection';
     const style = tone || 'Friendly';
 
-    const prompt = `Write engaging social media content in ${lang} for business "${shop}" (category: ${category || 'Retail'}, location: ${loc}, tone: ${style}) promoting "${item}".
-Return ONLY valid JSON with exact non-empty keys:
+    const prompt = isPlanner
+      ? `Create a detailed 30-day marketing action plan in ${lang} for business "${shop}" (category: ${category || 'Retail'}, location: ${loc}, goal: ${planGoal}, tone: ${style}).
+organize it clearly into Week 1, Week 2, Week 3, and Week 4 with practical daily/weekly marketing ideas, local promotions, WhatsApp/Instagram content ideas, and customer retention steps. Return plain text or markdown clearly.`
+      : `Write engaging social media content in ${lang} for business "${shop}" (category: ${category || "Retail"}, topic: ${item}, tone: ${style}).
+Return ONLY valid JSON with exact non-empty keys:      
 - "hook": catchy opening line
-- "reelScript": a complete 15-20 second short Instagram/YouTube Reel script with scene/voiceover lines in ${lang}
+- "reelScript": a complete 15-30 second short Instagram/YouTube Reel script with scene/voiceover lines in ${lang}
 - "caption": engaging post caption in ${lang}
 - "hashtags": a single string of 5 relevant hashtags separated by spaces`;
 
@@ -75,6 +79,12 @@ Return ONLY valid JSON with exact non-empty keys:
       if (res.ok) {
         const rawText =
           data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '';
+        if (isPlanner) {
+          return NextResponse.json({
+            plan: rawText,
+            result: {plan: rawText, text: rawText },
+          });
+        }
         const cleaned = rawText
           .replace(/^```json\s*/i, '')
           .replace(/^```\s*/i, '')
