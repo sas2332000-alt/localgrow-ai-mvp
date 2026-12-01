@@ -272,7 +272,12 @@ if (!res.ok) throw new Error(data.error || "Failed to generate plan");
       const generatedPlan =
   data.plan ||
   data.marketingPlan ||
+  data.output ||
+  data.content ||
+  data.response ||      
   data.result?.plan ||
+  data.result?.marketingPlan ||
+  data.result?.content ||
   data.result?.text ||
   (typeof data.result === "string" ? data.result : "") ||
   (typeof data === "string" ? data : "");
