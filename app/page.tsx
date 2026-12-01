@@ -376,6 +376,37 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
     canvas.width = 1080;
     canvas.height = 1080;
     const ctx = canvas.getContext("2d");
+    function buildPosterShareText() {
+  return `${posterBadge}: ${posterData.headline}\n${posterData.subtext}\n${posterData.cta} (${city || ""}${phone ? ` | ${phone}` : ""})`;
+}
+
+function shareCaption() {
+  return `${posterBadge} — ${posterData.headline}\n${posterData.subtext}\n${posterData.cta}`;
+}
+
+function handleShareWhatsAppText() {
+  const text = encodeURIComponent(buildPosterShareText());
+  window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+}
+
+async function handleSharePosterImage() {
+  const shareText = buildPosterShareText();
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: posterData.headline || "Poster",
+        text: shareText,
+      });
+      return;
+    }
+  } catch {
+    // Fallback to PNG download + WhatsApp share
+  }
+  downloadPosterPNG();
+  handleShareWhatsAppText();
+}
+
+async function handleCopyForInstagram() {
     if (!ctx) return;
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
@@ -625,37 +656,7 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
               </div>
             </div>
           )}
-          function buildPosterShareText() {
-  return `${posterBadge}: ${posterData.headline}\n${posterData.subtext}\n${posterData.cta} (${city || ""}${phone ? ` | ${phone}` : ""})`;
-}
-
-function shareCaption() {
-  return `${posterBadge} — ${posterData.headline}\n${posterData.subtext}\n${posterData.cta}`;
-}
-
-function handleShareWhatsAppText() {
-  const text = encodeURIComponent(buildPosterShareText());
-  window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
-}
-
-async function handleSharePosterImage() {
-  const shareText = buildPosterShareText();
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: posterData.headline || "Poster",
-        text: shareText,
-      });
-      return;
-    }
-  } catch {
-    // Fallback to PNG download + WhatsApp share
-  }
-  downloadPosterPNG();
-  handleShareWhatsAppText();
-}
-
-async function handleCopyForInstagram() {
+          
   const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
   try {
     await navigator.clipboard.writeText(igText);
