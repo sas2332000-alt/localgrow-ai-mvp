@@ -656,7 +656,7 @@ async function handleCopyForInstagram() {
               </div>
             </div>
           )}
-          
+  async function handleCopyForInstagram() {        
   const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
   try {
     await navigator.clipboard.writeText(igText);
