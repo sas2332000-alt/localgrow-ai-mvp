@@ -97,12 +97,12 @@ const posterTemplates = [
 
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
-  setPosterData({
-    badge: tpl.badge,
-    headline: tpl.headline,
-    subtext: tpl.subtext,
-    cta: tpl.cta,
-  });
+  if (tpl.themensme) {
+    const matchedTheme = posterThemes.find((t) => t.name === tpl.themeName);
+    if (matchedTheme) {
+      setPosterTheme(matchedTheme);
+    }
+  }
 }
 
   // Check Login Session on Load
@@ -376,11 +376,11 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
     canvas.height = 1080;
     const ctx = canvas.getContext("2d");
     function buildPosterShareText() {
-  return `${posterBadge}: ${posterData.headline}\n${posterData.subtext}\n${posterData.cta} (${city || ""}${phone ? ` | ${phone}` : ""})`;
+  return `${posterBadge} (${posterTheme.name})\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
 }
 
 function shareCaption() {
-  return `${posterBadge} — ${posterData.headline}\n${posterData.subtext}\n${posterData.cta}`;
+  return `${posterBadge} — ${posterTheme.name}\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
 }
 
 function handleShareWhatsAppText() {
@@ -393,7 +393,7 @@ async function handleSharePosterImage() {
   try {
     if (navigator.share) {
       await navigator.share({
-        title: posterData.headline || "Poster",
+        title: posterBadge || "Poster",
         text: shareText,
       });
       return;
