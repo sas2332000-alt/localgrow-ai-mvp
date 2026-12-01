@@ -283,7 +283,7 @@ if (!generatedPlan) {
 
 setMarketingPlan(generatedPlan);
 setContentCount((c) => c + 1);
-await saveGenerationToDb("30_day_plan", goal, { plan: generatedPlan });
+await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
 } catch (err: unknown) {
   setMarketingPlan(
     err instanceof Error ? err.message : "Failed to generate plan"
