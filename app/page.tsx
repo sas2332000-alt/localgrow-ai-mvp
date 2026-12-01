@@ -97,7 +97,6 @@ const posterTemplates = [
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
 }
-}
 
   // Check Login Session on Load
   useEffect(() => {
