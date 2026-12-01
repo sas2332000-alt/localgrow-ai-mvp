@@ -405,6 +405,17 @@ async function handleSharePosterImage() {
   downloadPosterPNG();
   handleShareWhatsAppText();
 }
+    async function handleCopyForInstagram() {        
+  const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
+  try {
+    await navigator.clipboard.writeText(igText);
+    setCopiedForIg(true);
+    setTimeout(() => setCopiedForIg(false), 2500);
+  } catch {
+    // Ignore clipboard error if blocked
+  }
+  downloadPosterPNG();
+}
 
 async function handleCopyForInstagram() {
     if (!ctx) return;
@@ -656,17 +667,7 @@ async function handleCopyForInstagram() {
               </div>
             </div>
           )}
-  async function handleCopyForInstagram() {        
-  const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
-  try {
-    await navigator.clipboard.writeText(igText);
-    setCopiedForIg(true);
-    setTimeout(() => setCopiedForIg(false), 2500);
-  } catch {
-    // Ignore clipboard error if blocked
-  }
-  downloadPosterPNG();
-}
+  
           <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
   {posterTemplates.map((tpl) => (
     <button
