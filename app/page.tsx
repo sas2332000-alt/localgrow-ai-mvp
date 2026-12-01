@@ -52,15 +52,59 @@ export default function Home() {
   const [marketingPlan, setMarketingPlan] = useState("");
 
   // Poster Studio States
-  const [posterOffer, setPosterOffer] = useState("Weekend Special: Flat 20% Off on Men's Wear");
-  const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
-  const [posterLoading, setPosterLoading] = useState(false);
-  const [posterData, setPosterData] = useState({
-    badge: "SPECIAL OFFER",
+  const [posterRatio, setPosterRatio] = useState<"1:1" | "9:16">("1:1");
+const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
+const [copiedForIg, setCopiedForIg] = useState(false);
+
+const posterTemplates = [
+  {
+    id: "flat-sale",
+    label: "Flat Sale",
+    badge: "FLAT 20% OFF",
+    offer: "Weekend Dhamaka: Flat 20% Off on New Collection",
     headline: "FLAT 20% OFF!",
-    subtext: "नवीन स्टायलिश कलेक्शन आता आपल्या दुकानात उपलब्ध.",
-    cta: "आजच दुकानाला भेट द्या!",
+    subtext: "Fresh trendy collection now available in store.",
+    cta: "Visit Store Today",
+  },
+  {
+    id: "new-arrival",
+    label: "New Arrival",
+    badge: "NEW STOCK",
+    offer: "Just Arrived: Latest Trendy Collection",
+    headline: "NEW ARRIVAL ALERT!",
+    subtext: "Exclusive designs just landed — grab your favorite pick.",
+    cta: "Shop Fresh Stock",
+  },
+  {
+    id: "festive-diwali",
+    label: "Diwali / Festive",
+    badge: "FESTIVE SPECIAL",
+    offer: "Festive Celebration Offer: Special Combo & Discounts",
+    headline: "SHUBH FESTIVE OFFER!",
+    subtext: "Celebrate the festival in style with special family deals.",
+    cta: "Celebrate With Us",
+  },
+  {
+    id: "gudi-eid",
+    label: "Gudi Padwa / Eid",
+    badge: "SEASON SPECIAL",
+    offer: " auspicious Season Special: Extra Savings for You",
+    headline: "FESTIVE DHAMAKA!",
+    subtext: "Make your occasion memorable with our special collection.",
+    cta: "Visit Today",
+  },
+];
+
+function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
+  setPosterBadge(tpl.badge);
+  setPosterOffer(tpl.offer);
+  setPosterData({
+    badge: tpl.badge,
+    headline: tpl.headline,
+    subtext: tpl.subtext,
+    cta: tpl.cta,
   });
+}
 
   // Check Login Session on Load
   useEffect(() => {
@@ -581,6 +625,81 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
               </div>
             </div>
           )}
+          function buildPosterShareText() {
+  return `${posterBadge}: ${posterData.headline}\n${posterData.subtext}\n${posterData.cta} (${city || ""}${phone ? ` | ${phone}` : ""})`;
+}
+
+function shareCaption() {
+  return `${posterBadge} — ${posterData.headline}\n${posterData.subtext}\n${posterData.cta}`;
+}
+
+function handleShareWhatsAppText() {
+  const text = encodeURIComponent(buildPosterShareText());
+  window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+}
+
+async function handleSharePosterImage() {
+  const shareText = buildPosterShareText();
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: posterData.headline || "Poster",
+        text: shareText,
+      });
+      return;
+    }
+  } catch {
+    // Fallback to PNG download + WhatsApp share
+  }
+  downloadPosterPNG();
+  handleShareWhatsAppText();
+}
+
+async function handleCopyForInstagram() {
+  const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
+  try {
+    await navigator.clipboard.writeText(igText);
+    setCopiedForIg(true);
+    setTimeout(() => setCopiedForIg(false), 2500);
+  } catch {
+    // Ignore clipboard error if blocked
+  }
+  downloadPosterPNG();
+}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+  {posterTemplates.map((tpl) => (
+    <button
+      key={tpl.id}
+      type="button"
+      className="chip-btn"
+      onClick={() => applyPosterTemplate(tpl)}
+    >
+      {tpl.label}
+    </button>
+  ))}
+</div>
+
+<div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
+  <button type="button" className="chip-btn" onClick={() => setPosterRatio("1:1")}>
+    1:1 Square (Feed / WA)
+  </button>
+  <button type="button" className="chip-btn" onClick={() => setPosterRatio("9:16")}>
+    9:16 Story / WA Status
+  </button>
+</div>
+          <div style={{ display: "grid", gap: "8px", marginTop: "10px" }}>
+  <button className="primary-btn full" onClick={downloadPosterPNG}>
+    Download Poster (PNG)
+  </button>
+  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+    <button type="button" className="secondary-btn" onClick={handleSharePosterImage}>
+      WA Status / Share
+    </button>
+    <button type="button" className="secondary-btn" onClick={handleCopyForInstagram}>
+      {copiedForIg ? "IG Text Copied + PNG!" : "Instagram Post / Story"}
+    </button>
+  </div>
+</div>
 
           {active === "Marketing Planner" && <div className="studio-layout"><div className="panel form-panel"><div className="panel-head"><div><h3><CalendarDays size={19}/> 30-Day AI Planner</h3><p>Custom growth roadmap for {business}.</p></div><span className="beta-pill">LIVE AI</span></div><label>Business name</label><input value={business} onChange={e => setBusiness(e.target.value)}/><label>City / area</label><input value={city} onChange={e => setCity(e.target.value)}/><label>Main business goal</label><select value={goal} onChange={e => setGoal(e.target.value)}><option>Bring more customers to my shop</option><option>Increase online enquiries</option><option>Promote new products</option><option>Build social media followers</option></select><label>Plan language</label><select value={language} onChange={e => setLanguage(e.target.value)}><option>Marathi</option><option>Hindi</option><option>English</option><option>Marathi + English</option></select><button className="primary-btn full" onClick={handleGeneratePlan} disabled={planLoading}>{planLoading ? "Building 30-Day Plan..." : "Generate 30-Day Marketing Plan"}</button></div><div className="panel output-panel"><div className="panel-head"><div><h3>Your 4-Week Action Plan</h3><p>Step-by-step weekly tasks for local growth.</p></div></div>{marketingPlan ? <div className="generated"><div className="content-piece"><p style={{whiteSpace:"pre-line", lineHeight: "1.6"}}>{marketingPlan}</p></div><button className="outline-btn" onClick={() => { navigator.clipboard?.writeText(marketingPlan); alert("Plan copied!"); }}>Copy 30-Day Plan</button></div> : <div className="empty-preview"><div className="empty-art"><CalendarDays size={31}/></div><b>No marketing plan yet</b><p>Click the button on the left to generate a custom 30-day plan for {business}.</p></div>}</div></div>}
 
