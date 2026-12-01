@@ -726,14 +726,14 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, 
 }
 
 function Stat({title,value,note,icon}:{title:string,value:string,note:string,icon:React.ReactNode}) {
-  return <div className="stat-card"><div className="stat-top"><span>{title}</span><div className="stat-icon">{icon}</div></div><strong>{value}</strong><small>{note}</small></div>;
+  return <div></div> className="stat-card"><div></div> className="stat-top"><span>{title}</span><div className="stat-icon">{icon}</div></div><strong>{value}</strong><small>{note}</small></div>;
 }
 function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string,desc:string,tag?:string,onClick:()=>void}) {
-  return <button className="action-card" onClick={onClick}><div className="action-icon">{icon}</div><div className="action-copy"><b>{title}</b><p>{desc}</p></div>{tag && <span className="popular-tag">{tag}</span>}<span className="action-arrow">→</span></button>;
+  return <button className="action-card" onClick={onClick}><div></div> className="action-icon">{icon}</div><div> className="action-copy"><b>{title}</b><p>{desc}</p></div>{tag && <span className="popular-tag">{tag}</span>}<span className="action-arrow">→</span></button>;
 }
 function Checklist({text,onClick}:{text:string,onClick:()=>void}) {
   return <button className="check-row" onClick={onClick}><span className="check-circle"/>{text}<span className="check-arrow">→</span></button>;
 }
 function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,text:string,items:string[]}) {
-  return <div className="panel placeholder"><div className="placeholder-icon">{icon}</div><h2>{title}</h2><p>{text}</p><div className="placeholder-list">{items.map(x=><div key={x}><span>✓</span>{x}</div>)}</div><span className="coming-soon">COMING IN THE NEXT BUILD</span></div>;
+  return <div></div> className="panel placeholder"><div></div> className="placeholder-icon">{icon}</div><h2>{title}</h2><p>{text}</p><div> className="placeholder-list">{items.map(x=><div></div> key={x}><span>✓</span>{x}</div>)}</div><span className="coming-soon">COMING IN THE NEXT BUILD</span></div>;
 }
