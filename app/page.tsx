@@ -742,4 +742,3 @@ function Checklist({text,onClick}:{text:string,onClick:()=>void}) {
 function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,text:string,items:string[]}) {
   return <div className="panel placeholder"><div className="placeholder-icon">{icon}</div><h2>{title}</h2><p>{text}</p><div className="placeholder-list">{items.map(x=><div key={x}><span>✓</span>{x}</div>)}</div><span className="coming-soon">COMING IN THE NEXT BUILD</span></div>;
 }
-}
