@@ -97,6 +97,7 @@ const posterTemplates = [
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
 }
+  
  // Check Login Session on Load
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
