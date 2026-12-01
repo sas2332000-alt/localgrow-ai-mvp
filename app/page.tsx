@@ -92,7 +92,7 @@ const posterTemplates = [
     headline: "FESTIVE DHAMAKA!",
     subtext: "Make your occasion memorable with our special collection.",
     cta: "Visit Today",
-  },
+  ],
 
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
