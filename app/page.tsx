@@ -267,16 +267,28 @@ setOutput({
           goal,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong");
-      setMarketingPlan(data.plan);
-      setContentCount((c) => c + 1);
-      await saveGenerationToDB("30_day_plan", goal, { plan: data.plan });
-    } catch (err: unknown) {
-      setMarketingPlan(err instanceof Error ? err.message : "Failed to generate plan");
-    } finally {
-      setPlanLoading(false);
-    }
+      const generatedPlan =
+  data.plan ||
+  data.marketingPlan ||
+  data.result?.plan ||
+  data.result?.text ||
+  (typeof data.result === "string" ? data.result : "") ||
+  (typeof data === "string" ? data : "");
+
+if (!generatedPlan) {
+  throw new Error("Plan response empty aaya hai.");
+}
+
+setMarketingPlan(generatedPlan);
+setContentCount((c) => c + 1);
+await saveGenerationToDb("30_day_plan", goal, { plan: generatedPlan });
+} catch (err: unknown) {
+  setMarketingPlan(
+    err instanceof Error ? err.message : "Failed to generate plan"
+  );
+} finally {
+  setPlanLoading(false);
+}
   }
 
   async function handleGeneratePoster() {
