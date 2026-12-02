@@ -738,7 +738,7 @@ function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string
     <button className="action-card" onClick={onClick}>
        <div className="action-icon">{icon}</div>
        <div>
-       <div className="action-title">{title}{tag && <span>{tag}</span>}<div>
+       <div className="action-title">{title}{tag && <span>{tag}</span>}</div>
        <p>{desc}</p>
      </div>
    </button>
