@@ -736,14 +736,14 @@ function Stat({title,value,note,icon}:{title:string,value:string,note:string,ico
 function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string,desc:string,tag?:string,onClick:()=>void}) {
   return (
     <button className="action-card" onClick={onClick}>
-      <div className="action-icon">{icon}</div>
-      <div>
-        <div className="action-title">{title}{tag && <span>{tag}</span>}<div>
-        <p>{desc}</p>
-        </div>
-        </button>
-       ); 
-     }
+       <div className="action-icon">{icon}</div>
+       <div>
+       <div className="action-title">{title}{tag && <span>{tag}</span>}<div>
+       <p>{desc}</p>
+     </div>
+   </button>
+  ); 
+}
 function Checklist({text,onClick}:{text:string,onClick:()=>void}) {
   return <button className="check-row" onClick={onClick}><span className="check-circle"/>{text}<span className="check-arrow">→</span></button>;
 }
