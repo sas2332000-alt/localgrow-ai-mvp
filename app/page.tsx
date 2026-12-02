@@ -563,7 +563,7 @@ async function drawPosterCanvas() {
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><CircleHelp size={18}/></div><b>Need a hand?</b><p>Our growth team can help you get started.</p><button onClick={() => alert("Support enquiry will be enabled in the next build.")}>Contact support</button></div>
           <button className="nav-item" onClick={handleLogout}><LogOut size={18}/>Logout</button>
-          <div className="profile"><div className="profile-avatar">{user.email?.[0]?.toUpperCase() || "S"}</div><span>{user.email?.split("@")[0] || "User"}</span></div>
+          <div className="profile"><div className="profile-avatar">{user.email?.[0]?.toUpperCase() || "S"}</div></div>
       </aside>
           
       {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
