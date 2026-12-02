@@ -729,6 +729,9 @@ function Stat({title,value,note,icon}:{title:string,value:string,note:string,ico
   return (
     <div className="stat-card">
       <div className="stat-top"><span>{title}</span><div className="stat-icon">{icon}</div></div>
+      <strong>{value}</strong>
+    </div>
+  );
 }
 function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string,desc:string,tag?:string,onClick:()=>void}) {
   return <button className="action-card" onClick={onClick}><div></div> className="action-icon">{icon}</div><div> className="action-copy"><b>{title}</b><p>{desc}</p></div>{tag && <span className="popular-tag">{tag}</span>}<span className="action-arrow">→</span></button>;
