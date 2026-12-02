@@ -413,7 +413,7 @@ async function handleSharePosterImage() {
   downloadPosterPNG();
 }
 
-async function handleCopyForInstagram() {
+async function drawPosterCanvas() {
     if (!ctx) return;
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
