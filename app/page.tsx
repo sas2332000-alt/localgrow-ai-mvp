@@ -54,6 +54,7 @@ export default function Home() {
   // Poster Studio States
   const [posterRatio, setPosterRatio] = useState<"1:1" | "9:16">("1:1");
 const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
+const [posterOffer, setPosterOffer] = useState("");  
 const [copiedForIg, setCopiedForIg] = useState(false);
 const [posterLoading, setPosterLoading] = useState(false);
 const posterTemplates = [
