@@ -554,7 +554,7 @@ async function drawPosterCanvas() {
   ];
 
   return (
-    <main className="shell">
+    <main className="shell"><h1>HELLO TEST</h1>
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
   <div className="brand">
     <div className="brand-mark"><Sparkles size={21} /></div>
