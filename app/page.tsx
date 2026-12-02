@@ -55,7 +55,7 @@ export default function Home() {
   const [posterRatio, setPosterRatio] = useState<"1:1" | "9:16">("1:1");
 const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
 const [copiedForIg, setCopiedForIg] = useState(false);
-
+const [posterLoading, setPosterLoading] = useState(false);
 const posterTemplates = [
   {
     id: "flat-sale",
