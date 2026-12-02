@@ -748,5 +748,9 @@ function Checklist({text,onClick}:{text:string,onClick:()=>void}) {
   return <button className="check-row" onClick={onClick}><span className="check-circle"/>{text}<span className="check-arrow">→</span></button>;
 }
 function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,text:string,items:string[]}) {
-  return <div></div> className="panel placeholder"><div></div> className="placeholder-icon">{icon}</div><h2>{title}</h2><p>{text}</p><div> className="placeholder-list">{items.map(x=><div></div> key={x}><span>✓</span>{x}</div>)}</div><span className="coming-soon">COMING IN THE NEXT BUILD</span></div>;
+  return (
+    <div className="panel placeholder">
+      <div className="placeholder-icon">{icon}</div>
+      <h2>{title}</h2>
+      <p>{text}</p>
 }
