@@ -758,7 +758,7 @@ function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,
       <p>{text}</p>
       {items.length > 0 && (
         <ul className="placeholder-list">
-          {itemes.map((item) => (
+          {items.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
