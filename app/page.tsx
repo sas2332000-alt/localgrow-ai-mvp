@@ -136,7 +136,7 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
 
       if (biz) {
         setBusinessId(biz.id);
-        setBusiness(biz.name);
+        setBusiness(biz.name || "My Shop");
         setCategory(biz.category);
         setCity(biz.city);
         if (biz.goal) setGoal(biz.goal);
@@ -558,8 +558,8 @@ async function drawPosterCanvas() {
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand"><div className="brand-mark"><Sparkles size={21}/></div><div><b>LocalGrow<span> AI</span></b><small>LOCAL BUSINESS GROWTH</small></div><button className="mobile-close" onClick={() => setMobileOpen(false)}><X size={19}/></button></div>
         <div className="workspace-label">WORKSPACE</div>
-        <div className="business-switch"><div className="business-avatar">{business.slice(0, 2).toUpperCase()}</div><div><b>{business}</b><small>{city}, Maharashtra</small></div><ChevronDown size={16}/></div>
-        <nav>{nav.map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${active === item.name ? "selected" : ""}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><Icon size={18}/>{item.name}{(item.name === "AI Content Studio" || item.name === "Poster Studio") && <span className="new-tag">AI</span>}</button>; })}</nav>
+        <div className="business-switch"><div className="business-avatar">{business || "LG").slice(0, 2).toUpperCase()}</div><div><b>{business}</b><small>{city}, Maharashtra</small></div><ChevronDown size={16}/></div>
+        <nav>{nav || [].map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${active === item.name ? "selected" : ""}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><Icon size={18}/>{item.name}{(item.name === "AI Content Studio" || item.name === "Poster Studio") && <span className="new-tag">AI</span>}</button>; })}</nav>
         <div className="sidebar-bottom">
           <div className="help-card"><div className="help-icon"><CircleHelp size={18}/></div><b>Need a hand?</b><p>Our growth team can help you get started.</p><button onClick={() => alert("Support enquiry will be enabled in the next build.")}>Contact support</button></div>
           <button className="nav-item" onClick={handleLogout}><LogOut size={18}/>Logout</button>
