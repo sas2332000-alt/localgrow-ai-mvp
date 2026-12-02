@@ -565,7 +565,6 @@ async function drawPosterCanvas() {
           <button className="nav-item" onClick={handleLogout}><LogOut size={18}/>Logout</button>
           <div className="profile"><div className="profile-avatar">{user.email?.[0]?.toUpperCase() || "S"}</div><div><b>{user.email?.split("@")[0] || "User"}</b></div></div>
       </aside>
-
       {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
       <section className="main-area">
         <header className="topbar"><button className="hamburger" onClick={() => setMobileOpen(true)}><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="trial-pill"><Zap size={14}/> Cloud Saved</span><button className="icon-btn" title="Logout" onClick={handleLogout}><LogOut size={18}/></button><div className="top-avatar">{user.email?.[0]?.toUpperCase() || "S"}</div></div></header>
