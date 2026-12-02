@@ -556,15 +556,42 @@ async function drawPosterCanvas() {
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
-        <div className="brand"><div className="brand-mark"><Sparkles size={21}/></div><div><b>LocalGrow<span> AI</span></b><small>LOCAL BUSINESS GROWTH</small></div><button className="mobile-close" onClick={() => setMobileOpen(false)}><X size={19}/></button></div>
-        <div className="workspace-label">WORKSPACE</div>
-        <div className="business-switch"><div className="business-avatar">{business ? business[0].toUpperCase() : "L"}</div>
-        <nav>{nav || [].map(item => { const Icon = item.icon; return <button key={item.name} className={`nav-item ${active === item.name ? "selected" : ""}`} onClick={() => {setActive(item.name); setMobileOpen(false);}}><Icon size={18}/>{item.name}{(item.name === "AI Content Studio" || item.name === "Poster Studio") && <span className="new-tag">AI</span>}</button>; })}</nav>
-        <div className="sidebar-bottom">
-          <div className="help-card"><div className="help-icon"><CircleHelp size={18}/></div><b>Need a hand?</b><p>Our growth team can help you get started.</p><button onClick={() => alert("Support enquiry will be enabled in the next build.")}>Contact support</button></div>
-          <button className="nav-item" onClick={handleLogout}><LogOut size={18}/>Logout</button>
-          <div className="profile"><div className="profile-avatar">{user.email?.[0]?.toUpperCase() || "S"}</div></div>
-      </aside>
+  <div className="brand">
+    <div className="brand-mark"><Sparkles size={21} /></div>
+    <div><b>LocalGrow</b><span> AI</span></div>
+  </div>
+  <div className="workspace-label">WORKSPACE</div>
+  <div className="business-switch">
+    <div className="business-avatar">{(business || "LG").slice(0, 2).toUpperCase()}</div>
+    <div><b>{business || "My Shop"}</b><small>{city || "Gargoti"}</small></div>
+  </div>
+  <nav>
+    {(nav || []).map((item) => {
+      const Icon = item.icon;
+      return (
+        <button
+          key={item.name}
+          className={`nav-item ${active === item.name ? "active" : ""}`}
+          onClick={() => { setActive(item.name); setMobileOpen(false); }}
+        >
+          <Icon size={18} />
+          <span>{item.name}</span>
+        </button>
+      );
+    })}
+  </nav>
+  <div className="sidebar-bottom">
+    <div className="help-card">
+      <div className="help-icon"><CircleHelp size={18} /></div>
+      <div><b>Need a hand?</b><p>Our growth team can help you get started.</p></div>
+    </div>
+    <button className="nav-item" onClick={handleLogout}><LogOut size={18} /><span>Logout</span></button>
+    <div className="profile">
+      <div className="profile-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div>
+      <div><b>{user?.email?.split("@")[0] || "User"}</b></div>
+    </div>
+  </div>
+</aside>
           
       {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
       <section className="main-area">
