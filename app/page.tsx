@@ -797,4 +797,3 @@ function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,
     </div>
   );  
 }
-}
