@@ -370,11 +370,7 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
   async function downloadPosterPNG() {
     await drawPosterCanvas();
   }
-    const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1080;
-    const ctx = canvas.getContext("2d");
-  }
+    
     function buildPosterShareText() {
   return `${posterBadge} (${posterTheme.name})\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
 }
@@ -417,6 +413,11 @@ async function handleSharePosterImage() {
 }
 
 async function drawPosterCanvas() {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1080;
+  const ctx = canvas.getContext("2d");
+  async function drawPosterCanvas() {
   const canvas = document.createElement("canvas");
   canvas.width = 1080;
   canvas.height = 1080;
