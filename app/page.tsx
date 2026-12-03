@@ -18,6 +18,7 @@ const posterThemes = [
 ];
 
 export default function Home() {
+  return <h1>HELLO WORKING</h1>;
   // Auth States
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
