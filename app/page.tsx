@@ -124,7 +124,7 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
 
     return () => subscription.unsubscribe();
   }, []);
-  if (typeof window !== "undefined") return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>AFTER AUTH EFFECT</div>;
+  
   async function loadUserData(userId: string) {
     try {
       const { data: biz } = await supabase
@@ -475,6 +475,7 @@ async function drawPosterCanvas() {
   }
 
   // Login / Signup Screen
+    if (typeof window !== "undefined") return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>BEFORE USER CHECK</div>;
     if (!user) {
   return <div style={{ padding: 40, color: "#000", background: "#fff" }}>LOGIN SCREEN REACHED - User is null</div>;
 }
