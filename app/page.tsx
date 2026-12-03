@@ -746,7 +746,7 @@ async function drawPosterCanvas() {
     </main>
   );
 }
-function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
+ function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number)  {
   const words = text.split(" ");
   let line = "";
   let currentY = y;
