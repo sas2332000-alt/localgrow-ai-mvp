@@ -101,7 +101,7 @@ const posterTemplates = [
 function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   setPosterBadge(tpl.badge);
 }
-return <div style={{ padding: 30, fontSize: 22, background: "#fff", color: "#000" }}>INSIDE USEEFFECT START</div>;  
+  
  // Check Login Session on Load
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -132,7 +132,7 @@ return <div style={{ padding: 30, fontSize: 22, background: "#fff", color: "#000
         .select("*")
         .eq("owner_id", userId)
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (biz) {
         setBusinessId(biz.id);
