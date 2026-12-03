@@ -372,6 +372,7 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
     canvas.width = 1080;
     canvas.height = 1080;
     const ctx = canvas.getContext("2d");
+  }
     function buildPosterShareText() {
   return `${posterBadge} (${posterTheme.name})\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
 }
@@ -475,7 +476,6 @@ async function drawPosterCanvas() {
   }
 
   // Login / Signup Screen
-    if (typeof window !== "undefined") return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>BEFORE USER CHECK</div>;
     if (!user) {
   return <div style={{ padding: 40, color: "#000", background: "#fff" }}>LOGIN SCREEN REACHED - User is null</div>;
 }
