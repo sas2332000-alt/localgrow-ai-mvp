@@ -474,7 +474,7 @@ async function drawPosterCanvas() {
   }
 
   // Loading Screen
- if (authChecking) return <div style={{ padding: 30, fontSize: 22, color: "#000", background: "#fff" }}>LOADING... user is: {user ? user.email : "none"}</div>;
+ return <pre style={{ padding: 24, fontSize: 16, background: "#fff", color: "#000" }}>{JSON.stringify({ authChecking, hasUser: !!user, business, active })}</pre>;
   if (authChecking) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "sans-serif" }}>
