@@ -367,7 +367,7 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
     }
   }
 
-  function downloadPosterPNG() {
+  async function downloadPosterPNG() {
     await drawPosterCanvas();
   }
     const canvas = document.createElement("canvas");
@@ -562,8 +562,7 @@ async function drawPosterCanvas() {
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
   ];
-  return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>TEST RENDER OK</div>;  
-  return <div style={{ padding: 40, fontSize: 24, color: "#000" }}>MAIN DASHBOARD REACHED: {business}</div>;
+  
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
