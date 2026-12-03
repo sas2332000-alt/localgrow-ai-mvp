@@ -368,6 +368,8 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
   }
 
   function downloadPosterPNG() {
+    await drawPosterCanvas();
+  }
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1080;
@@ -415,7 +417,11 @@ async function handleSharePosterImage() {
 }
 
 async function drawPosterCanvas() {
-    if (!ctx) return;
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080;
+  canvas.height = 1080;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
     grad.addColorStop(0, posterTheme.bg1);
