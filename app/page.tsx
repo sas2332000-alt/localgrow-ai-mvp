@@ -474,8 +474,8 @@ async function drawPosterCanvas() {
   }
 
   // Loading Screen
- 
-  if (authChecking) {
+ if (authChecking) return <div style={{ padding: 30, fontSize: 20 }}>Checking session...</div>;
+  if return {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "sans-serif" }}>
         <Loader2 size={28} className="animate-spin" />
