@@ -18,6 +18,7 @@ const posterThemes = [
 ];
 
 export default function Home() {
+  if (typeof window !== "undefined") return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>HOME ENTERED</div>;
   // Auth States
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
