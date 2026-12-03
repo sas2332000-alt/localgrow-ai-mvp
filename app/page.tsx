@@ -474,8 +474,7 @@ async function drawPosterCanvas() {
   }
 
   // Loading Screen
-  if (typeof window !== "undefined") return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>AUTH CHECKING IS: {String(authChecking)} | USER IS: {user ? "LOGGED_IN" : "NULL"}</div>;
- return <div style={{ padding: 40, fontSize: 22, color: "#000", background: "#fff" }}>AFTER HOOKS | authChecking: {String(authChecking)} | user: {user ? user.email : "null"}</div>; 
+ 
   if (authChecking) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "sans-serif" }}>
