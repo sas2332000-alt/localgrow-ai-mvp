@@ -598,7 +598,7 @@ async function drawPosterCanvas() {
           
       {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
       <section className="main-area">
-        <header className="topbar"><button className="hamburger" onClick={() => setMobileOpen(true)}><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="trial-pill"><Zap size={14}/> Cloud Saved</span><button className="icon-btn" title="Logout" onClick={handleLogout}><LogOut size={18}/></button><div className="top-avatar">{user.?.[0]?.toUpperCase() || "S"}</div></div></header>
+        <header className="topbar"><button className="hamburger" onClick={() => setMobileOpen(true)}><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="trial-pill"><Zap size={14}/> Cloud Saved</span><button className="icon-btn" title="Logout" onClick={handleLogout}><LogOut size={18}/></button><div className="top-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div></div></header>
         <div className="content">
           <div className="welcome-row"><div><div className="eyebrow">LOCALGROW AI WORKSPACE</div><h1>{active === "Overview" ? `Welcome, ${business} 👋` : active}</h1><p className="subhead">Let’s make your business the first choice in {city}.</p></div><button className="primary-btn" onClick={() => setActive("AI Content Studio")}><Plus size={17}/> Create with AI</button></div>
 
