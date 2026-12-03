@@ -555,6 +555,7 @@ async function drawPosterCanvas() {
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
   ];
+  return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>TEST RENDER OK</div>;  
   return <div style={{ padding: 40, fontSize: 24, color: "#000" }}>MAIN DASHBOARD REACHED: {business}</div>;
   return (
     <main className="shell">
