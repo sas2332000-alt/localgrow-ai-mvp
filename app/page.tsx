@@ -548,11 +548,7 @@ async function drawPosterCanvas() {
             ) : (
               <>Already have an account? <button onClick={() => { setAuthMode("login"); setAuthError(""); }} style={{ color: "#2563eb", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>Sign in</button></>
             )}
-          </div>
-        </div>
-      </div>
-    );
-  }
+          
 
   const nav = [
     { name: "Overview", icon: LayoutDashboard },
