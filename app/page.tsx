@@ -104,11 +104,6 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
   
  // Check Login Session on Load
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
-      if (session?.user) {
-        // loadUserData(session.user.id);
-      } else {
         setAuthChecking(false);
       }
     });
@@ -474,7 +469,7 @@ async function drawPosterCanvas() {
   }
 
   // Loading Screen
- return <div style={{ padding: 40, fontSize: 22, color: "#000", background: "#fff" }}>AUTH_CHECK={String(authChecking)} | USER={user?.email || "null"}</div>;
+ 
   if (authChecking) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "sans-serif" }}>
