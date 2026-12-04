@@ -487,70 +487,7 @@ async function drawPosterCanvas() {
     
   if (!user) {
     return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>USER_IS_NULL_LOGIN_PATH</div>;
-  }
-  return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fafc", padding: "20px", fontFamily: "sans-serif" }}>
-        <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "16px", padding: "32px", width: "100%", maxWidth: "400px", boxShadow: "0 10px 25px rgba(0,0,0,0.05)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
-            <div style={{ background: "#2563eb", color: "#fff", padding: "8px", borderRadius: "10px", display: "flex" }}>
-              <Sparkles size={22} />
-            </div>
-            <div>
-              <b style={{ fontSize: "20px", display: "block" }}>LocalGrow <span style={{ color: "#2563eb" }}>AI</span></b>
-              <small style={{ color: "#64748b", fontSize: "11px" }}>YOUR AI MARKETING PARTNER</small>
-            </div>
-          </div>
-
-          <h2 style={{ fontSize: "20px", fontWeight: 700, marginBottom: "6px" }}>
-            {authMode === "login" ? "Welcome back, Business Owner" : "Create your Shop Account"}
-          </h2>
-          <p style={{ color: "#64748b", fontSize: "13px", marginBottom: "20px" }}>
-            {authMode === "login" ? "Sign in to manage your shop marketing & AI campaigns." : "Start growing your local business in Gargoti & Kolhapur."}
-          </p>
-
-          <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-            <div>
-              <label style={{ fontSize: "13px", fontWeight: 600, display: "block", marginBottom: "4px" }}>Email Address</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="sahil@example.com"
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px" }}
-              />
-            </div>
-            <div>
-              <label style={{ fontSize: "13px", fontWeight: 600, display: "block", marginBottom: "4px" }}>Password</label>
-              <input
-                type="password"
-                required
-                minLength={6}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 6 characters"
-                style={{ width: "100%", padding: "10px 12px", borderRadius: "8px", border: "1px solid #cbd5e1", fontSize: "14px" }}
-              />
-            </div>
-
-            {authError && <p style={{ color: "#dc2626", fontSize: "13px", margin: 0 }}>{authError}</p>}
-
-            <button
-              type="submit"
-              disabled={authLoading}
-              style={{ marginTop: "6px", background: "#2563eb", color: "#fff", border: "none", padding: "12px", borderRadius: "8px", fontWeight: 600, cursor: "pointer", fontSize: "14px" }}
-            >
-              {authLoading ? "Please wait..." : authMode === "login" ? "Sign In to Dashboard" : "Create Free Account"}
-            </button>
-          </form>
-
-          <div style={{ marginTop: "18px", textAlign: "center", fontSize: "13px", color: "#64748b" }}>
-            {authMode === "login" ? (
-              <>New shop owner? <button onClick={() => { setAuthMode("signup"); setAuthError(""); }} style={{ color: "#2563eb", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>Create an account</button></>
-            ) : (
-              <>Already have an account? <button onClick={() => { setAuthMode("login"); setAuthError(""); }} style={{ color: "#2563eb", fontWeight: 600, background: "none", border: "none", cursor: "pointer" }}>Sign in</button></>
-            )}
-          
+  }       
 
   const nav = [
     { name: "Overview", icon: LayoutDashboard },
