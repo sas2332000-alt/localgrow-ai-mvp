@@ -114,7 +114,6 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
       } else {
         setAuthChecking(false);
       }
-    });
 
     return () => subscription.unsubscribe();
   }, []);
