@@ -486,7 +486,7 @@ async function drawPosterCanvas() {
   // Login / Signup Screen
     
   if (!user) {
-    return (
+    return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>USER_IS_NULL_LOGIN_PATH</div>;
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#f8fafc", padding: "20px", fontFamily: "sans-serif" }}>
         <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "16px", padding: "32px", width: "100%", maxWidth: "400px", boxShadow: "0 10px 25px rgba(0,0,0,0.05)" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "20px" }}>
