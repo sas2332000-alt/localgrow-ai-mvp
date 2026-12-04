@@ -107,7 +107,7 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
     supabase.auth.getSession().then(({ data: { session } }) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        loadUserData(session.user.id);
+        // loadUserData(session.user.id);
       } else {
         setAuthChecking(false);
       }
