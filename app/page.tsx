@@ -115,8 +115,6 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
         setAuthChecking(false);
       }
 
-    return () => subscription.unsubscribe();
-  }, []);
   
   async function loadUserData(userId: string) {
     try {
