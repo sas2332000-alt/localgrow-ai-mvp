@@ -647,30 +647,68 @@ async function drawPosterCanvas() {
     9:16 Story / WA Status
   </button>
 </div>
-          <div style={{ display: "grid", gap: "8px", marginTop: "10px" }}>
-  <button className="primary-btn full" onClick={downloadPosterPNG}>
-    Download Poster (PNG)
-  </button>
-  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
-    <button type="button" className="secondary-btn" onClick={handleSharePosterImage}>
-      WA Status / Share
-    </button>
-    <button type="button" className="secondary-btn" onClick={handleCopyForInstagram}>
-      {copiedForIg ? "IG Text Copied + PNG!" : "Instagram Post / Story"}
-    </button>
-  </div>
-</div>
+         <div style={{ display: "grid", gap: "8px", marginTop: "10px" }}>
+            <button className="primary-btn full" onClick={downloadPosterPNG}>
+              Download Poster (PNG)
+            </button>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+              <button type="button" className="secondary-btn" onClick={handleSharePosterImage}>
+                WA Status / Share
+              </button>
+              <button type="button" className="secondary-btn" onClick={handleCopyForInstagram}>
+                {copiedForIg ? "IG Text Copied + PNG!" : "Instagram Post / Story"}
+              </button>
+            </div>
+          </div>
 
-{active === "My Business" && (<div className="panel form-panel profile-form"><div className="panel-head"><div><h3><Store size={19}/> Business profile</h3><p>Saved permanently in your Supabase cloud database.</p></div></div><label>Business name</label><input value={business} onChange={e => setBusiness(e.target.value)}/><label>Business category</label><select value={category} onChange={e => setCategory(e.target.value)}>{businessTypes.map(x => <option key={x}>{x}</option>)}</select><label>City / area</label><input value={city} onChange={e => setCity(e.target.value)}/><label>Contact phone</label><input value={phone} onChange={e => setPhone(e.target.value)}/><label>Main business goal</label><select value={goal} onChange={e => setGoal(e.target.value)}><option>Bring more customers to my shop</option><option>Increase online enquiries</option><option>Promote new products</option><option>Build social media followers</option></select><button className="primary-btn" onClick={handleSaveProfile} disabled={savingProfile}>{savingProfile ? "Saving..." : "Save profile to Cloud"}</button></div>)}
-          {active === "My Business" && (<div className="panel form-panel profile-form"><div className="panel-head"><div><h3><Store size="{19}"/> Business profile</h3><p>Saved permanently in your Supabase cloud database.</p></div></div><label>Business name</label><input value={business} onChange={e => setBusiness(e.target.value)}/><label>Business category</label><select value={category} onChange={e => setCategory(e.target.value)}>{businessTypes.map(x => <option key={x}>{x}</option>)}</select><label>City / area</label><input value={city} onChange={e => setCity(e.target.value)}/><label>Contact phone</label><input value={phone} onChange={e => setPhone(e.target.value)}/><label>Main business goal</label><select value={goal} onChange={e => setGoal(e.target.value)}><option>Bring more customers to my shop</option><option>Increase online enquiries</option><option>Promote new products</option><option>Build social media followers</option></select><button className="primary-btn" onClick={handleSaveProfile} disabled={savingProfile}>{savingProfile ? "Saving..." : "Save profile to Cloud"}</button></div></div>)}
-          {active === "Growth Insights" && <Placeholder icon={<BarChart3/>} title="Business growth insights" text="Track your marketing activity and learn what to improve." items={["Campaign performance","Customer enquiry tracking","Monthly growth recommendations"]}/>}
+          {active === "My Business" && (
+            <div className="panel form-panel profile-form">
+              <div className="panel-head">
+                <div>
+                  <h3><Store size={19}/> Business profile</h3>
+                  <p>Saved permanently in your Supabase cloud database.</p>
+                </div>
+              </div>
+              <label>Business name</label>
+              <input value={business} onChange={e => setBusiness(e.target.value)}/>
+              <label>Business category</label>
+              <select value={category} onChange={e => setCategory(e.target.value)}>
+                {businessTypes.map(x => <option key={x}>{x}</option>)}
+              </select>
+              <label>City / area</label>
+              <input value={city} onChange={e => setCity(e.target.value)}/>
+              <label>Contact phone</label>
+              <input value={phone} onChange={e => setPhone(e.target.value)}/>
+              <label>Main business goal</label>
+              <select value={goal} onChange={e => setGoal(e.target.value)}>
+                <option>Bring more customers to my shop</option>
+                <option>Increase online enquiries</option>
+                <option>Promote new products</option>
+                <option>Build social media followers</option>
+              </select>
+              <button className="primary-btn" onClick={handleSaveProfile} disabled={savingProfile}>
+                {savingProfile ? "Saving..." : "Save profile to Cloud"}
+              </button>
+            </div>
+          )}
+
+          {active === "Growth Insights" && (
+            <Placeholder
+              icon={<BarChart3/>}
+              title="Business growth insights"
+              text="Track your marketing activity and learn what to improve."
+              items={["Campaign performance","Customer enquiry tracking","Monthly growth recommendations"]}
+            />
+          )}
+
           <footer>© 2026 LocalGrow AI <span>Built for local business growth in Maharashtra</span></footer>
         </div>
       </section>
     </main>
   );
 }
- function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number)  {
+
+function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
   const words = text.split(" ");
   let line = "";
   let currentY = y;
