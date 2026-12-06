@@ -745,23 +745,22 @@ function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string
    </button>
   ); 
 }
-function Checklist({text,onClick}:{text:string,onClick:()=>void}) {
-  return <button className="check-row" onClick={onClick}><span className="check-circle"/>{text}<span className="check-arrow">→</span></button>;
-}
-
-function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,text:string,items:string[]}) {
-  return (
-    <div className="panel placeholder">
-      <div className="placeholder-icon">{icon}</div>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      {items.length > 0 && (
-        <ul className="placeholder-list">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
+function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
+  const words = text.split(" ");
+  let line = "";
+  let currentY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), x, currentY);
+      line = words[n] + " ";
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line.trim()) {
+    ctx.fillText(line.trim(), x, currentY);
+  }
 }
