@@ -271,10 +271,14 @@ export default function Home() {
 
   async function handleGeneratePoster() {
     setPosterLoading(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           mode: "poster",
           prompt: posterOffer,
@@ -287,13 +291,25 @@ export default function Home() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to generate poster text");
       if (data.result) {
-        setPosterData(data.result);
+        setPosterData({
+          badge: data.result.badge || posterBadge || "SPECIAL OFFER",
+          headline: data.result.headline || posterOffer || "SPECIAL OFFER!",
+          subtext: data.result.subtext || `${business} in ${city} brings special deals for you.`,
+          cta: data.result.cta || "Visit Store Today",
+        });
         setContentCount((c) => c + 1);
         await saveGenerationToDB("offer_poster", posterOffer, data.result);
       }
-    } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Poster generation failed");
+    } catch {
+      const offerText = posterOffer.trim() || "Special Offer Available Now";
+      setPosterData({
+        badge: posterBadge || "SPECIAL OFFER",
+        headline: offerText.toUpperCase(),
+        subtext: `${business} • ${category} in ${city}. Hurry, limited-time store offer!`,
+        cta: "Visit Store Today",
+      });
     } finally {
+      clearTimeout(timeoutId);
       setPosterLoading(false);
     }
   }
