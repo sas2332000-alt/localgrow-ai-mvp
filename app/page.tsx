@@ -869,6 +869,68 @@ Week 4: Conversion & Monthly Review
     }
   }
           
+          {active === "Marketing Planner" && (
+            <div className="studio-layout">
+              <div className="panel form-panel">
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">30-DAY PLANNER</span>
+                    <h2>Monthly Marketing Calendar</h2>
+                  </div>
+                  <span className="badge">AI PLANNER</span>
+                </div>
+                <label className="field">
+                  <span>Business Name</span>
+                  <input type="text" value={business} onChange={(e) => setBusiness(e.target.value)} />
+                </label>
+                <label className="field">
+                  <span>City / Area</span>
+                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
+                </label>
+                <label className="field">
+                  <span>Language</span>
+                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    <option>Marathi</option>
+                    <option>Hindi</option>
+                    <option>English</option>
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Main Goal</span>
+                  <input type="text" value={goal} onChange={(e) => setGoal(e.target.value)} />
+                </label>
+                <button className="primary-btn full" onClick={handleGeneratePlan} disabled={planLoading}>
+                  {planLoading ? "Creating 30-Day Plan..." : "Generate 30-Day Plan"}
+                </button>
+              </div>
+
+              <div className="panel output-panel">
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">ACTION SCHEDULE</span>
+                    <h2>Your 30-Day Plan</h2>
+                  </div>
+                </div>
+                {marketingPlan ? (
+                  <div className="generated">
+                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{marketingPlan}</p>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => navigator.clipboard?.writeText(marketingPlan)}
+                    >
+                      Copy 30-Day Plan
+                    </button>
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30 din ka schedule yahan aa jayega.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           {active === "My Business" && (
             <div className="panel form-panel profile-form">
               <div className="panel-head">
@@ -900,6 +962,84 @@ Week 4: Conversion & Monthly Review
             </div>
           )}
 
+          {active === "Growth Insights" && (
+            <Placeholder
+              icon={<BarChart3 />}
+              title="Business growth insights"
+              text="Track your marketing activity and learn what to improve."
+              items={["Campaign performance", "Customer enquiry tracking", "Monthly growth recommendations"]}
+            />
+          )}
+
+          <footer>© 2026 LocalGrow AI <span>Built for local business growth in Maharashtra</span></footer>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
+  const words = text.split(" ");
+  let line = "";
+  let currentY = y;
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    const metrics = ctx.measureText(testLine);
+    if (metrics.width > maxWidth && n > 0) {
+      ctx.fillText(line.trim(), x, currentY);
+      line = words[n] + " ";
+      currentY += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  if (line.trim()) {
+    ctx.fillText(line.trim(), x, currentY);
+  }
+}
+
+function Stat({ title, value, note, icon }: { title: string; value: string; note: string; icon: React.ReactNode }) {
+  return (
+    <div className="stat-card">
+      <div className="stat-top"><span>{title}</span><div className="stat-icon">{icon}</div></div>
+      <strong>{value}</strong>
+      <small>{note}</small>
+    </div>
+  );
+}
+
+function Action({ icon, title, desc, tag, onClick }: { icon: React.ReactNode; title: string; desc: string; tag?: string; onClick: () => void }) {
+  return (
+    <button className="action-card" onClick={onClick}>
+      <div className="action-icon">{icon}</div>
+      <div>
+        <div className="action-title">{title}{tag && <span>{tag}</span>}</div>
+        <p>{desc}</p>
+      </div>
+    </button>
+  );
+}
+
+function Checklist({ text, onClick }: { text: string; onClick: () => void }) {
+  return <button className="check-row" onClick={onClick}><span className="check-circle" />{text}<span className="check-arrow">→</span></button>;
+}
+
+function Placeholder({ icon, title, text, items }: { icon: React.ReactNode; title: string; text: string; items: string[] }) {
+  return (
+    <div className="panel placeholder">
+      <div className="placeholder-icon">{icon}</div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {items.length > 0 && (
+        <ul className="placeholder-list">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
           {active === "Growth Insights" && (
             <Placeholder
               icon={<BarChart3 />}
