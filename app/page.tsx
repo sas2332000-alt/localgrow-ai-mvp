@@ -737,14 +737,15 @@ function Stat({title,value,note,icon}:{title:string,value:string,note:string,ico
 function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string,desc:string,tag?:string,onClick:()=>void}) {
   return (
     <button className="action-card" onClick={onClick}>
-       <div className="action-icon">{icon}</div>
-       <div>
-       <div className="action-title">{title}{tag && <span>{tag}</span>}</div>
-       <p>{desc}</p>
-     </div>
-   </button>
-  ); 
+      <div className="action-icon">{icon}</div>
+      <div>
+        <div className="action-title">{title}{tag && <span>{tag}</span>}</div>
+        <p>{desc}</p>
+      </div>
+    </button>
+  );
 }
+
 function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
   const words = text.split(" ");
   let line = "";
@@ -764,4 +765,3 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, 
     ctx.fillText(line.trim(), x, currentY);
   }
 }
-    }
