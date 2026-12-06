@@ -748,6 +748,7 @@ function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string
 function Checklist({text,onClick}:{text:string,onClick:()=>void}) {
   return <button className="check-row" onClick={onClick}><span className="check-circle"/>{text}<span className="check-arrow">→</span></button>;
 }
+
 function Placeholder({icon,title,text,items}:{icon:React.ReactNode,title:string,text:string,items:string[]}) {
   return (
     <div className="panel placeholder">
