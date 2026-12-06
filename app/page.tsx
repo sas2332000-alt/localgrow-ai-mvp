@@ -692,6 +692,68 @@ export default function Home() {
             </div>
           )}
 
+   {active === "Marketing Planner" && (
+            <div className="studio-layout">
+              <div className="panel form-panel">
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">30-DAY PLANNER</span>
+                    <h2>Monthly Marketing Calendar</h2>
+                  </div>
+                  <span className="badge">AI PLANNER</span>
+                </div>
+                <label className="field">
+                  <span>Business Name</span>
+                  <input type="text" value={business} onChange={(e) => setBusiness(e.target.value)} />
+                </label>
+                <label className="field">
+                  <span>City / Area</span>
+                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
+                </label>
+                <label className="field">
+                  <span>Language</span>
+                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    <option>Marathi</option>
+                    <option>Hindi</option>
+                    <option>English</option>
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Main Goal</span>
+                  <input type="text" value={goal} onChange={(e) => setGoal(e.target.value)} />
+                </label>
+                <button className="primary-btn full" onClick={handleGeneratePlan} disabled={planLoading}>
+                  {planLoading ? "Creating 30-Day Plan..." : "Generate 30-Day Plan"}
+                </button>
+              </div>
+
+              <div className="panel output-panel">
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">ACTION SCHEDULE</span>
+                    <h2>Your 30-Day Plan</h2>
+                  </div>
+                </div>
+                {marketingPlan ? (
+                  <div className="generated">
+                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{marketingPlan}</p>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      onClick={() => navigator.clipboard?.writeText(marketingPlan)}
+                    >
+                      Copy 30-Day Plan
+                    </button>
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30 din ka schedule yahan aa jayega.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+          
           // 30-Day Planner States
   const [planLoading, setPlanLoading] = useState(false);
   const [marketingPlan, setMarketingPlan] = useState("");
@@ -806,68 +868,7 @@ Week 4: Conversion & Monthly Review
       setPlanLoading(false);
     }
   }
-          {active === "Marketing Planner" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">30-DAY PLANNER</span>
-                    <h2>Monthly Marketing Calendar</h2>
-                  </div>
-                  <span className="badge">AI PLANNER</span>
-                </div>
-                <label className="field">
-                  <span>Business Name</span>
-                  <input type="text" value={business} onChange={(e) => setBusiness(e.target.value)} />
-                </label>
-                <label className="field">
-                  <span>City / Area</span>
-                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
-                </label>
-                <label className="field">
-                  <span>Language</span>
-                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-                    <option>Marathi</option>
-                    <option>Hindi</option>
-                    <option>English</option>
-                  </select>
-                </label>
-                <label className="field">
-                  <span>Main Goal</span>
-                  <input type="text" value={goal} onChange={(e) => setGoal(e.target.value)} />
-                </label>
-                <button className="primary-btn full" onClick={handleGeneratePlan} disabled={planLoading}>
-                  {planLoading ? "Creating 30-Day Plan..." : "Generate 30-Day Plan"}
-                </button>
-              </div>
-
-              <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">ACTION SCHEDULE</span>
-                    <h2>Your 30-Day Plan</h2>
-                  </div>
-                </div>
-                {marketingPlan ? (
-                  <div className="generated">
-                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{marketingPlan}</p>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={() => navigator.clipboard?.writeText(marketingPlan)}
-                    >
-                      Copy 30-Day Plan
-                    </button>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30 din ka schedule yahan aa jayega.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
+          
           {active === "My Business" && (
             <div className="panel form-panel profile-form">
               <div className="panel-head">
