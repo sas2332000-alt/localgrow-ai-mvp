@@ -53,6 +53,8 @@ export default function Home() {
   const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
   const [copiedForIg, setCopiedForIg] = useState(false);
   const [posterLoading, setPosterLoading] = useState(false);
+  const [planLoading, setPlanLoading] = useState(false);
+  const [marketingPlan, setMarketingPlan] = useState("");
 
   const posterTemplates = [
     {
