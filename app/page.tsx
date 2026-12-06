@@ -55,8 +55,6 @@ export default function Home() {
   const [posterLoading, setPosterLoading] = useState(false);
   const [planLoading, setPlanLoading] = useState(false);
   const [marketingPlan, setMarketingPlan] = useState("");
-  const [planLoading, setPlanLoading] = useState(false);
-  const [marketingPlan, setMarketingPlan] = useState("");
 
   function getFallback30DayPlan() {
     const shop = business || "My Shop";
