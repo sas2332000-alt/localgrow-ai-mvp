@@ -274,6 +274,35 @@ export default function Home() {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
+    const lang = language || "English";
+    const offerRaw = posterOffer.trim();
+    const badgeRaw = posterBadge.trim();
+
+    function getLocalizedFallback() {
+      if (lang === "Marathi") {
+        return {
+          badge: badgeRaw || "विशेष ऑफर",
+          headline: offerRaw ? offerRaw.toUpperCase() : "खास ऑफर सुरू!",
+          subtext: `${business} • ${category}, ${city}. आजच दुकानाला भेट द्या आणि खास सवलतीचा लाभ घ्या!`,
+          cta: "आजच भेट द्या",
+        };
+      }
+      if (lang === "Hindi") {
+        return {
+          badge: badgeRaw || "खास ऑफर",
+          headline: offerRaw ? offerRaw.toUpperCase() : "स्पेशल ऑफर जारी!",
+          subtext: `${business} • ${category}, ${city}. आज ही शॉप पर आएं और शानदार छूट का फायदा उठाएं!`,
+          cta: "आज ही विज़िट करें",
+        };
+      }
+      return {
+        badge: badgeRaw || "SPECIAL OFFER",
+        headline: offerRaw ? offerRaw.toUpperCase() : "SPECIAL OFFER AVAILABLE NOW",
+        subtext: `${business} • ${category} in ${city}. Hurry, limited-time store offer!`,
+        cta: "Visit Store Today",
+      };
+    }
+
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
@@ -281,33 +310,30 @@ export default function Home() {
         signal: controller.signal,
         body: JSON.stringify({
           mode: "poster",
-          prompt: posterOffer,
+          prompt: offerRaw,
+          offer: offerRaw,
+          badge: badgeRaw,
           businessName: business,
           category,
           city,
-          language,
+          language: lang,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to generate poster text");
-      if (data.result) {
-        setPosterData({
-          badge: data.result.badge || posterBadge || "SPECIAL OFFER",
-          headline: data.result.headline || posterOffer || "SPECIAL OFFER!",
-          subtext: data.result.subtext || `${business} in ${city} brings special deals for you.`,
-          cta: data.result.cta || "Visit Store Today",
-        });
-        setContentCount((c) => c + 1);
-        await saveGenerationToDB("offer_poster", posterOffer, data.result);
-      }
-    } catch {
-      const offerText = posterOffer.trim() || "Special Offer Available Now";
+
+      const fb = getLocalizedFallback();
+      const r = data.result || {};
       setPosterData({
-        badge: posterBadge || "SPECIAL OFFER",
-        headline: offerText.toUpperCase(),
-        subtext: `${business} • ${category} in ${city}. Hurry, limited-time store offer!`,
-        cta: "Visit Store Today",
+        badge: r.badge || fb.badge,
+        headline: r.headline || fb.headline,
+        subtext: r.subtext || fb.subtext,
+        cta: r.cta || fb.cta,
       });
+      setContentCount((c) => c + 1);
+      await saveGenerationToDB("offer_poster", offerRaw, data.result);
+    } catch {
+      setPosterData(getLocalizedFallback());
     } finally {
       clearTimeout(timeoutId);
       setPosterLoading(false);
