@@ -3,13 +3,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
 import {
-  BarChart3, CalendarDays, ChevronDown, CircleHelp, ClipboardList,
+  BarChart3, CalendarDays, CircleHelp, ClipboardList,
   Download, FileImage, LayoutDashboard, Lightbulb, Loader2, LogOut, Menu, MessageSquareText,
-  Plus, Settings, Sparkles, Store, WandSparkles, X, Zap
+  Plus, Sparkles, Store, WandSparkles, Zap
 } from "lucide-react";
 
 const businessTypes = ["Clothing & Fashion", "Restaurant / Cafe", "Salon / Beauty", "Mobile Shop", "Gym / Fitness", "Real Estate", "Other"];
-const tones = ["Friendly", "Premium", "Funny", "Offer-focused"];
 const posterThemes = [
   { name: "Royal Blue", bg1: "#1e3a8a", bg2: "#2563eb", accent: "#facc15", text: "#ffffff" },
   { name: "Festive Orange", bg1: "#9a3412", bg2: "#ea580c", accent: "#fef08a", text: "#ffffff" },
@@ -21,11 +20,6 @@ export default function Home() {
   // Auth States
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
-  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState("");
 
   // Workspace & Business States
   const [active, setActive] = useState("Overview");
@@ -47,65 +41,72 @@ export default function Home() {
   const [contentCount, setContentCount] = useState(0);
   const [output, setOutput] = useState<{ hook: string; script: string; caption: string; hashtags: string } | null>(null);
 
-  // Planner States
-  const [planLoading, setPlanLoading] = useState(false);
-  const [marketingPlan, setMarketingPlan] = useState("");
-
   // Poster Studio States
-  const [posterRatio, setPosterRatio] = useState<"1:1" | "9:16">("1:1");
-const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
-const [posterOffer, setPosterOffer] = useState("");
-const [posterData, setPosterData] = useState<any>(null);
-const [posterTheme, setPosterTheme] = useState(posterThemes[0]);  
-const [copiedForIg, setCopiedForIg] = useState(false);
-const [posterLoading, setPosterLoading] = useState(false);
-const posterTemplates = [
-  {
-    id: "flat-sale",
-    label: "Flat Sale",
-    badge: "FLAT 20% OFF",
-    offer: "Weekend Dhamaka: Flat 20% Off on New Collection",
+  const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
+  const [posterOffer, setPosterOffer] = useState("");
+  const [posterData, setPosterData] = useState<{ badge: string; headline: string; subtext: string; cta: string }>({
+    badge: "SPECIAL OFFER",
     headline: "FLAT 20% OFF!",
     subtext: "Fresh trendy collection now available in store.",
     cta: "Visit Store Today",
-  },
-  {
-    id: "new-arrival",
-    label: "New Arrival",
-    badge: "NEW STOCK",
-    offer: "Just Arrived: Latest Trendy Collection",
-    headline: "NEW ARRIVAL ALERT!",
-    subtext: "Exclusive designs just landed — grab your favorite pick.",
-    cta: "Shop Fresh Stock",
-  },
-  {
-    id: "festive-diwali",
-    label: "Diwali / Festive",
-    badge: "FESTIVE SPECIAL",
-    offer: "Festive Celebration Offer: Special Combo & Discounts",
-    headline: "SHUBH FESTIVE OFFER!",
-    subtext: "Celebrate the festival in style with special family deals.",
-    cta: "Celebrate With Us",
-  },
-  {
-    id: "gudi-eid",
-    label: "Gudi Padwa / Eid",
-    badge: "SEASON SPECIAL",
-    offer: " auspicious Season Special: Extra Savings for You",
-    headline: "FESTIVE DHAMAKA!",
-    subtext: "Make your occasion memorable with our special collection.",
-    cta: "Visit Today",
-  },
-];
+  });
+  const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
+  const [copiedForIg, setCopiedForIg] = useState(false);
+  const [posterLoading, setPosterLoading] = useState(false);
 
-function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
-  setPosterBadge(tpl.badge);
-}
-  
- // Check Login Session on Load
+  const posterTemplates = [
+    {
+      id: "flat-sale",
+      label: "Flat Sale",
+      badge: "FLAT 20% OFF",
+      offer: "Weekend Dhamaka: Flat 20% Off on New Collection",
+      headline: "FLAT 20% OFF!",
+      subtext: "Fresh trendy collection now available in store.",
+      cta: "Visit Store Today",
+    },
+    {
+      id: "new-arrival",
+      label: "New Arrival",
+      badge: "NEW STOCK",
+      offer: "Just Arrived: Latest Trendy Collection",
+      headline: "NEW ARRIVAL ALERT!",
+      subtext: "Exclusive designs just landed — grab your favorite pick.",
+      cta: "Shop Fresh Stock",
+    },
+    {
+      id: "festive-diwali",
+      label: "Diwali / Festive",
+      badge: "FESTIVE SPECIAL",
+      offer: "Festive Celebration Offer: Special Combo & Discounts",
+      headline: "SHUBH FESTIVE OFFER!",
+      subtext: "Celebrate the festival in style with special family deals.",
+      cta: "Celebrate With Us",
+    },
+    {
+      id: "gudi-eid",
+      label: "Gudi Padwa / Eid",
+      badge: "SEASON SPECIAL",
+      offer: "Auspicious Season Special: Extra Savings for You",
+      headline: "FESTIVE DHAMAKA!",
+      subtext: "Make your occasion memorable with our special collection.",
+      cta: "Visit Today",
+    },
+  ];
+
+  function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
+    setPosterBadge(tpl.badge);
+    setPosterOffer(tpl.offer);
+    setPosterData({
+      badge: tpl.badge,
+      headline: tpl.headline,
+      subtext: tpl.subtext,
+      cta: tpl.cta,
+    });
+  }
+
+  // Check Login Session on Load
   useEffect(() => {
-        setAuthChecking(false);
-      }, []);
+    setAuthChecking(false);
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
@@ -114,8 +115,13 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
       } else {
         setAuthChecking(false);
       }
+    });
 
-  
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
+
   async function loadUserData(userId: string) {
     try {
       const { data: biz } = await supabase
@@ -146,31 +152,11 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
     }
   }
 
-  async function handleAuth(e: React.FormEvent) {
-    e.preventDefault();
-    setAuthLoading(true);
-    setAuthError("");
-    try {
-      if (authMode === "signup") {
-        const { error } = await supabase.auth.signUp({ email, password });
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      }
-    } catch (err: unknown) {
-      setAuthError(err instanceof Error ? err.message : "Authentication failed");
-    } finally {
-      setAuthLoading(false);
-    }
-  }
-
   async function handleLogout() {
     await supabase.auth.signOut();
     setBusinessId(null);
     setContentCount(0);
     setOutput(null);
-    setMarketingPlan("");
   }
 
   async function ensureBusinessExists(): Promise<string | null> {
@@ -214,8 +200,8 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
         if (data) setBusinessId(data.id);
       }
       alert("Business profile saved permanently to Supabase!");
-    } catch (err: any) {
-      alert(err?.message || JSON.stringify(err));
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : JSON.stringify(err));
     } finally {
       setSavingProfile(false);
     }
@@ -255,25 +241,25 @@ function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Something went wrong");
       const r = data.result || {};
-const finalScript =
-  r.script ||
-  r.reelScript ||
-  r.reel_script ||
-  `[0-3s] ${r.hook || ''}\n[3-15s] ${r.caption || ''}`;
+      const finalScript =
+        r.script ||
+        r.reelScript ||
+        r.reel_script ||
+        `[0-3s] ${r.hook || ""}\n[3-15s] ${r.caption || ""}`;
 
-const finalReelScript =
-  r.reelScript ||
-  r.reel_script ||
-  r.script ||
-  finalScript ||
-  `${r.hook || ""} — ${r.caption || ""}`;
+      const finalReelScript =
+        r.reelScript ||
+        r.reel_script ||
+        r.script ||
+        finalScript ||
+        `${r.hook || ""} — ${r.caption || ""}`;
 
-setOutput({
-  hook: r.hook || "",
-  script: finalReelScript,
-  caption: r.caption || "",
-  hashtags: r.hashtags || "",
-});
+      setOutput({
+        hook: r.hook || "",
+        script: finalReelScript,
+        caption: r.caption || "",
+        hashtags: r.hashtags || "",
+      });
       setContentCount((c) => c + 1);
       await saveGenerationToDB("reel_and_caption", topic, data.result);
     } catch (err: unknown) {
@@ -281,52 +267,6 @@ setOutput({
     } finally {
       setLoading(false);
     }
-  }
-
-  async function handleGeneratePlan() {
-    setPlanLoading(true);
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          mode: "planner",
-          businessName: business,
-          category,
-          city,
-          language,
-          goal,
-        }),
-      });
-      const data = await res.json();
-if (!res.ok) throw new Error(data.error || "Failed to generate plan");
-      const generatedPlan =
-  data.plan ||
-  data.marketingPlan ||
-  data.output ||
-  data.content ||
-  data.response ||      
-  data.result?.plan ||
-  data.result?.marketingPlan ||
-  data.result?.content ||
-  data.result?.text ||
-  (typeof data.result === "string" ? data.result : "") ||
-  (typeof data === "string" ? data : "");
-
-if (!generatedPlan) {
-  throw new Error("Plan response empty aaya hai.");
-}
-
-setMarketingPlan(generatedPlan);
-setContentCount((c) => c + 1);
-await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
-} catch (err: unknown) {
-  setMarketingPlan(
-    err instanceof Error ? err.message : "Failed to generate plan"
-  );
-} finally {
-  setPlanLoading(false);
-}
   }
 
   async function handleGeneratePoster() {
@@ -361,59 +301,55 @@ await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan });
   async function downloadPosterPNG() {
     await drawPosterCanvas();
   }
-    
-    function buildPosterShareText() {
-  return `${posterBadge} (${posterTheme.name})\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
-}
 
-function shareCaption() {
-  return `${posterBadge} — ${posterTheme.name}\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
-}
+  function buildPosterShareText() {
+    return `${posterBadge} (${posterTheme.name})\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
+  }
 
-function handleShareWhatsAppText() {
-  const text = encodeURIComponent(buildPosterShareText());
-  window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
-}
+  function shareCaption() {
+    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
+  }
 
-async function handleSharePosterImage() {
-  const shareText = buildPosterShareText();
-  try {
-    if (navigator.share) {
-      await navigator.share({
-        title: posterBadge || "Poster",
-        text: shareText,
-      });
-      return;
+  function handleShareWhatsAppText() {
+    const text = encodeURIComponent(buildPosterShareText());
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+  }
+
+  async function handleSharePosterImage() {
+    const shareText = buildPosterShareText();
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: posterBadge || "Poster",
+          text: shareText,
+        });
+        return;
+      }
+    } catch {
+      // Fallback to PNG download + WhatsApp share
     }
-  } catch {
-    // Fallback to PNG download + WhatsApp share
+    await downloadPosterPNG();
+    handleShareWhatsAppText();
   }
-  downloadPosterPNG();
-  handleShareWhatsAppText();
-}
-    async function handleCopyForInstagram() {        
-  const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
-  try {
-    await navigator.clipboard.writeText(igText);
-    setCopiedForIg(true);
-    setTimeout(() => setCopiedForIg(false), 2500);
-  } catch {
-    // Ignore clipboard error if blocked
-  }
-  downloadPosterPNG();
-}
 
-async function drawPosterCanvas() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1080;
-  const ctx = canvas.getContext("2d");
+  async function handleCopyForInstagram() {
+    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
+    try {
+      await navigator.clipboard.writeText(igText);
+      setCopiedForIg(true);
+      setTimeout(() => setCopiedForIg(false), 2500);
+    } catch {
+      // Ignore clipboard error if blocked
+    }
+    await downloadPosterPNG();
+  }
+
   async function drawPosterCanvas() {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1080;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
     grad.addColorStop(0, posterTheme.bg1);
@@ -465,7 +401,6 @@ async function drawPosterCanvas() {
   }
 
   // Loading Screen
- 
   if (authChecking) {
     return (
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "sans-serif" }}>
@@ -475,10 +410,9 @@ async function drawPosterCanvas() {
   }
 
   // Login / Signup Screen
-    
   if (!user) {
     return <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>USER_IS_NULL_LOGIN_PATH</div>;
-  }       
+  }
 
   const nav = [
     { name: "Overview", icon: LayoutDashboard },
@@ -488,80 +422,160 @@ async function drawPosterCanvas() {
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
   ];
-  
+
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
-  <div className="brand">
-    <div className="brand-mark"><Sparkles size={21} /></div>
-    <div><b>LocalGrow</b><span> AI</span></div>
-  </div>
-  <div className="workspace-label">WORKSPACE</div>
-  <div className="business-switch">
-    <div className="business-avatar">{(business || "LG").slice(0, 2).toUpperCase()}</div>
-    <div><b>{business || "My Shop"}</b><small>{city || "Gargoti"}</small></div>
-  </div>
-  <nav>
-    {(nav || []).map((item) => {
-      const Icon = item.icon;
-      return (
-        <button
-          key={item.name}
-          className={`nav-item ${active === item.name ? "active" : ""}`}
-          onClick={() => { setActive(item.name); setMobileOpen(false); }}
-        >
-          <Icon size={18} />
-          <span>{item.name}</span>
-        </button>
-      );
-    })}
-  </nav>
-  <div className="sidebar-bottom">
-    <div className="help-card">
-      <div className="help-icon"><CircleHelp size={18} /></div>
-      <div><b>Need a hand?</b><p>Our growth team can help you get started.</p></div>
-    </div>
-    <button className="nav-item" onClick={handleLogout}><LogOut size={18} /><span>Logout</span></button>
-    <div className="profile">
-      <div className="profile-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div>
-      <div><b>{user?.email?.split("@")[0] || "User"}</b></div>
-    </div>
-  </div>
-</aside>
-          
+        <div className="brand">
+          <div className="brand-mark"><Sparkles size={21} /></div>
+          <div><b>LocalGrow</b><span> AI</span></div>
+        </div>
+        <div className="workspace-label">WORKSPACE</div>
+        <div className="business-switch">
+          <div className="business-avatar">{(business || "LG").slice(0, 2).toUpperCase()}</div>
+          <div><b>{business || "My Shop"}</b><small>{city || "Gargoti"}</small></div>
+        </div>
+        <nav>
+          {(nav || []).map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.name}
+                className={`nav-item ${active === item.name ? "active" : ""}`}
+                onClick={() => { setActive(item.name); setMobileOpen(false); }}
+              >
+                <Icon size={18} />
+                <span>{item.name}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="help-card">
+            <div className="help-icon"><CircleHelp size={18} /></div>
+            <div><b>Need a hand?</b><p>Our growth team can help you get started.</p></div>
+          </div>
+          <button className="nav-item" onClick={handleLogout}><LogOut size={18} /><span>Logout</span></button>
+          <div className="profile">
+            <div className="profile-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div>
+            <div><b>{user?.email?.split("@")[0] || "User"}</b></div>
+          </div>
+        </div>
+      </aside>
+
       {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
       <section className="main-area">
-        <header className="topbar"><button className="hamburger" onClick={() => setMobileOpen(true)}><Menu/></button><div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><span className="trial-pill"><Zap size={14}/> Cloud Saved</span><button className="icon-btn" title="Logout" onClick={handleLogout}><LogOut size={18}/></button><div className="top-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div></div></header>
+        <header className="topbar">
+          <button className="hamburger" onClick={() => setMobileOpen(true)}><Menu /></button>
+          <div className="breadcrumb">Workspace <span>/</span> <b>{active}</b></div>
+          <div className="top-actions">
+            <span className="trial-pill"><Zap size={14} /> Cloud Saved</span>
+            <button className="icon-btn" title="Logout" onClick={handleLogout}><LogOut size={18} /></button>
+            <div className="top-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div>
+          </div>
+        </header>
         <div className="content">
-          <div className="welcome-row"><div><div className="eyebrow">LOCALGROW AI WORKSPACE</div><h1>{active === "Overview" ? `Welcome, ${business} 👋` : active}</h1><p className="subhead">Let’s make your business the first choice in {city}.</p></div><button className="primary-btn" onClick={() => setActive("AI Content Studio")}><Plus size={17}/> Create with AI</button></div>
-
-          {active === "Overview" && <>
-            <div className="notice"><div className="notice-icon"><Lightbulb size={19}/></div><div><b>{businessId ? "Your business is connected to Cloud" : "Save your business profile"}</b><p>{businessId ? "All your AI reel scripts, posters, and 30-day plans are automatically saved." : "Complete your shop profile so your campaigns stay saved."}</p></div><button onClick={() => setActive("My Business")}>{businessId ? "Edit business" : "Set up business"} <span>→</span></button></div>
-            <div className="stats-grid"><Stat title="Content created" value={String(contentCount)} note="Saved in Supabase Cloud" icon={<MessageSquareText/>}/><Stat title="Campaigns" value={contentCount > 0 ? "Active" : "0"} note="Ready to publish" icon={<Zap/>}/><Stat title="Business profile" value={businessId ? "Saved" : "Draft"} note={`${business} · ${city}`} icon={<Store/>}/><Stat title="Growth score" value={contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"} note="Updates as you create" icon={<BarChart3/>}/></div>
-            <div className="section-heading"><div><h2>Quick actions</h2><p>Get your next marketing task done in minutes.</p></div></div>
-            <div className="actions-grid">
-              <Action icon={<WandSparkles/>} title="Write a reel script" desc="Create a scroll-stopping short video" tag="POPULAR" onClick={() => setActive("AI Content Studio")}/>
-              <Action icon={<FileImage/>} title="Make an offer poster" desc="Prepare a promotion for your store" tag="NEW" onClick={() => setActive("Poster Studio")}/>
-              <Action icon={<CalendarDays/>} title="Plan my month" desc="Build a 30-day marketing calendar" onClick={() => setActive("Marketing Planner")}/>
+          <div className="welcome-row">
+            <div>
+              <div className="eyebrow">LOCALGROW AI WORKSPACE</div>
+              <h1>{active === "Overview" ? `Welcome, ${business} 👋` : active}</h1>
+              <p className="subhead">Let’s make your business the first choice in {city}.</p>
             </div>
-            <div className="lower-grid"><div className="panel"><div className="panel-head"><div><h3>Recomm onChended next steps</h3><p>A simple checklist to get moving</p></div><ClipboardList size={20}/></div><Checklist text="Save your business details to cloud" onClick={() => setActive("My Business")}/><Checklist text="Generate your first reel script" onClick={() => setActive("AI Content Studio")}/><Checklist text="Create a downloadable offer poster" onClick={() => setActive("Poster Studio")}/></div><div className="panel service-panel"><div className="service-icon"><Sparkles/></div><h3>Want us to do the marketing?</h3><p>Get help with reels, posters, social media management and local campaigns from the LocalGrow team.</p><button className="outline-btn" onClick={() => alert("Marketing service enquiry form will be added in the next build.")}>Explore marketing services →</button></div></div>
-          </>}
+            <button className="primary-btn" onClick={() => setActive("AI Content Studio")}><Plus size={17} /> Create with AI</button>
+          </div>
 
-          {active === "AI Content Studio" && <div className="studio-layout"><div className="panel form-panel"><div className="panel-header"><div><span className="eyebrow">AI CONTENT STUDIO</span><h2>Create Reels, Hooks & Captions</h2></div><span className="badge">AI STUDIO</span></div><label className="field"><span>Business Name</span><input type="text" value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="e.g. S S Men's Collection" /></label><label className="field"><span>Category</span><select value={category} onChange={(e) => setCategory(e.target.value)}>{["Clothing & Fashion", "Restaurant / Cafe", "Salon / Beauty", "Mobile Shop", "Gym / Fitness", "Real Estate", "Other"].map((c) => <option key={c} value={c}>{c}</option>)}</select></label><label className="field"><span>Topic / Offer</span><textarea rows={3} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="What are you promoting today?" /></label><div className="two-col"><label className="field"><span>Language</span><select value={language} onChange={(e) => setLanguage(e.target.value)}>{["Marathi", "Hindi", "English"].map((l) => <option key={l} value={l}>{l}</option>)}</select></label><label className="field"><span>Tone</span><select value={tone} onChange={(e) => setTone(e.target.value)}>{["Friendly", "Professional", "Bold", "Festive"].map((t) => <option key={t} value={t}>{t}</option>)}</select></label></div>{errorMsg && <div className="error-box">{errorMsg}</div>}<button className="primary-btn" onClick={handleGenerateContent} disabled={loading}>{loading ? "Generating..." : "Generate with AI"}</button></div><div className="panel output-panel"><div className="panel-header"><div><span className="eyebrow">LIVE AI</span><h2>Your AI content</h2><p className="muted">Automatically saved to your account.</p></div><span className="badge">AI STUDIO</span></div>{output ? (<div className="generated"><div className="content-piece"><small>REEL HOOK</small><h3>{output?.hook}</h3></div><div className="content-piece"><small>SHORT REEL SCRIPT</small><p style={{ whiteSpace: "pre-line" }}>{output?.script || ""}</p></div><div className="content-piece"><small>CAPTION</small><p style={{ whiteSpace: "pre-line" }}>{output?.caption}</p></div><div className="content-piece"><small>HASHTAGS</small><p>{output?.hashtags}</p></div><button className="secondary-btn" onClick={() => navigator.clipboard?.writeText(`${output?.hook}\n\n${output?.script || ""}\n\n${output?.caption}\n\n${output?.hashtags}`)}>Copy content</button></div>) : (<div className="empty-state">Fill in your details and click Generate with AI.</div>)}</div></div>}
+          {active === "Overview" && (
+            <>
+              <div className="notice">
+                <div className="notice-icon"><Lightbulb size={19} /></div>
+                <div>
+                  <b>{businessId ? "Your business is connected to Cloud" : "Save your business profile"}</b>
+                  <p>{businessId ? "All your AI reel scripts, posters, and 30-day plans are automatically saved." : "Complete your shop profile so your campaigns stay saved."}</p>
+                </div>
+                <button onClick={() => setActive("My Business")}>{businessId ? "Edit business" : "Set up business"} <span>→</span></button>
+              </div>
+              <div className="stats-grid">
+                <Stat title="Content created" value={String(contentCount)} note="Saved in Supabase Cloud" icon={<MessageSquareText />} />
+                <Stat title="Campaigns" value={contentCount > 0 ? "Active" : "0"} note="Ready to publish" icon={<Zap />} />
+                <Stat title="Business profile" value={businessId ? "Saved" : "Draft"} note={`${business} · ${city}`} icon={<Store />} />
+                <Stat title="Growth score" value={contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"} note="Updates as you create" icon={<BarChart3 />} />
+              </div>
+              <div className="section-heading"><div><h2>Quick actions</h2><p>Get your next marketing task done in minutes.</p></div></div>
+              <div className="actions-grid">
+                <Action icon={<WandSparkles />} title="Write a reel script" desc="Create a scroll-stopping short video" tag="POPULAR" onClick={() => setActive("AI Content Studio")} />
+                <Action icon={<FileImage />} title="Make an offer poster" desc="Prepare a promotion for your store" tag="NEW" onClick={() => setActive("Poster Studio")} />
+                <Action icon={<CalendarDays />} title="Plan my month" desc="Build a 30-day marketing calendar" onClick={() => setActive("Marketing Planner")} />
+              </div>
+              <div className="lower-grid">
+                <div className="panel">
+                  <div className="panel-head"><div><h3>Recommended next steps</h3><p>A simple checklist to get moving</p></div><ClipboardList size={20} /></div>
+                  <Checklist text="Save your business details to cloud" onClick={() => setActive("My Business")} />
+                  <Checklist text="Generate your first reel script" onClick={() => setActive("AI Content Studio")} />
+                  <Checklist text="Create a downloadable offer poster" onClick={() => setActive("Poster Studio")} />
+                </div>
+                <div className="panel service-panel">
+                  <div className="service-icon"><Sparkles /></div>
+                  <h3>Want us to do the marketing?</h3>
+                  <p>Get help with reels, posters, social media management and local campaigns from the LocalGrow team.</p>
+                  <button className="outline-btn" onClick={() => alert("Marketing service enquiry form will be added in the next build.")}>Explore marketing services →</button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {active === "AI Content Studio" && (
+            <div className="studio-layout">
+              <div className="panel form-panel">
+                <div className="panel-header"><div><span className="eyebrow">AI CONTENT STUDIO</span><h2>Create Reels, Hooks & Captions</h2></div><span className="badge">AI STUDIO</span></div>
+                <label className="field"><span>Business Name</span><input type="text" value={business} onChange={(e) => setBusiness(e.target.value)} placeholder="e.g. S S Men's Collection" /></label>
+                <label className="field"><span>Category</span><select value={category} onChange={(e) => setCategory(e.target.value)}>{businessTypes.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>
+                <label className="field"><span>Topic / Offer</span><textarea rows={3} value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="What are you promoting today?" /></label>
+                <div className="two-col">
+                  <label className="field"><span>Language</span><select value={language} onChange={(e) => setLanguage(e.target.value)}>{["Marathi", "Hindi", "English"].map((l) => <option key={l} value={l}>{l}</option>)}</select></label>
+                  <label className="field"><span>Tone</span><select value={tone} onChange={(e) => setTone(e.target.value)}>{["Friendly", "Professional", "Bold", "Festive"].map((t) => <option key={t} value={t}>{t}</option>)}</select></label>
+                </div>
+                {errorMsg && <div className="error-box">{errorMsg}</div>}
+                <button className="primary-btn" onClick={handleGenerateContent} disabled={loading}>{loading ? "Generating..." : "Generate with AI"}</button>
+              </div>
+              <div className="panel output-panel">
+                <div className="panel-header"><div><span className="eyebrow">LIVE AI</span><h2>Your AI content</h2><p className="muted">Automatically saved to your account.</p></div><span className="badge">AI STUDIO</span></div>
+                {output ? (
+                  <div className="generated">
+                    <div className="content-piece"><small>REEL HOOK</small><h3>{output?.hook}</h3></div>
+                    <div className="content-piece"><small>SHORT REEL SCRIPT</small><p style={{ whiteSpace: "pre-line" }}>{output?.script || ""}</p></div>
+                    <div className="content-piece"><small>CAPTION</small><p style={{ whiteSpace: "pre-line" }}>{output?.caption}</p></div>
+                    <div className="content-piece"><small>HASHTAGS</small><p>{output?.hashtags}</p></div>
+                    <button className="secondary-btn" onClick={() => navigator.clipboard?.writeText(`${output?.hook}\n\n${output?.script || ""}\n\n${output?.caption}\n\n${output?.hashtags}`)}>Copy content</button>
+                  </div>
+                ) : (
+                  <div className="empty-state">Fill in your details and click Generate with AI.</div>
+                )}
+              </div>
+            </div>
+          )}
+
           {active === "Poster Studio" && (
             <div className="studio-layout">
               <div className="panel form-panel">
-                <div className="panel-head"><div><h3><FileImage size={19}/> AI Poster Studio</h3><p>Generate ready-to-share offer posters.</p></div><span className="beta-pill">LIVE AI</span></div>
+                <div className="panel-head"><div><h3><FileImage size={19} /> AI Poster Studio</h3><p>Generate ready-to-share offer posters.</p></div><span className="beta-pill">LIVE AI</span></div>
+                <label>Quick Templates</label>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+                  {posterTemplates.map((tpl) => (
+                    <button key={tpl.id} type="button" className="chip-btn" onClick={() => applyPosterTemplate(tpl)}>
+                      {tpl.label}
+                    </button>
+                  ))}
+                </div>
                 <label>Shop / Business Name</label>
-                <input value={business} onChange={e => setBusiness(e.target.value)} />
+                <input value={business} onChange={(e) => setBusiness(e.target.value)} />
                 <label>Offer or Festival Occasion</label>
-                <textarea value={posterOffer} onChange={e => setPosterOffer(e.target.value)} rows={2} placeholder="e.g. Diwali 25% Discount on Kids Wear" />
+                <textarea value={posterOffer} onChange={(e) => setPosterOffer(e.target.value)} rows={2} placeholder="e.g. Diwali 25% Discount on Kids Wear" />
                 <label>Poster Language</label>
-                <select value={language} onChange={e => setLanguage(e.target.value)}>
+                <select value={language} onChange={(e) => setLanguage(e.target.value)}>
                   <option>Marathi</option><option>Hindi</option><option>English</option>
                 </select>
                 <label>Contact Number (shown on poster)</label>
-                <input value={phone} onChange={e => setPhone(e.target.value)} />
+                <input value={phone} onChange={(e) => setPhone(e.target.value)} />
                 <label>Poster Color Theme</label>
                 <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" }}>
                   {posterThemes.map((t) => (
@@ -619,68 +633,52 @@ async function drawPosterCanvas() {
                     <div style={{ fontSize: "12px", marginTop: "4px" }}>📍 {city} | 📞 {phone}</div>
                   </div>
                 </div>
-                <button className="primary-btn full" onClick={downloadPosterPNG}>
-                  <Download size={17} /> Download Poster (PNG)
-                </button>
+                <div style={{ display: "grid", gap: "8px" }}>
+                  <button className="primary-btn full" onClick={downloadPosterPNG}>
+                    <Download size={17} /> Download Poster (PNG)
+                  </button>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                    <button type="button" className="secondary-btn" onClick={handleSharePosterImage}>
+                      WA Status / Share
+                    </button>
+                    <button type="button" className="secondary-btn" onClick={handleCopyForInstagram}>
+                      {copiedForIg ? "IG Text Copied + PNG!" : "Instagram Post / Story"}
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
-  
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
-  {posterTemplates.map((tpl) => (
-    <button
-      key={tpl.id}
-      type="button"
-      className="chip-btn"
-      onClick={() => applyPosterTemplate(tpl)}
-    >
-      {tpl.label}
-    </button>
-  ))}
-</div>
 
-<div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
-  <button type="button" className="chip-btn" onClick={() => setPosterRatio("1:1")}>
-    1:1 Square (Feed / WA)
-  </button>
-  <button type="button" className="chip-btn" onClick={() => setPosterRatio("9:16")}>
-    9:16 Story / WA Status
-  </button>
-</div>
-         <div style={{ display: "grid", gap: "8px", marginTop: "10px" }}>
-            <button className="primary-btn full" onClick={downloadPosterPNG}>
-              Download Poster (PNG)
-            </button>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
-              <button type="button" className="secondary-btn" onClick={handleSharePosterImage}>
-                WA Status / Share
-              </button>
-              <button type="button" className="secondary-btn" onClick={handleCopyForInstagram}>
-                {copiedForIg ? "IG Text Copied + PNG!" : "Instagram Post / Story"}
-              </button>
-            </div>
-          </div>
+          {active === "Marketing Planner" && (
+            <Placeholder
+              icon={<CalendarDays />}
+              title="30-Day Marketing Planner"
+              text="Plan your daily posts, offers, and local campaigns for the whole month."
+              items={["Weekly festival & offer ideas", "Reel & poster posting schedule", "Local customer engagement tasks"]}
+            />
+          )}
 
           {active === "My Business" && (
             <div className="panel form-panel profile-form">
               <div className="panel-head">
                 <div>
-                  <h3><Store size={19}/> Business profile</h3>
+                  <h3><Store size={19} /> Business profile</h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
               </div>
               <label>Business name</label>
-              <input value={business} onChange={e => setBusiness(e.target.value)}/>
+              <input value={business} onChange={(e) => setBusiness(e.target.value)} />
               <label>Business category</label>
-              <select value={category} onChange={e => setCategory(e.target.value)}>
-                {businessTypes.map(x => <option key={x}>{x}</option>)}
+              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                {businessTypes.map((x) => <option key={x}>{x}</option>)}
               </select>
               <label>City / area</label>
-              <input value={city} onChange={e => setCity(e.target.value)}/>
+              <input value={city} onChange={(e) => setCity(e.target.value)} />
               <label>Contact phone</label>
-              <input value={phone} onChange={e => setPhone(e.target.value)}/>
+              <input value={phone} onChange={(e) => setPhone(e.target.value)} />
               <label>Main business goal</label>
-              <select value={goal} onChange={e => setGoal(e.target.value)}>
+              <select value={goal} onChange={(e) => setGoal(e.target.value)}>
                 <option>Bring more customers to my shop</option>
                 <option>Increase online enquiries</option>
                 <option>Promote new products</option>
@@ -694,10 +692,10 @@ async function drawPosterCanvas() {
 
           {active === "Growth Insights" && (
             <Placeholder
-              icon={<BarChart3/>}
+              icon={<BarChart3 />}
               title="Business growth insights"
               text="Track your marketing activity and learn what to improve."
-              items={["Campaign performance","Customer enquiry tracking","Monthly growth recommendations"]}
+              items={["Campaign performance", "Customer enquiry tracking", "Monthly growth recommendations"]}
             />
           )}
 
@@ -723,18 +721,22 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, 
       line = testLine;
     }
   }
-  ctx.fillText(line.trim(), x, currentY);
+  if (line.trim()) {
+    ctx.fillText(line.trim(), x, currentY);
+  }
 }
 
-function Stat({title,value,note,icon}:{title:string,value:string,note:string,icon:React.ReactNode}) {
+function Stat({ title, value, note, icon }: { title: string; value: string; note: string; icon: React.ReactNode }) {
   return (
     <div className="stat-card">
       <div className="stat-top"><span>{title}</span><div className="stat-icon">{icon}</div></div>
       <strong>{value}</strong>
+      <small>{note}</small>
     </div>
   );
 }
-function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string,desc:string,tag?:string,onClick:()=>void}) {
+
+function Action({ icon, title, desc, tag, onClick }: { icon: React.ReactNode; title: string; desc: string; tag?: string; onClick: () => void }) {
   return (
     <button className="action-card" onClick={onClick}>
       <div className="action-icon">{icon}</div>
@@ -746,22 +748,23 @@ function Action({icon,title,desc,tag,onClick}:{icon:React.ReactNode,title:string
   );
 }
 
-function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
-  const words = text.split(" ");
-  let line = "";
-  let currentY = y;
-  for (let n = 0; n < words.length; n++) {
-    const testLine = line + words[n] + " ";
-    const metrics = ctx.measureText(testLine);
-    if (metrics.width > maxWidth && n > 0) {
-      ctx.fillText(line.trim(), x, currentY);
-      line = words[n] + " ";
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line.trim()) {
-    ctx.fillText(line.trim(), x, currentY);
-  }
+function Checklist({ text, onClick }: { text: string; onClick: () => void }) {
+  return <button className="check-row" onClick={onClick}><span className="check-circle" />{text}<span className="check-arrow">→</span></button>;
+}
+
+function Placeholder({ icon, title, text, items }: { icon: React.ReactNode; title: string; text: string; items: string[] }) {
+  return (
+    <div className="panel placeholder">
+      <div className="placeholder-icon">{icon}</div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {items.length > 0 && (
+        <ul className="placeholder-list">
+          {items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
