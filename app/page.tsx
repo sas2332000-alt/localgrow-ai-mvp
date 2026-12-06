@@ -764,4 +764,3 @@ function wrapCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, 
     ctx.fillText(line.trim(), x, currentY);
   }
 }
-}
