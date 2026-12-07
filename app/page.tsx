@@ -14,7 +14,17 @@ const posterThemes = [
   { name: "Festive Orange", bg1: "#9a3412", bg2: "#ea580c", accent: "#fef08a", text: "#ffffff" },
   { name: "Luxury Dark", bg1: "#09090b", bg2: "#27272a", accent: "#f59e0b", text: "#ffffff" },
   { name: "Fresh Emerald", bg1: "#064e3b", bg2: "#059669", accent: "#fde047", text: "#ffffff" },
+  { name: "Royal Magenta", bg1: "#831843", bg2: "#db2777", accent: "#fde68a", text: "#ffffff" },
+  { name: "Crimson Gold", bg1: "#7f1d1d", bg2: "#dc2626", accent: "#facc15", text: "#fef9c3" },
+  { name: "Midnight Purple", bg1: "#3b0764", bg2: "#7e22ce", accent: "#f472b6", text: "#ffffff" },
+  { name: "Teal Mint", bg1: "#134e4a", bg2: "#0d9488", accent: "#fef08a", text: "#ffffff" },
 ];
+const [posterLayout, setPosterLayout] = useState<(typeof posterLayouts)[number]["id"]>("classic");
+const posterLayouts = [
+  { id: "classic", label: "Classic Frame" },
+  { id: "bold-banner", label: "Bold Banner" },
+  { id: "spotlight", label: "Royal Spotlight" },
+] as const;
 
 export default function Home() {
   // Auth States
@@ -763,53 +773,7 @@ Week 4: Conversion & Monthly Review
 
   async function createPosterFile(): Promise<File | null> {
     const canvas = document.createElement("canvas");
-    canvas.width = 1080;
-    canvas.height = 1080;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
-
-    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
-    grad.addColorStop(0, posterTheme.bg1);
-    grad.addColorStop(1, posterTheme.bg2);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1080, 1080);
-
-    ctx.strokeStyle = posterTheme.accent;
-    ctx.lineWidth = 14;
-    ctx.strokeRect(48, 48, 984, 984);
-
-    ctx.fillStyle = posterTheme.text;
-    ctx.font = "bold 44px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(business.toUpperCase(), 540, 150);
-
-    ctx.font = "28px sans-serif";
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 200);
-
-    ctx.fillStyle = posterTheme.accent;
-    ctx.fillRect(310, 270, 460, 64);
-    ctx.fillStyle = "#111827";
-    ctx.font = "bold 30px sans-serif";
-    ctx.fillText(posterData.badge.toUpperCase(), 540, 312);
-
-    ctx.fillStyle = posterTheme.accent;
-    ctx.font = "900 84px sans-serif";
-    wrapCanvasText(ctx, posterData.headline, 540, 460, 880, 96);
-
-    ctx.fillStyle = posterTheme.text;
-    ctx.font = "38px sans-serif";
-    wrapCanvasText(ctx, posterData.subtext, 540, 680, 840, 52);
-
-    ctx.fillStyle = "rgba(255,255,255,0.14)";
-    ctx.fillRect(140, 820, 800, 140);
-    ctx.fillStyle = posterTheme.accent;
-    ctx.font = "bold 38px sans-serif";
-    ctx.fillText(posterData.cta, 540, 880);
-
-    ctx.fillStyle = posterTheme.text;
-    ctx.font = "30px sans-serif";
-    ctx.fillText(`📍 ${city}   |   📞 ${phone}`, 540, 932);
+    drawPosterToCanvas(canvas);
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob((b) => resolve(b), "image/png")
@@ -818,6 +782,16 @@ Week 4: Conversion & Monthly Review
 
     const safeName = `${(business || "Poster").replace(/\s+/g, "_")}_Offer_Poster.png`;
     return new File([blob], safeName, { type: "image/png" });
+  }
+
+  async function drawPosterCanvas() {
+    const canvas = document.createElement("canvas");
+    drawPosterToCanvas(canvas);
+
+    const link = document.createElement("a");
+    link.download = `${business.replace(/\s+/g, "_")}_Offer_Poster.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
   }
 
   async function handleSharePosterImage() {
@@ -854,6 +828,68 @@ Week 4: Conversion & Monthly Review
   }
 
   async function drawPosterCanvas() {
+    function drawPosterToCanvas(canvas: HTMLCanvasElement) {
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, posterTheme.bg1);
+    grad.addColorStop(1, posterTheme.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    if (posterLayout === "classic") {
+      ctx.strokeStyle = posterTheme.accent;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(48, 48, 984, 984);
+    } else if (posterLayout === "bold-banner") {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.fillRect(0, 0, 1080, 235);
+      ctx.fillStyle = posterTheme.accent;
+      ctx.fillRect(0, 235, 1080, 10);
+    } else if (posterLayout === "spotlight") {
+      ctx.strokeStyle = posterTheme.accent;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(540, 520, 410, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "bold 44px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(business.toUpperCase(), 540, 150);
+
+    ctx.font = "28px sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 200);
+
+    ctx.fillStyle = posterTheme.accent;
+    ctx.fillRect(310, 270, 460, 64);
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(posterData.badge.toUpperCase(), 540, 312);
+
+    ctx.fillStyle = posterTheme.accent;
+    ctx.font = "900 84px sans-serif";
+    wrapCanvasText(ctx, posterData.headline, 540, 460, 880, 96);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "38px sans-serif";
+    wrapCanvasText(ctx, posterData.subtext, 540, 680, 840, 52);
+
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(140, 820, 800, 140);
+    ctx.fillStyle = posterTheme.accent;
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillText(posterData.cta, 540, 880);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "30px sans-serif";
+    ctx.fillText(`📍 ${city}   |   📞 ${phone}`, 540, 932);
+  }
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1080;
@@ -1103,6 +1139,23 @@ Week 4: Conversion & Monthly Review
                 </select>
                 <label>Contact Number (shown on poster)</label>
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <label>Poster Design Style</label>
+                <div style={{ display: "flex", gap: "8px", marginBottom: "14px", flexWrap: "wrap" }}>
+                  {posterLayouts.map((layout) => (
+                    <button
+                      key={layout.id}
+                      type="button"
+                      className="chip-btn"
+                      onClick={() => setPosterLayout(layout.id)}
+                      style={{
+                        border: posterLayout === layout.id ? "2px solid #2563eb" : undefined,
+                        fontWeight: posterLayout === layout.id ? 700 : 500,
+                      }}
+                    >
+                      {layout.label}
+                    </button>
+                  ))}
+                </div>
                 <label>Poster Color Theme</label>
                 <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" }}>
                   {posterThemes.map((t) => (
@@ -1135,8 +1188,13 @@ Week 4: Conversion & Monthly Review
                 <div
                   style={{
                     background: `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
-                    border: `4px solid ${posterTheme.accent}`,
-                    borderRadius: "16px",
+                    border:
+                      posterLayout === "classic"
+                        ? `4px solid ${posterTheme.accent}`
+                        : posterLayout === "bold-banner"
+                        ? `2px solid rgba(255,255,255,0.35)`
+                        : `3px dashed ${posterTheme.accent}`,
+                    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
                     padding: "28px 20px",
                     textAlign: "center",
                     color: posterTheme.text,
