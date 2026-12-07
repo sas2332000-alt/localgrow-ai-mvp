@@ -335,53 +335,100 @@ Week 4: Conversion & Monthly Review
   async function handleGenerateContent() {
     setLoading(true);
     setErrorMsg("");
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    const shop = business || "My Shop";
+    const loc = city || "Gargoti";
+    const itemTopic = topic.trim() || "New arrivals and special offer";
+
+    function getFallbackContent() {
+      if (language === "Marathi") {
+        return {
+          hook: `${loc} मधील ग्राहकांसाठी खास बातमी — ${itemTopic}!`,
+          script: `[0-3s] ${shop} मध्ये ${itemTopic} बद्दल खास माहिती.\n[3-15s] ${category} साठी ${tone} स्टाईलमध्ये उत्तम पर्याय ${loc} मध्ये उपलब्ध.\n[15-20s] आजच दुकानाला भेट द्या किंवा मेसेज करा!`,
+          caption: `${shop} (${loc}) मध्ये ${itemTopic}. ${tone} अंदाजात आजच तुमची पसंती निवडा!`,
+          hashtags: `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #MarathiReel #LocalBusiness #Offer`,
+        };
+      }
+      if (language === "Hindi") {
+        return {
+          hook: `${loc} के लिए खास अपडेट — ${itemTopic}!`,
+          script: `[0-3s] ${shop} में ${itemTopic} की खास झलक.\n[3-15s] ${category} के लिए ${tone} अंदाज़ में बढ़िया कलेक्शन ${loc} में उपलब्ध.\n[15-20s] आज ही शॉप विज़िट करें या संपर्क करें!`,
+          caption: `${shop} (${loc}) में ${itemTopic}. ${tone} स्टाइल में आज ही अपना पसंदीदा विकल्प चुनें!`,
+          hashtags: `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #HindiReels #LocalShop #Trending`,
+        };
+      }
+      return {
+        hook: `Big update for ${loc}: ${itemTopic}!`,
+        script: `[0-3s] Check out ${itemTopic} at ${shop}.\n[3-15s] Fresh ${category} options in ${loc} with a ${tone.toLowerCase()} vibe.\n[15-20s] Visit the store today or DM for details!`,
+        caption: `${shop} in ${loc} brings ${itemTopic}. Stop by today and grab your favorite pick!`,
+        hashtags: `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #LocalBusiness #Reels #ShopLocal`,
+      };
+    }
+
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           mode: "content",
-          business,
-          businessName: business,
+          business: shop,
+          businessName: shop,
           category,
-          topic,
-          prompt: topic,
-          city,
+          topic: itemTopic,
+          prompt: itemTopic,
+          city: loc,
           language,
           tone,
         }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong");
-      const r = data.result || {};
-      const finalScript =
-        r.script ||
-        r.reelScript ||
-        r.reel_script ||
-        `[0-3s] ${r.hook || ""}\n[3-15s] ${r.caption || ""}`;
 
-      const finalReelScript =
+      const rawText = await res.text();
+      let data: any = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        throw new Error("Invalid server response");
+      }
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to generate content");
+      }
+
+      const r = data.result || data || {};
+      const fb = getFallbackContent();
+      const hook = r.hook || fb.hook;
+      const caption = r.caption || fb.caption;
+      const script =
+        r.script ||
         r.reelScript ||
         r.reel_script ||
-        r.script ||
-        finalScript ||
-        `${r.hook || ""} — ${r.caption || ""}`;
+        `[0-3s] ${hook}\n[3-15s] ${caption}`;
 
       setOutput({
-        hook: r.hook || "",
-        script: finalReelScript,
-        caption: r.caption || "",
-        hashtags: r.hashtags || "",
+        hook,
+        script,
+        caption,
+        hashtags: r.hashtags || fb.hashtags,
       });
       setContentCount((c) => c + 1);
-      await saveGenerationToDB("reel_and_caption", topic, data.result);
-    } catch (err: unknown) {
-      setErrorMsg(err instanceof Error ? err.message : "Failed to generate content");
+
+      try {
+        await saveGenerationToDB("reel_and_caption", itemTopic, data.result || { hook, script, caption });
+      } catch {
+        // Ignore cloud save failure so UI still shows generated content
+      }
+    } catch {
+      const fb = getFallbackContent();
+      setOutput(fb);
+      setContentCount((c) => c + 1);
     } finally {
+      clearTimeout(timeoutId);
       setLoading(false);
     }
   }
-
   async function handleGeneratePoster() {
     setPosterLoading(true);
     const controller = new AbortController();
