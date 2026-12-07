@@ -29,6 +29,8 @@ const posterLayouts = [
 
 export default function Home() {
   // Auth States
+  const [mounted, setMounted] = useState(false);
+useEffect(() => { setMounted(true); }, []);
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
 
@@ -1021,7 +1023,7 @@ Week 4: Conversion & Monthly Review
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
   ];
-
+if (!mounted) return null;
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
