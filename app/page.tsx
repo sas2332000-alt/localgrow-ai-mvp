@@ -581,6 +581,85 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleSharePosterImage() {
+    async function createPosterFile(): Promise<File | null> {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, posterTheme.bg1);
+    grad.addColorStop(1, posterTheme.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    ctx.strokeStyle = posterTheme.accent;
+    ctx.lineWidth = 14;
+    ctx.strokeRect(48, 48, 984, 984);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "bold 44px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(business.toUpperCase(), 540, 150);
+
+    ctx.font = "28px sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 200);
+
+    ctx.fillStyle = posterTheme.accent;
+    ctx.fillRect(310, 270, 460, 64);
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(posterData.badge.toUpperCase(), 540, 312);
+
+    ctx.fillStyle = posterTheme.accent;
+    ctx.font = "900 84px sans-serif";
+    wrapCanvasText(ctx, posterData.headline, 540, 460, 880, 96);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "38px sans-serif";
+    wrapCanvasText(ctx, posterData.subtext, 540, 680, 840, 52);
+
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(140, 820, 800, 140);
+    ctx.fillStyle = posterTheme.accent;
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillText(posterData.cta, 540, 880);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "30px sans-serif";
+    ctx.fillText(`📍 ${city}   |   📞 ${phone}`, 540, 932);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/png")
+    );
+    if (!blob) return null;
+
+    const safeName = `${(business || "Poster").replace(/\s+/g, "_")}_Offer_Poster.png`;
+    return new File([blob], safeName, { type: "image/png" });
+  }
+
+  async function handleSharePosterImage() {
+    const shareText = buildPosterShareText();
+    const file = await createPosterFile();
+
+    try {
+      if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
+        await navigator.share({
+          title: posterBadge || "Poster",
+          text: shareText,
+          files: [file],
+        });
+        return;
+      }
+    } catch {
+      // User cancelled share or browser blocked file share
+    }
+
+    await downloadPosterPNG();
+    handleShareWhatsAppText();
+  }
     const shareText = buildPosterShareText();
     try {
       if (navigator.share) {
