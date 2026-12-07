@@ -28,6 +28,9 @@ const posterLayouts = [
 ] as const;
 
 export default function Home() {
+  if (typeof window === "undefined") {
+    return null;
+  }
   // Auth States
   const [mounted, setMounted] = useState(false);
 useEffect(() => { setMounted(true); }, []);
