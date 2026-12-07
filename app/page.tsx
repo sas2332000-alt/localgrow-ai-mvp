@@ -205,6 +205,206 @@ Week 4: Conversion & Monthly Review
       cta: "Visit Today",
     },
   ];
+  const posterOccasions = [
+    {
+      id: "shivaji-jayanti",
+      categoryTag: "Mahapurush Jayanti",
+      label: "Shivaji Maharaj Jayanti",
+      badge: "SHIV JAYANTI SPECIAL",
+      offer: "Chhatrapati Shivaji Maharaj Jayanti Special Offer & Greetings",
+      headline: "SHIV JAYANTI WISHES!",
+      subtext: "Honoring the legacy of Chhatrapati Shivaji Maharaj with special store greetings & offers.",
+      cta: "Visit Store Today",
+    },
+    {
+      id: "ambedkar-jayanti",
+      categoryTag: "Mahapurush Jayanti",
+      label: "Dr. Ambedkar Jayanti",
+      badge: "BHIM JAYANTI TRIBUTE",
+      offer: "Dr. Babasaheb Ambedkar Jayanti Greetings & Special Offer",
+      headline: "JAI BHIM • JAYANTI SPECIAL!",
+      subtext: "Remembering Bharat Ratna Dr. Babasaheb Ambedkar with warm wishes and store deals.",
+      cta: "Celebrate & Shop",
+    },
+    {
+      id: "savitribai-jayanti",
+      categoryTag: "Mahapurush Jayanti",
+      label: "Savitribai Phule Jayanti",
+      badge: "KRANTIJYOTI JAYANTI",
+      offer: "Krantijyoti Savitribai Phule Jayanti Greetings & Special Offer",
+      headline: "SAVITRIBAI PHULE JAYANTI!",
+      subtext: "Saluting Krantijyoti Savitribai Phule with respectful wishes and special offers.",
+      cta: "Visit Today",
+    },
+    {
+      id: "gandhi-jayanti",
+      categoryTag: "Important Day",
+      label: "Gandhi Jayanti",
+      badge: "GANDHI JAYANTI",
+      offer: "Mahatma Gandhi Jayanti Greetings & Swadeshi Special",
+      headline: "GANDHI JAYANTI WISHES!",
+      subtext: "Paying tribute to Bapu with special local offers and warm greetings.",
+      cta: "Visit Store Today",
+    },
+    {
+      id: "punyatithi-tribute",
+      categoryTag: "Punyatithi / Death Day",
+      label: "Punyatithi / Smriti Din",
+      badge: "VANDAN & TRIBUTE",
+      offer: "Humble Tribute & Remembrance Message on Punyatithi",
+      headline: "VINAMRA ABHIVADAN!",
+      subtext: "Paying heartfelt tribute and remembering their noble work on this solemn day.",
+      cta: "Humble Tribute",
+    },
+    {
+      id: "republic-day",
+      categoryTag: "Important Day",
+      label: "Republic Day (26 Jan)",
+      badge: "REPUBLIC DAY SALE",
+      offer: "Republic Day Celebration: Special Tricolor & Store Offer",
+      headline: "HAPPY REPUBLIC DAY!",
+      subtext: "Celebrating the spirit of our Constitution with special offers for you.",
+      cta: "Shop Republic Offer",
+    },
+    {
+      id: "maharashtra-din",
+      categoryTag: "Important Day",
+      label: "Maharashtra Din (1 May)",
+      badge: "MAHARASHTRA DIN",
+      offer: "Maharashtra Din Special Greetings & Local Offer",
+      headline: "MAHARASHTRA DIN WISHES!",
+      subtext: "Celebrating Maharashtra Din with pride and special offers for local shoppers.",
+      cta: "Visit Store Today",
+    },
+    {
+      id: "independence-day",
+      categoryTag: "Important Day",
+      label: "Independence Day (15 Aug)",
+      badge: "INDEPENDENCE SPECIAL",
+      offer: "Independence Day Special Offer & Freedom Deals",
+      headline: "HAPPY INDEPENDENCE DAY!",
+      subtext: "Celebrate freedom with special festive savings at our store.",
+      cta: "Grab Freedom Deal",
+    },
+    {
+      id: "makar-sankranti",
+      categoryTag: "Festival",
+      label: "Makar Sankranti",
+      badge: "TIL-GUL OFFER",
+      offer: "Makar Sankranti Special: Sweet Deals & Festive Greetings",
+      headline: "TIL-GUL GHYA, GOD BOLA!",
+      subtext: "Wishing you sweetness, joy, and special festive offers this Sankranti.",
+      cta: "Visit Store Today",
+    },
+    {
+      id: "gudi-padwa",
+      categoryTag: "Festival",
+      label: "Gudi Padwa",
+      badge: "NAVVARSH OFFER",
+      offer: "Gudi Padwa & Marathi New Year Special Offer",
+      headline: "GUDI PADWYACHA HARDIK SHUBHECHHA!",
+      subtext: "Welcome the new year with auspicious deals and fresh arrivals.",
+      cta: "Celebrate New Year",
+    },
+    {
+      id: "ganeshotsav",
+      categoryTag: "Festival",
+      label: "Ganeshotsav",
+      badge: "GANPATI BAPPA MORYA",
+      offer: "Ganeshotsav Special Festive Collection & Offer",
+      headline: "GANPATI BAPPA MORYA!",
+      subtext: "Bring festive joy home with special Ganeshotsav offers.",
+      cta: "Shop Festive Deals",
+    },
+    {
+      id: "diwali",
+      categoryTag: "Festival",
+      label: "Diwali",
+      badge: "DIWALI DHAMAKA",
+      offer: "Diwali Special Offer: Festive Discounts & Gift Deals",
+      headline: "HAPPY DIWALI!",
+      subtext: "Light up your celebrations with special Diwali offers and new stock.",
+      cta: "Celebrate Diwali With Us",
+    },
+    {
+      id: "eid",
+      categoryTag: "Festival",
+      label: "Eid Mubarak",
+      badge: "EID SPECIAL",
+      offer: "Eid Mubarak Special Greetings & Festive Offer",
+      headline: "EID MUBARAK!",
+      subtext: "Wishing peace, happiness, and special festive offers for you and family.",
+      cta: "Visit Store Today",
+    },
+    {
+      id: "christmas",
+      categoryTag: "Festival",
+      label: "Christmas & New Year",
+      badge: "FESTIVE OFFER",
+      offer: "Christmas & Year-End Special Offer",
+      headline: "MERRY CHRISTMAS!",
+      subtext: "Celebrate the season with special holiday offers and new arrivals.",
+      cta: "Explore Offers",
+    },
+  ];
+
+  function applyPosterOccasion(occ: (typeof posterOccasions)[number]) {
+    const shop = business || "My Shop";
+    const loc = city || "Gargoti";
+
+    if (language === "Marathi") {
+      const isTribute = occ.id === "punyatithi-tribute";
+      const marathiData = isTribute
+        ? {
+            badge: "विनम्र अभिवादन",
+            headline: "पुण्यतिथी निमित्त विनम्र अभिवादन",
+            subtext: `${shop}, ${loc} तर्फे स्मृतीस विनम्र अभिवादन व आदरांजली.`,
+            cta: "विनम्र अभिवादन",
+          }
+        : {
+            badge: occ.badge,
+            headline: `${occ.label} — हार्दिक शुभेच्छा!`,
+            subtext: `${shop} (${loc}) तर्फे ${occ.label} निमित्त खास शुभेच्छा व ऑफर!`,
+            cta: "आजच भेट द्या",
+          };
+
+      setPosterBadge(marathiData.badge);
+      setPosterOffer(`${occ.label} — ${shop} (${loc})`);
+      setPosterData(marathiData);
+      return;
+    }
+
+    if (language === "Hindi") {
+      const isTribute = occ.id === "punyatithi-tribute";
+      const hindiData = isTribute
+        ? {
+            badge: "विनम्र श्रद्धांजलि",
+            headline: "पुण्यतिथि पर विनम्र श्रद्धांजलि",
+            subtext: `${shop}, ${loc} की ओर से भावपूर्ण श्रद्धांजलि और नमन.`,
+            cta: "विनम्र नमन",
+          }
+        : {
+            badge: occ.badge,
+            headline: `${occ.label} — हार्दिक शुभकामनाएं!`,
+            subtext: `${shop} (${loc}) की ओर से ${occ.label} की शुभकामनाएं और खास ऑफर!`,
+            cta: "आज ही विज़िट करें",
+          };
+
+      setPosterBadge(hindiData.badge);
+      setPosterOffer(`${occ.label} — ${shop} (${loc})`);
+      setPosterData(hindiData);
+      return;
+    }
+
+    setPosterBadge(occ.badge);
+    setPosterOffer(occ.offer);
+    setPosterData({
+      badge: occ.badge,
+      headline: occ.headline,
+      subtext: occ.subtext,
+      cta: occ.cta,
+    });
+  }
 
   function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
     setPosterBadge(tpl.badge);
@@ -964,6 +1164,24 @@ Week 4: Conversion & Monthly Review
               <div className="panel form-panel">
                 <div className="panel-head"><div><h3><FileImage size={19} /> AI Poster Studio</h3><p>Generate ready-to-share offer posters.</p></div><span className="beta-pill">LIVE AI</span></div>
                 <label>Quick Templates</label>
+                <label>Calendar Occasion (Festivals, Jayanti, Punyatithi, Days)</label>
+                <select
+                  defaultValue=""
+                  onChange={(e) => {
+                    const selected = posterOccasions.find((item) => item.id === e.target.value);
+                    if (selected) applyPosterOccasion(selected);
+                  }}
+                  style={{ marginBottom: "10px" }}
+                >
+                  <option value="" disabled>
+                    -- Select Festival / Jayanti / Punyatithi / Important Day --
+                  </option>
+                  {posterOccasions.map((occ) => (
+                    <option key={occ.id} value={occ.id}>
+                      [{occ.categoryTag}] {occ.label}
+                    </option>
+                  ))}
+                </select>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
                   {posterTemplates.map((tpl) => (
                     <button key={tpl.id} type="button" className="chip-btn" onClick={() => applyPosterTemplate(tpl)}>
