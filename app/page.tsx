@@ -53,119 +53,10 @@ export default function Home() {
   const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
   const [copiedForIg, setCopiedForIg] = useState(false);
   const [posterLoading, setPosterLoading] = useState(false);
+
+  // 30-Day Planner States
   const [planLoading, setPlanLoading] = useState(false);
   const [marketingPlan, setMarketingPlan] = useState("");
-
-  function getFallback30DayPlan() {
-    const shop = business || "My Shop";
-    const loc = city || "Gargoti";
-    const cat = category || "Business";
-
-    if (language === "Marathi") {
-      return `📅 ${shop} (${cat}, ${loc}) साठी ३० दिवसांचा मार्केटिंग प्लॅन
-
-आठवडा १: ओळख आणि विश्वास
-- दिवस १–३: दुकानाचा व्हिडिओ, नवीन स्टॉक आणि ${loc} मधील ग्राहकांसाठी खास स्वागत संदेश.
-- दिवस ४–७: ग्राहकांचे अनुभव (Reviews), 'तुम्हाला काय आवडते?' पोल आणि व्हॉट्सॲप ब्रॉडकास्ट.
-
-आठवडा २: ऑफर्स आणि नवीन कलेक्शन
-- दिवस ८–११: आठवड्यातील खास ऑफर पोस्टर आणि रील स्क्रिप्ट.
-- दिवस १२–१४: कॉम्बो डील किंवा मर्यादित काळाची सवलत (${goal}).
-
-आठवडा ३: स्थानिक ग्राहक वाढवा
-- दिवस १५–१८: सण/सुट्टीच्या दिवशी पोस्टर शेअरिंग आणि स्थानिक हॅशटॅग्स.
-- दिवस १९–२१: जुन्या ग्राहकांना पुन्हा भेट देण्यासाठी खास आमंत्रण/कूपन.
-
-आठवडा ४: विक्री वाढ आणि आढावा
-- दिवस २२–२६: सर्वाधिक मागणी असलेल्या वस्तूंचे रील व ऑफर पोस्टर.
-- दिवस २७–३०: महिन्याचा आढावा, कोणती पोस्ट चालली ते पाहणे आणि पुढच्या महिन्याची तयारी.`;
-    }
-
-    if (language === "Hindi") {
-      return `📅 ${shop} (${cat}, ${loc}) के लिए 30-दिन का मार्केटिंग प्लान
-
-हफ्ता 1: पहचान और भरोसा
-- दिन 1–3: शॉप का परिचय रील, नया कलेक्शन और ${loc} के ग्राहकों के लिए मैसेज.
-- दिन 4–7: कस्टमर फीडबैक, पोल और WhatsApp स्टेटस/ब्रॉडकास्ट अपडेट.
-
-हफ्ता 2: ऑफर्स और प्रमोशन
-- दिन 8–11: वीकेंड या खास ऑफर का पोस्टर और शॉर्ट रील स्क्रिप्ट.
-- दिन 12–14: कॉम्बो ऑफर या सीमित समय की छूट (${goal}).
-
-हफ्ता 3: लोकल कस्टमर ग्रोथ
-- दिन 15–18: फेस्टिव/मौसमी पोस्टर और लोकल हैशटैग के साथ रील्स.
-- दिन 19–21: पुराने ग्राहकों को दोबारा बुलाने के लिए खास ऑफर.
-
-हफ्ता 4: रिपीट सेल और रिव्यू
-- दिन 22–26: बेस्ट-सेलिंग आइटम्स के रील्स और ऑफर पोस्टर.
-- दिन 27–30: महीने का रिजल्ट देखें, टॉप पोस्ट नोट करें और अगले महीने का प्लान बनाएं.`;
-    }
-
-    return `📅 30-Day Marketing Plan for ${shop} (${cat}, ${loc})
-
-Week 1: Visibility & Local Trust
-- Days 1–3: Introduce ${shop} in ${loc}, showcase best-selling items, and post a welcome reel.
-- Days 4–7: Share customer proof/highlights, run a quick poll, and send a WhatsApp update.
-
-Week 2: Offers & New Arrivals
-- Days 8–11: Launch a weekend/special offer poster + short hook reel.
-- Days 12–14: Push a bundle/combo deal aligned with "${goal}".
-
-Week 3: Local Reach & Engagement
-- Days 15–18: Publish festival/occasion posters and reels with local ${loc} tags.
-- Days 19–21: Re-engage past buyers with a limited-time store reminder.
-
-Week 4: Conversion & Monthly Review
-- Days 22–26: Highlight top-demand products with clear call-to-action posters.
-- Days 27–30: Review which posts got most replies/visits and plan next month's promos.`;
-  }
-
-  async function handleGeneratePlan() {
-    setPlanLoading(true);
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          mode: "planner",
-          business,
-          businessName: business,
-          category,
-          city,
-          language,
-          goal,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to generate plan");
-
-      const generatedPlan =
-        data.plan ||
-        data.marketingPlan ||
-        data.output ||
-        data.content ||
-        data.response ||
-        data.result?.plan ||
-        data.result?.marketingPlan ||
-        data.result?.content ||
-        data.result?.text ||
-        (typeof data.result === "string" ? data.result : "") ||
-        (typeof data === "string" ? data : "");
-
-      setMarketingPlan(generatedPlan || getFallback30DayPlan());
-      setContentCount((c) => c + 1);
-      await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan || getFallback30DayPlan() });
-    } catch {
-      setMarketingPlan(getFallback30DayPlan());
-    } finally {
-      clearTimeout(timeoutId);
-      setPlanLoading(false);
-    }
-  }
 
   const posterTemplates = [
     {
@@ -205,6 +96,7 @@ Week 4: Conversion & Monthly Review
       cta: "Visit Today",
     },
   ];
+
   const posterOccasions = [
     {
       id: "shivaji-jayanti",
@@ -669,7 +561,8 @@ Week 4: Conversion & Monthly Review
       setLoading(false);
     }
   }
-      function getFallback30DayPlan() {
+
+  function getFallback30DayPlan() {
     const shop = business || "My Shop";
     const loc = city || "Gargoti";
     const cat = category || "Business";
@@ -779,6 +672,33 @@ Week 4: Conversion & Monthly Review
       setPlanLoading(false);
     }
   }
+
+  async function handleGeneratePoster() {
+    setPosterLoading(true);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+    const lang = language || "English";
+    const offerRaw = posterOffer.trim();
+    const badgeRaw = posterBadge.trim();
+
+    function getLocalizedFallback() {
+      if (lang === "Marathi") {
+        return {
+          badge: badgeRaw || "विशेष ऑफर",
+          headline: offerRaw ? offerRaw.toUpperCase() : "खास ऑफर सुरू!",
+          subtext: `${business} • ${category}, ${city}. आजच दुकानाला भेट द्या आणि खास सवलतीचा लाभ घ्या!`,
+          cta: "आजच भेट द्या",
+        };
+      }
+      if (lang === "Hindi") {
+        return {
+          badge: badgeRaw || "खास ऑफर",
+          headline: offerRaw ? offerRaw.toUpperCase() : "स्पेशल ऑफर जारी!",
+          subtext: `${business} • ${category}, ${city}. आज ही शॉप पर आएं और शानदार छूट का फायदा उठाएं!`,
+          cta: "आज ही विज़िट करें",
+        };
+      }
       return {
         badge: badgeRaw || "SPECIAL OFFER",
         headline: offerRaw ? offerRaw.toUpperCase() : "SPECIAL OFFER AVAILABLE NOW",
@@ -988,6 +908,7 @@ Week 4: Conversion & Monthly Review
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
+
   // Loading Screen
   if (authChecking) {
     return (
@@ -1146,7 +1067,6 @@ Week 4: Conversion & Monthly Review
             <div className="studio-layout">
               <div className="panel form-panel">
                 <div className="panel-head"><div><h3><FileImage size={19} /> AI Poster Studio</h3><p>Generate ready-to-share offer posters.</p></div><span className="beta-pill">LIVE AI</span></div>
-                <label>Quick Templates</label>
                 <label>Calendar Occasion (Festivals, Jayanti, Punyatithi, Days)</label>
                 <select
                   defaultValue=""
@@ -1165,6 +1085,7 @@ Week 4: Conversion & Monthly Review
                     </option>
                   ))}
                 </select>
+                <label>Quick Templates</label>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
                   {posterTemplates.map((tpl) => (
                     <button key={tpl.id} type="button" className="chip-btn" onClick={() => applyPosterTemplate(tpl)}>
@@ -1256,68 +1177,6 @@ Week 4: Conversion & Monthly Review
             </div>
           )}
 
-   {active === "Marketing Planner" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">30-DAY PLANNER</span>
-                    <h2>Monthly Marketing Calendar</h2>
-                  </div>
-                  <span className="badge">AI PLANNER</span>
-                </div>
-                <label className="field">
-                  <span>Business Name</span>
-                  <input type="text" value={business} onChange={(e) => setBusiness(e.target.value)} />
-                </label>
-                <label className="field">
-                  <span>City / Area</span>
-                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
-                </label>
-                <label className="field">
-                  <span>Language</span>
-                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-                    <option>Marathi</option>
-                    <option>Hindi</option>
-                    <option>English</option>
-                  </select>
-                </label>
-                <label className="field">
-                  <span>Main Goal</span>
-                  <input type="text" value={goal} onChange={(e) => setGoal(e.target.value)} />
-                </label>
-                <button className="primary-btn full" onClick={handleGeneratePlan} disabled={planLoading}>
-                  {planLoading ? "Creating 30-Day Plan..." : "Generate 30-Day Plan"}
-                </button>
-              </div>
-
-              <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">ACTION SCHEDULE</span>
-                    <h2>Your 30-Day Plan</h2>
-                  </div>
-                </div>
-                {marketingPlan ? (
-                  <div className="generated">
-                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{marketingPlan}</p>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={() => navigator.clipboard?.writeText(marketingPlan)}
-                    >
-                      Copy 30-Day Plan
-                    </button>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30 din ka schedule yahan aa jayega.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          
           {active === "Marketing Planner" && (
             <div className="studio-layout">
               <div className="panel form-panel">
