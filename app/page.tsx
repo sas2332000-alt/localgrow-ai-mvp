@@ -342,29 +342,82 @@ Week 4: Conversion & Monthly Review
     const loc = city || "Gargoti";
     const itemTopic = topic.trim() || "New arrivals and special offer";
 
-    function getFallbackContent() {
+    function buildSmartReelPack(apiObj: any) {
+      const candidateHook =
+        apiObj?.hook ||
+        apiObj?.reel_hook ||
+        apiObj?.reelHook ||
+        apiObj?.title ||
+        "";
+
+      const candidateScript =
+        apiObj?.script ||
+        apiObj?.reelScript ||
+        apiObj?.reel_script ||
+        apiObj?.voiceover ||
+        apiObj?.body ||
+        "";
+
+      const candidateCaption = apiObj?.caption || "";
+      const candidateHashtags = apiObj?.hashtags || "";
+
       if (language === "Marathi") {
-        return {
-          hook: `${loc} मधील ग्राहकांसाठी खास बातमी — ${itemTopic}!`,
-          script: `[0-3s] ${shop} मध्ये ${itemTopic} बद्दल खास माहिती.\n[3-15s] ${category} साठी ${tone} स्टाईलमध्ये उत्तम पर्याय ${loc} मध्ये उपलब्ध.\n[15-20s] आजच दुकानाला भेट द्या किंवा मेसेज करा!`,
-          caption: `${shop} (${loc}) मध्ये ${itemTopic}. ${tone} अंदाजात आजच तुमची पसंती निवडा!`,
-          hashtags: `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #MarathiReel #LocalBusiness #Offer`,
-        };
+        const hook =
+          candidateHook.trim() ||
+          `${loc} मध्ये ${itemTopic} — हा व्हिडिओ शेवटपर्यंत नक्की पहा!`;
+        const script =
+          candidateScript.trim() ||
+          `[0–3 sec | Hook]: "${loc} मधल्या ग्राहकांसाठी खास बातमी — ${itemTopic}!"\n` +
+          `[3–10 sec | Visual]: ${shop} मधील नवीन कलेक्शन/ऑफरचे क्लोज-अप शॉट्स दाखवा (${tone} अंदाजात).\n` +
+          `[10–16 sec | Value]: ${category} मध्ये दर्जेदार पर्याय आणि ${loc} मधील ग्राहकांसाठी खास संधी सांगा.\n` +
+          `[16–20 sec | CTA]: "आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच मेसेज करा!"`;
+        const caption =
+          candidateCaption.trim() ||
+          `${shop} (${loc}) मध्ये ${itemTopic}. ${tone} स्टाईलमध्ये आजच तुमची निवड करा!`;
+        const hashtags =
+          candidateHashtags.trim() ||
+          `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #MarathiReel #ReelScript #LocalBusiness`;
+
+        return { hook, script, caption, hashtags };
       }
+
       if (language === "Hindi") {
-        return {
-          hook: `${loc} के लिए खास अपडेट — ${itemTopic}!`,
-          script: `[0-3s] ${shop} में ${itemTopic} की खास झलक.\n[3-15s] ${category} के लिए ${tone} अंदाज़ में बढ़िया कलेक्शन ${loc} में उपलब्ध.\n[15-20s] आज ही शॉप विज़िट करें या संपर्क करें!`,
-          caption: `${shop} (${loc}) में ${itemTopic}. ${tone} स्टाइल में आज ही अपना पसंदीदा विकल्प चुनें!`,
-          hashtags: `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #HindiReels #LocalShop #Trending`,
-        };
+        const hook =
+          candidateHook.trim() ||
+          `${loc} में ${itemTopic} — एक मिनट में पूरी डिटेल देखें!`;
+        const script =
+          candidateScript.trim() ||
+          `[0–3 sec | Hook]: "${loc} वालों के लिए खास अपडेट — ${itemTopic}!"\n` +
+          `[3–10 sec | Visual]: ${shop} के प्रोडक्ट्स या ऑफर के साफ और तेज़ शॉट्स दिखाएं (${tone} टोन में).\n` +
+          `[10–16 sec | Value]: ${category} में बेस्ट क्वालिटी और लोकल ग्राहकों के लिए खास फायदा बताएं.\n` +
+          `[16–20 sec | CTA]: "आज ही ${shop}, ${loc} विज़िट करें या WhatsApp/DM करें!"`;
+        const caption =
+          candidateCaption.trim() ||
+          `${shop} (${loc}) में ${itemTopic}. ${tone} अंदाज़ में आज ही अपनी पसंद चुनें!`;
+        const hashtags =
+          candidateHashtags.trim() ||
+          `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #HindiReels #ReelHook #ShopLocal`;
+
+        return { hook, script, caption, hashtags };
       }
-      return {
-        hook: `Big update for ${loc}: ${itemTopic}!`,
-        script: `[0-3s] Check out ${itemTopic} at ${shop}.\n[3-15s] Fresh ${category} options in ${loc} with a ${tone.toLowerCase()} vibe.\n[15-20s] Visit the store today or DM for details!`,
-        caption: `${shop} in ${loc} brings ${itemTopic}. Stop by today and grab your favorite pick!`,
-        hashtags: `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #LocalBusiness #Reels #ShopLocal`,
-      };
+
+      const hook =
+        candidateHook.trim() ||
+        `Stop scrolling if you're in ${loc}: ${itemTopic} is here!`;
+      const script =
+        candidateScript.trim() ||
+        `[0–3 sec | Hook]: "If you're in ${loc}, check out ${itemTopic} at ${shop}!"\n` +
+        `[3–10 sec | Visual]: Show quick cuts of the product/offer in a ${tone.toLowerCase()} style.\n` +
+        `[10–16 sec | Value]: Highlight why ${category} shoppers in ${loc} love this pick.\n` +
+        `[16–20 sec | CTA]: "Visit ${shop} in ${loc} today or message us to grab yours!"`;
+      const caption =
+        candidateCaption.trim() ||
+        `${shop} in ${loc} — ${itemTopic}. Drop by today and check it out!`;
+      const hashtags =
+        candidateHashtags.trim() ||
+        `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #Reels #Hook #LocalBusiness`;
+
+      return { hook, script, caption, hashtags };
     }
 
     try {
@@ -398,63 +451,24 @@ Week 4: Conversion & Monthly Review
       }
 
       const r = data.result || data || {};
-      const fb = getFallbackContent();
-      const hook = r.hook || fb.hook;
-      const caption = r.caption || fb.caption;
-      const script =
-        r.script ||
-        r.reelScript ||
-        r.reel_script ||
-        `[0-3s] ${hook}\n[3-15s] ${caption}`;
-
-      setOutput({
-        hook,
-        script,
-        caption,
-        hashtags: r.hashtags || fb.hashtags,
-      });
+      const pack = buildSmartReelPack(r);
+      setOutput(pack);
       setContentCount((c) => c + 1);
 
       try {
-        await saveGenerationToDB("reel_and_caption", itemTopic, data.result || { hook, script, caption });
+        await saveGenerationToDB("reel_and_caption", itemTopic, pack);
       } catch {
         // Ignore cloud save failure so UI still shows generated content
       }
     } catch {
-      const fb = getFallbackContent();
-      setOutput(fb);
+      const pack = buildSmartReelPack({});
+      setOutput(pack);
       setContentCount((c) => c + 1);
     } finally {
       clearTimeout(timeoutId);
       setLoading(false);
     }
   }
-  async function handleGeneratePoster() {
-    setPosterLoading(true);
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-    const lang = language || "English";
-    const offerRaw = posterOffer.trim();
-    const badgeRaw = posterBadge.trim();
-
-    function getLocalizedFallback() {
-      if (lang === "Marathi") {
-        return {
-          badge: badgeRaw || "विशेष ऑफर",
-          headline: offerRaw ? offerRaw.toUpperCase() : "खास ऑफर सुरू!",
-          subtext: `${business} • ${category}, ${city}. आजच दुकानाला भेट द्या आणि खास सवलतीचा लाभ घ्या!`,
-          cta: "आजच भेट द्या",
-        };
-      }
-      if (lang === "Hindi") {
-        return {
-          badge: badgeRaw || "खास ऑफर",
-          headline: offerRaw ? offerRaw.toUpperCase() : "स्पेशल ऑफर जारी!",
-          subtext: `${business} • ${category}, ${city}. आज ही शॉप पर आएं और शानदार छूट का फायदा उठाएं!`,
-          cta: "आज ही विज़िट करें",
-        };
-      }
       function getFallback30DayPlan() {
     const shop = business || "My Shop";
     const loc = city || "Gargoti";
