@@ -841,8 +841,7 @@ Week 4: Conversion & Monthly Review
     window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   }
 
-  async function handleSharePosterImage() {
-    async function createPosterFile(): Promise<File | null> {
+  async function createPosterFile(): Promise<File | null> {
     const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1080;
@@ -921,21 +920,6 @@ Week 4: Conversion & Monthly Review
     await downloadPosterPNG();
     handleShareWhatsAppText();
   }
-    const shareText = buildPosterShareText();
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: posterBadge || "Poster",
-          text: shareText,
-        });
-        return;
-      }
-    } catch {
-      // Fallback to PNG download + WhatsApp share
-    }
-    await downloadPosterPNG();
-    handleShareWhatsAppText();
-  }
 
   async function handleCopyForInstagram() {
     const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
@@ -1004,7 +988,6 @@ Week 4: Conversion & Monthly Review
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
-
   // Loading Screen
   if (authChecking) {
     return (
