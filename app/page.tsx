@@ -783,6 +783,68 @@ Week 4: Conversion & Monthly Review
     const safeName = `${(business || "Poster").replace(/\s+/g, "_")}_Offer_Poster.png`;
     return new File([blob], safeName, { type: "image/png" });
   }
+  function drawPosterToCanvas(canvas: HTMLCanvasElement) {
+    canvas.width = 1080;
+    canvas.height = 1080;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, posterTheme.bg1);
+    grad.addColorStop(1, posterTheme.bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1080);
+
+    if (posterLayout === "classic") {
+      ctx.strokeStyle = posterTheme.accent;
+      ctx.lineWidth = 14;
+      ctx.strokeRect(48, 48, 984, 984);
+    } else if (posterLayout === "bold-banner") {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.fillRect(0, 0, 1080, 235);
+      ctx.fillStyle = posterTheme.accent;
+      ctx.fillRect(0, 235, 1080, 10);
+    } else if (posterLayout === "spotlight") {
+      ctx.strokeStyle = posterTheme.accent;
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(540, 520, 410, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "bold 44px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(business.toUpperCase(), 540, 150);
+
+    ctx.font = "28px sans-serif";
+    ctx.fillStyle = "rgba(255,255,255,0.85)";
+    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 200);
+
+    ctx.fillStyle = posterTheme.accent;
+    ctx.fillRect(310, 270, 460, 64);
+    ctx.fillStyle = "#111827";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(posterData.badge.toUpperCase(), 540, 312);
+
+    ctx.fillStyle = posterTheme.accent;
+    ctx.font = "900 84px sans-serif";
+    wrapCanvasText(ctx, posterData.headline, 540, 460, 880, 96);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "38px sans-serif";
+    wrapCanvasText(ctx, posterData.subtext, 540, 680, 840, 52);
+
+    ctx.fillStyle = "rgba(255,255,255,0.14)";
+    ctx.fillRect(140, 820, 800, 140);
+    ctx.fillStyle = posterTheme.accent;
+    ctx.font = "bold 38px sans-serif";
+    ctx.fillText(posterData.cta, 540, 880);
+
+    ctx.fillStyle = posterTheme.text;
+    ctx.font = "30px sans-serif";
+    ctx.fillText(`📍 ${city}   |   📞 ${phone}`, 540, 932);
+  }
 
   async function drawPosterCanvas() {
     const canvas = document.createElement("canvas");
