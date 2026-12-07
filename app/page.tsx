@@ -1023,6 +1023,7 @@ Week 4: Conversion & Monthly Review
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
   ];
+  
 if (!mounted) return null;
   return (
     <main className="shell">
