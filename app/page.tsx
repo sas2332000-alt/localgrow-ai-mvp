@@ -846,16 +846,7 @@ Week 4: Conversion & Monthly Review
     ctx.fillText(`📍 ${city}   |   📞 ${phone}`, 540, 932);
   }
 
-  async function drawPosterCanvas() {
-    const canvas = document.createElement("canvas");
-    drawPosterToCanvas(canvas);
-
-    const link = document.createElement("a");
-    link.download = `${business.replace(/\s+/g, "_")}_Offer_Poster.png`;
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-  }
-
+  
   async function handleSharePosterImage() {
     const shareText = buildPosterShareText();
     const file = await createPosterFile();
