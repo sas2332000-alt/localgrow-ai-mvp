@@ -803,44 +803,61 @@ Week 4: Conversion & Monthly Review
       ctx.strokeStyle = posterTheme.accent;
       ctx.lineWidth = 8;
       ctx.beginPath();
-      ctx.arc(540, 520, 410, 0, Math.PI * 2);
+      ctx.arc(540, 540, 445, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     ctx.fillStyle = posterTheme.text;
-    ctx.font = "bold 44px sans-serif";
+    ctx.font = "bold 42px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(business.toUpperCase(), 540, 150);
+    ctx.fillText(business.toUpperCase(), 540, 145);
 
     ctx.font = "28px sans-serif";
-    ctx.fillStyle = "rgba(255,255,255,0.85)";
-    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 200);
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 195);
 
     ctx.fillStyle = posterTheme.accent;
-    ctx.fillRect(310, 270, 460, 64);
+    ctx.fillRect(290, 248, 500, 62);
     ctx.fillStyle = "#111827";
-    ctx.font = "bold 30px sans-serif";
-    ctx.fillText(posterData.badge.toUpperCase(), 540, 312);
+    ctx.font = "bold 28px sans-serif";
+    ctx.fillText(posterData.badge.toUpperCase(), 540, 289);
+
+    const headlineMaxWidth = posterLayout === "spotlight" ? 660 : 860;
+    let headlineFontSize = 66;
+    ctx.font = `900 ${headlineFontSize}px sans-serif`;
+    while (headlineFontSize > 44 && ctx.measureText(posterData.headline).width > headlineMaxWidth * 1.6) {
+      headlineFontSize -= 4;
+      ctx.font = `900 ${headlineFontSize}px sans-serif`;
+    }
 
     ctx.fillStyle = posterTheme.accent;
-    ctx.font = "900 84px sans-serif";
-    wrapCanvasText(ctx, posterData.headline, 540, 460, 880, 96);
+    ctx.font = `900 ${headlineFontSize}px sans-serif`;
+    const headlineLineHeight = Math.round(headlineFontSize * 1.25);
+    const headlineEndY = wrapCanvasText(
+      ctx,
+      posterData.headline,
+      540,
+      395,
+      headlineMaxWidth,
+      headlineLineHeight
+    );
 
     ctx.fillStyle = posterTheme.text;
-    ctx.font = "38px sans-serif";
-    wrapCanvasText(ctx, posterData.subtext, 540, 680, 840, 52);
+    ctx.font = "34px sans-serif";
+    const subtextStartY = Math.max(headlineEndY + 28, 620);
+    const subtextMaxWidth = posterLayout === "spotlight" ? 640 : 820;
+    wrapCanvasText(ctx, posterData.subtext, 540, subtextStartY, subtextMaxWidth, 46);
 
-    ctx.fillStyle = "rgba(255,255,255,0.14)";
-    ctx.fillRect(140, 820, 800, 140);
+    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.fillRect(140, 815, 800, 145);
     ctx.fillStyle = posterTheme.accent;
     ctx.font = "bold 38px sans-serif";
-    ctx.fillText(posterData.cta, 540, 880);
+    ctx.fillText(posterData.cta, 540, 875);
 
     ctx.fillStyle = posterTheme.text;
-    ctx.font = "30px sans-serif";
-    ctx.fillText(`📍 ${city}   |   📞 ${phone}`, 540, 932);
+    ctx.font = "28px sans-serif";
+    ctx.fillText(`${city}   |   ${phone}`, 540, 928);
   }
-
   async function createPosterFile(): Promise<File | null> {
     const canvas = document.createElement("canvas");
     drawPosterToCanvas(canvas);
@@ -1622,7 +1639,7 @@ function wrapCanvasText(
   y: number,
   maxWidth: number,
   lineHeight: number
-) {
+): number {
   const words = text.split(" ");
   let line = "";
   let currentY = y;
@@ -1640,6 +1657,7 @@ function wrapCanvasText(
   if (line.trim()) {
     ctx.fillText(line.trim(), x, currentY);
   }
+  return currentY;
 }
 
 function Stat({
