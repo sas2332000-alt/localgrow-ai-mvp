@@ -683,15 +683,23 @@ export default function StudioClient() {
     }
   }
 
-  function formatHistoryText(item: SavedGeneration): string {
-    const r = item.result || {};
-    if (item.content_type === "reel_and_caption") {
-      return [r.hook, r.script, r.caption, r.hashtags]
-        .filter((x) => typeof x === "string" && x.trim())
-        .join("
-
-");
-    }
+ function formatHistoryText(item: SavedGeneration): string {
+  const r = item.result || {};
+  if (item.content_type === "reel_and_caption") {
+    return [r.hook, r.script, r.caption, r.hashtags]
+      .filter((x) => typeof x === "string" && x.trim())
+      .join("\n\n");
+  }
+  if (item.content_type === "offer_poster") {
+    return [r.badge, r.headline, r.subtext, r.cta]
+      .filter((x) => typeof x === "string" && x.trim())
+      .join("\n\n");
+  }
+  if (item.content_type === "30_day_plan") {
+    return typeof r.plan === "string" ? r.plan : "";
+  }
+  return JSON.stringify(r, undefined, 2);
+}
     if (item.content_type === "offer_poster") {
       return [r.badge, r.headline, r.subtext, r.cta]
         .filter((x) => typeof x === "string" && x.trim())
