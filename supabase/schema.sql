@@ -20,6 +20,18 @@ create table if not exists public.content_generations (
   result jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
+create table if not exists public.service_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid,
+  business_id uuid,
+  contact_name text not null,
+  phone text not null,
+  business_name text,
+  city text,
+  service_type text not null,
+  notes text,
+  created_at timestamptz default now()
+);
 
 alter table public.businesses enable row level security;
 alter table public.content_generations enable row level security;
