@@ -338,13 +338,11 @@ export default function StudioClient() {
   const [planLoading, setPlanLoading] = useState(false);
   const [marketingPlan, setMarketingPlan] = useState("");
 
-  // Saved History states
   const [savedItems, setSavedItems] = useState<SavedGeneration[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<string>("all");
   const [copiedItemId, setCopiedItemId] = useState<string | null>(null);
 
-  // Marketing Service Enquiry Modal states
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryName, setEnquiryName] = useState("");
   const [enquiryPhone, setEnquiryPhone] = useState("");
