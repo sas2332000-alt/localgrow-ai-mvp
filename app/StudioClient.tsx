@@ -36,7 +36,7 @@ type SavedGeneration = {
   content_type: string;
   language: string;
   prompt_summary: string;
-  result: Record<string, unknown> | null;
+  result: Record<string, unknown>;
   created_at: string;
 };
 
@@ -281,7 +281,7 @@ const posterOccasions = [
 ];
 
 export default function StudioClient() {
-  const [user, setUser] = useState<User | undefined>(undefined);
+  const [user, setUser] = useState<User>();
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -290,7 +290,7 @@ export default function StudioClient() {
   const [authMessage, setAuthMessage] = useState("");
 
   const [active, setActive] = useState("Overview");
-  const [businessId, setBusinessId] = useState<string | undefined>(undefined);
+  const [businessId, setBusinessId] = useState<string>();
   const [business, setBusiness] = useState("S S Men’s Collection");
   const [category, setCategory] = useState("Clothing & Fashion");
   const [city, setCity] = useState("Gargoti");
@@ -310,7 +310,7 @@ export default function StudioClient() {
     script: string;
     caption: string;
     hashtags: string;
-  } | undefined>(undefined);
+  }>();
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
   const [posterOffer, setPosterOffer] = useState("");
@@ -341,7 +341,7 @@ export default function StudioClient() {
   const [savedItems, setSavedItems] = useState<SavedGeneration[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<string>("all");
-  const [copiedItemId, setCopiedItemId] = useState<string | undefined>(undefined);
+  const [copiedItemId, setCopiedItemId] = useState<string>();
 
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryName, setEnquiryName] = useState("");
@@ -368,7 +368,7 @@ export default function StudioClient() {
 
     try {
       await supabase.from("service_enquiries").insert({
-        user_id: user?.id ?? undefined,
+        user_id: user?.id,
         business_id: businessId,
         contact_name: cleanName,
         phone: cleanPhone,
@@ -495,7 +495,7 @@ export default function StudioClient() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? undefined);
+      setUser(session?.user);
       if (session?.user) {
         loadUserData(session.user.id);
       } else {
@@ -506,7 +506,7 @@ export default function StudioClient() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? undefined);
+      setUser(session?.user);
       if (session?.user) {
         loadUserData(session.user.id);
       } else {
@@ -603,8 +603,8 @@ export default function StudioClient() {
     setOutput(undefined);
   }
 
-  async function ensureBusinessExists(): Promise<string | undefined> {
-    if (!user) return undefined;
+  async function ensureBusinessExists(): Promise<string> {
+    if (!user) return "";
     if (businessId) return businessId;
 
     const { data, error } = await supabase
@@ -619,7 +619,7 @@ export default function StudioClient() {
       .select()
       .single();
 
-    if (error || !data) return undefined;
+    if (error || !data) return "";
     setBusinessId(data.id);
     return data.id;
   }
@@ -765,9 +765,9 @@ export default function StudioClient() {
       return "";
     }
 
-    function tryParseJsonFromText(raw: string): Record<string, unknown> | undefined {
+    function tryParseJsonFromText(raw: string): Record<string, unknown> {
       const trimmed = raw.trim();
-      if (!trimmed) return undefined;
+      if (!trimmed) return {};
       const cleaned = trimmed
         .replace(/^```json\s*/i, "")
         .replace(/^```\s*/i, "")
@@ -788,11 +788,11 @@ export default function StudioClient() {
               return inner as Record<string, unknown>;
             }
           } catch {
-            return undefined;
+            return {};
           }
         }
       }
-      return undefined;
+      return {};
     }
 
     function buildSmartReelPack(apiObj: Record<string, unknown>) {
@@ -807,7 +807,7 @@ export default function StudioClient() {
           ? apiObj.response
           : "";
 
-      const parsedEmbedded = tryParseJsonFromText(rawTextBlob) || {};
+      const parsedEmbedded = tryParseJsonFromText(rawTextBlob);
       const merged = { ...parsedEmbedded, ...apiObj };
 
       const candidateHook = String(
@@ -823,7 +823,7 @@ export default function StudioClient() {
           ""
       );
 
-      if (!candidateScript && rawTextBlob && !tryParseJsonFromText(rawTextBlob)) {
+      if (!candidateScript && rawTextBlob) {
         candidateScript = rawTextBlob.trim();
       }
 
@@ -935,9 +935,9 @@ export default function StudioClient() {
       }
 
       const r =
-        (typeof data.result === "object" && data.result !== undefined
+        (typeof data.result === "object" && data.result
           ? (data.result as Record<string, unknown>)
-          : typeof data.data === "object" && data.data !== undefined
+          : typeof data.data === "object" && data.data
           ? (data.data as Record<string, unknown>)
           : data) || {};
 
@@ -1165,16 +1165,16 @@ Week 4: Conversion & Monthly Review
     }
   }
 
-  function loadHtmlImage(src: string): Promise<HTMLImageElement undefined |> {
-    return new Promise((resolve) => {
+  function loadHtmlImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
       if (!src) {
-        resolve(undefined);
+        reject(new Error("Empty image source"));
         return;
       }
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(undefined);
+      img.onerror = () => reject(new Error("Image load failed"));
       img.src = src;
     });
   }
@@ -1192,19 +1192,24 @@ Week 4: Conversion & Monthly Review
     ctx.fillRect(0, 0, 1080, 1080);
 
     const activeBgSrc = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
-    const bgImg = await loadHtmlImage(activeBgSrc);
-
-    if (bgImg) {
-      const scale = Math.max(1080 / bgImg.width, 1080 / bgImg.height);
-      const drawW = bgImg.width * scale;
-      const drawH = bgImg.height * scale;
-      const drawX = (1080 - drawW) / 2;
-      const drawY = (1080 - drawH) / 2;
-      ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
-
-      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
-      ctx.fillRect(0, 0, 1080, 1080);
+    let hasBg = false;
+    if (activeBgSrc) {
+      try {
+        const bgImg = await loadHtmlImage(activeBgSrc);
+        const scale = Math.max(1080 / bgImg.width, 1080 / bgImg.height);
+        const drawW = bgImg.width * scale;
+        const drawH = bgImg.height * scale;
+        const drawX = (1080 - drawW) / 2;
+        const drawY = (1080 - drawH) / 2;
+        ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
+        ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+        ctx.fillRect(0, 0, 1080, 1080);
+        hasBg = true;
+      } catch {
+        hasBg = false;
+      }
     }
+    void hasBg;
 
     if (posterLayout === "classic") {
       ctx.strokeStyle = posterTheme.accent;
@@ -1223,23 +1228,29 @@ Week 4: Conversion & Monthly Review
       ctx.stroke();
     }
 
-    const logoImg = await loadHtmlImage(businessLogo);
-    if (logoImg) {
-      const logoSize = 84;
-      const logoX = 540 - logoSize / 2;
-      const logoY = 64;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(540, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-      ctx.closePath();
-      ctx.clip();
-      ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
-      ctx.restore();
+    let hasLogo = false;
+    if (businessLogo) {
+      try {
+        const logoImg = await loadHtmlImage(businessLogo);
+        const logoSize = 84;
+        const logoX = 540 - logoSize / 2;
+        const logoY = 64;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(540, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+        ctx.restore();
+        hasLogo = true;
+      } catch {
+        hasLogo = false;
+      }
     }
 
-    const titleY = logoImg ? 185 : 145;
-    const subHeaderY = logoImg ? 228 : 195;
-    const badgeY = logoImg ? 262 : 248;
+    const titleY = hasLogo ? 185 : 145;
+    const subHeaderY = hasLogo ? 228 : 195;
+    const badgeY = hasLogo ? 262 : 248;
 
     ctx.fillStyle = posterTheme.text;
     ctx.font = "bold 42px sans-serif";
@@ -1294,17 +1305,22 @@ Week 4: Conversion & Monthly Review
 
     ctx.fillStyle = posterTheme.text;
     ctx.font = "28px sans-serif";
-    ctx.fillText(`${city}   |   ${phone}`, 540, 928);
+    ctx.fillText(`${city}   •   ${phone}`, 540, 928);
   }
 
-  async function createPosterFile(): Promise<File undefined |> {
+  async function createPosterFile(): Promise<File> {
     const canvas = document.createElement("canvas");
     await drawPosterToCanvas(canvas);
 
-    const blob = await new Promise<Blob undefined |>((resolve) =>
-      canvas.toBlob((b) => resolve(b ?? undefined), "image/png")
+    const blob = await new Promise<Blob>((resolve, reject) =>
+      canvas.toBlob((b) => {
+        if (b) {
+          resolve(b);
+        } else {
+          reject(new Error("Canvas toBlob failed"));
+        }
+      }, "image/png")
     );
-    if (!blob) return undefined;
 
     const safeName = `${(business || "Poster").replace(/\s+/g, "_")}_Offer_Poster.png`;
     return new File([blob], safeName, { type: "image/png" });
@@ -1326,13 +1342,13 @@ Week 4: Conversion & Monthly Review
 
   function buildPosterShareText() {
     return `${posterBadge} (${posterTheme.name})\n${city || ""}${
-      phone ? ` | ${phone}` : ""
+      phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
     return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
-      phone ? ` | ${phone}` : ""
+      phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
@@ -1343,9 +1359,8 @@ Week 4: Conversion & Monthly Review
 
   async function handleSharePosterImage() {
     const shareText = buildPosterShareText();
-    const file = await createPosterFile();
-
     try {
+      const file = await createPosterFile();
       if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
           title: posterBadge || "Poster",
@@ -1708,10 +1723,7 @@ Week 4: Conversion & Monthly Review
                   note={`${business} · ${city}`}
                   icon={<Store/>}
                 />
-                <Stat contentCount title="Growth score" value="{"> 0
-                      ? `${Math.min(60 + contentCount * 5, 98)}/100`
-                      : "—"
-                  }
+                <Stat title="Growth score" value="{contentCount"> 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"}
                   note="Updates as you create"
                   icon={<BarChart3/>}
                 />
@@ -2203,7 +2215,7 @@ Week 4: Conversion & Monthly Review
                       {posterData.cta}
                     </div>
                     <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                      {city} | {phone}
+                      {city} • {phone}
                     </div>
                   </div>
                 </div>
