@@ -305,12 +305,15 @@ export default function StudioClient() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
-  const [output, setOutput] = useState<{
-    hook: string;
-    script: string;
-    caption: string;
-    hashtags: string;
-  } | undefined>(undefined);
+  const [output, setOutput] = useState<
+    | {
+        hook: string;
+        script: string;
+        caption: string;
+        hashtags: string;
+      }
+    | undefined
+  >(undefined);
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
   const [posterOffer, setPosterOffer] = useState("");
