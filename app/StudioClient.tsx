@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -281,7 +281,7 @@ const posterOccasions = [
 ];
 
 export default function StudioClient() {
-  const [user, setUser] = useState<User | undefined>(undefined);
+  const [user, setUser] = useState<User>();
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -290,7 +290,7 @@ export default function StudioClient() {
   const [authMessage, setAuthMessage] = useState("");
 
   const [active, setActive] = useState("Overview");
-  const [businessId, setBusinessId] = useState<string | undefined>(undefined);
+  const [businessId, setBusinessId] = useState<string>();
   const [business, setBusiness] = useState("S S Men’s Collection");
   const [category, setCategory] = useState("Clothing & Fashion");
   const [city, setCity] = useState("Gargoti");
@@ -305,15 +305,12 @@ export default function StudioClient() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
-  const [output, setOutput] = useState<
-    | {
-        hook: string;
-        script: string;
-        caption: string;
-        hashtags: string;
-      }
-    | undefined
-  >(undefined);
+  const [output, setOutput] = useState<{
+    hook: string;
+    script: string;
+    caption: string;
+    hashtags: string;
+  }>();
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
   const [posterOffer, setPosterOffer] = useState("");
@@ -344,7 +341,7 @@ export default function StudioClient() {
   const [savedItems, setSavedItems] = useState<SavedGeneration[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<string>("all");
-  const [copiedItemId, setCopiedItemId] = useState<string | undefined>(undefined);
+  const [copiedItemId, setCopiedItemId] = useState<string>();
 
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryName, setEnquiryName] = useState("");
@@ -385,11 +382,16 @@ export default function StudioClient() {
     }
 
     const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
-      `• Name: ${cleanName}\n` +
-      `• Business: ${business} (${category}, ${city})\n` +
-      `• Phone: ${cleanPhone}\n` +
-      `• Service: ${enquiryService}\n` +
+      `Hello LocalGrow AI Team! New Marketing Enquiry:
+` +
+      `• Name: ${cleanName}
+` +
+      `• Business: ${business} (${category}, ${city})
+` +
+      `• Phone: ${cleanPhone}
+` +
+      `• Service: ${enquiryService}
+` +
       `• Notes: ${cleanNotes}`;
 
     window.open(
@@ -1194,6 +1196,7 @@ Week 4: Conversion & Monthly Review
     ctx.fillRect(0, 0, 1080, 1080);
 
     const activeBgSrc = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
+    let hasBg = false;
     if (activeBgSrc) {
       try {
         const bgImg = await loadHtmlImage(activeBgSrc);
@@ -1205,10 +1208,12 @@ Week 4: Conversion & Monthly Review
         ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
         ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
         ctx.fillRect(0, 0, 1080, 1080);
+        hasBg = true;
       } catch {
-        // Fallback to gradient background
+        hasBg = false;
       }
     }
+    void hasBg;
 
     if (posterLayout === "classic") {
       ctx.strokeStyle = posterTheme.accent;
@@ -1340,20 +1345,22 @@ Week 4: Conversion & Monthly Review
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
+    return `${posterBadge} (${posterTheme.name})
+${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
+    return `${posterBadge} — ${posterTheme.name}
+${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -1377,7 +1384,8 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
+    const igText = `${shareCaption()}
+#LocalBusiness #Offer #FestiveDeals #${(
       city || "India"
     ).replace(/\s+/g, "")}`;
     try {
@@ -1401,7 +1409,7 @@ Week 4: Conversion & Monthly Review
           fontFamily: "sans-serif",
         }}
       >
-        <Loader2 className="animate-spin" size="{28}"/>
+        <Loader2 className="animate-spin" size={28} />
       </div>
     );
   }
@@ -1568,7 +1576,7 @@ Week 4: Conversion & Monthly Review
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size="{21}"/>
+            <Sparkles size={21} />
           </div>
           <div>
             <b>LocalGrow</b>
@@ -1604,7 +1612,7 @@ Week 4: Conversion & Monthly Review
                   }
                 }}
               >
-                <Icon size="{18}"/>
+                <Icon size={18} />
                 <span>{item.name}</span>
               </button>
             );
@@ -1613,7 +1621,7 @@ Week 4: Conversion & Monthly Review
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size="{18}"/>
+              <CircleHelp size={18} />
             </div>
             <div>
               <b>Need a hand?</b>
@@ -1621,7 +1629,7 @@ Week 4: Conversion & Monthly Review
             </div>
           </div>
           <button className="nav-item" onClick={handleLogout}>
-            <LogOut size="{18}"/>
+            <LogOut size={18} />
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -1639,17 +1647,17 @@ Week 4: Conversion & Monthly Review
       <section className="main-area">
         <header className="topbar">
           <button className="hamburger" onClick={() => setMobileOpen(true)}>
-            <Menu/>
+            <Menu />
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
           </div>
           <div className="top-actions">
             <span className="trial-pill">
-              <Zap size="{14}"/> Cloud Saved
+              <Zap size={14} /> Cloud Saved
             </span>
             <button className="icon-btn" title="Logout" onClick={handleLogout}>
-              <LogOut size="{18}"/>
+              <LogOut size={18} />
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -1670,7 +1678,7 @@ Week 4: Conversion & Monthly Review
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size="{17}"/> Create with AI
+              <Plus size={17} /> Create with AI
             </button>
           </div>
 
@@ -1678,7 +1686,7 @@ Week 4: Conversion & Monthly Review
             <>
               <div className="notice">
                 <div className="notice-icon">
-                  <Lightbulb size="{19}"/>
+                  <Lightbulb size={19} />
                 </div>
                 <div>
                   <b>
@@ -1710,24 +1718,29 @@ Week 4: Conversion & Monthly Review
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText/>}
+                  icon={<MessageSquareText />}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
+                <Stat
+                  title="Campaigns"
+                  value={contentCount > 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap/>}
+                  icon={<Zap />}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store/>}
+                  icon={<Store />}
                 />
-                <Stat contentCount title="Growth score" value="{"> 0
+                <Stat
+                  title="Growth score"
+                  value={
+                    contentCount > 0
                       ? `${Math.min(60 + contentCount * 5, 98)}/100`
                       : "—"
                   }
                   note="Updates as you create"
-                  icon={<BarChart3/>}
+                  icon={<BarChart3 />}
                 />
               </div>
               <div className="section-heading">
@@ -1738,21 +1751,21 @@ Week 4: Conversion & Monthly Review
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles/>}
+                  icon={<WandSparkles />}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage/>}
+                  icon={<FileImage />}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History/>}
+                  icon={<History />}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -1768,18 +1781,24 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size="{20}"/>
+                    <ClipboardList size={20} />
                   </div>
-                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
+                  <Checklist
+                    text="Save your business details to cloud"
+                    onClick={() => setActive("My Business")}
                   />
-                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
+                  <Checklist
+                    text="Generate your first reel script"
+                    onClick={() => setActive("AI Content Studio")}
                   />
-                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
+                  <Checklist
+                    text="Create a downloadable offer poster"
+                    onClick={() => setActive("Poster Studio")}
                   />
                 </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles/>
+                    <Sparkles />
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -1900,9 +1919,15 @@ Week 4: Conversion & Monthly Review
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}\n\n${output?.script || ""}\n\n${
+                          `${output?.hook}
+
+${output?.script || ""}
+
+${
                             output?.caption
-                          }\n\n${output?.hashtags}`
+                          }
+
+${output?.hashtags}`
                         )
                       }
                     >
@@ -1924,7 +1949,7 @@ Week 4: Conversion & Monthly Review
                 <div className="panel-head">
                   <div>
                     <h3>
-                      <FileImage size="{19}"/> AI Poster Studio
+                      <FileImage size={19} /> AI Poster Studio
                     </h3>
                     <p>Generate ready-to-share offer posters.</p>
                   </div>
@@ -2223,7 +2248,7 @@ Week 4: Conversion & Monthly Review
                 </div>
                 <div style={{ display: "grid", gap: "8px" }}>
                   <button className="primary-btn full" onClick={downloadPosterPNG}>
-                    <Download size="{17}"/> Download Poster (PNG)
+                    <Download size={17} /> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2355,7 +2380,7 @@ Week 4: Conversion & Monthly Review
               >
                 <div>
                   <h3>
-                    <History size="{19}"/> Saved History ({filteredHistory.length})
+                    <History size={19} /> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
                     Aapke sabhi purane reel scripts, posters, aur 30-day plans yahan safe
@@ -2390,7 +2415,7 @@ Week 4: Conversion & Monthly Review
                       onClick={() => fetchSavedHistory(businessId)}
                       title="Refresh history"
                     >
-                      <RefreshCw size="{14}"/> Refresh
+                      <RefreshCw size={14} /> Refresh
                     </button>
                   )}
                 </div>
@@ -2469,7 +2494,7 @@ Week 4: Conversion & Monthly Review
                                 setTimeout(() => setCopiedItemId(undefined), 2000);
                               }}
                             >
-                              <Copy size="{13}"/>{" "}
+                              <Copy size={13} />{" "}
                               {copiedItemId === item.id ? "Copied!" : "Copy"}
                             </button>
                             <button
@@ -2478,7 +2503,7 @@ Week 4: Conversion & Monthly Review
                               onClick={() => handleDeleteHistoryItem(item.id)}
                               style={{ color: "#dc2626" }}
                             >
-                              <Trash2 size="{13}"/> Delete
+                              <Trash2 size={13} /> Delete
                             </button>
                           </div>
                         </div>
@@ -2515,7 +2540,7 @@ Week 4: Conversion & Monthly Review
               <div className="panel-head">
                 <div>
                   <h3>
-                    <Store size="{19}"/> Business profile
+                    <Store size={19} /> Business profile
                   </h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
@@ -2562,22 +2587,25 @@ Week 4: Conversion & Monthly Review
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp/>}
+                  icon={<TrendingUp />}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles/>}
+                  icon={<WandSparkles />}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage/>}
+                  icon={<FileImage />}
                 />
-                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays/>}
+                <Stat
+                  title="30-Day Plans"
+                  value={String(planCount)}
+                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays />}
                 />
               </div>
 
@@ -2588,7 +2616,7 @@ Week 4: Conversion & Monthly Review
                       <h3>Content & Language Mix</h3>
                       <p>Breakdown of your saved marketing assets</p>
                     </div>
-                    <BarChart3 size="{20}"/>
+                    <BarChart3 size={20} />
                   </div>
 
                   {[
@@ -2662,7 +2690,7 @@ Week 4: Conversion & Monthly Review
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size="{20}"/>
+                    <Lightbulb size={20} />
                   </div>
 
                   <Checklist
@@ -2681,7 +2709,13 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
+                  <Checklist
+                    text={
+                      planCount === 0
+                        ? `Generate a 30-day marketing calendar for "${goal}"`
+                        : "Review and execute this week's roadmap tasks"
+                    }
+                    onClick={() => setActive("Marketing Planner")}
                   />
 
                   <button
@@ -2749,7 +2783,7 @@ Week 4: Conversion & Monthly Review
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size="{18}"/>
+                <X size={18} />
               </button>
             </div>
 
@@ -2764,7 +2798,7 @@ Week 4: Conversion & Monthly Review
                     fontWeight: 700,
                   }}
                 >
-                  <CheckCircle2 size="{20}"/>
+                  <CheckCircle2 size={20} />
                   <span>Enquiry Ready & Sent!</span>
                 </div>
                 <p
@@ -2838,7 +2872,7 @@ Week 4: Conversion & Monthly Review
                   className="primary-btn full"
                   disabled={enquirySubmitting}
                 >
-                  <Send size="{15}"/>{" "}
+                  <Send size={15} />{" "}
                   {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
                 </button>
               </form>
