@@ -259,6 +259,11 @@ const posterOccasions = [
 export default function StudioClient() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
+  const [authEmail, setAuthEmail] = useState("");
+  const [authPassword, setAuthPassword] = useState("");
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authMessage, setAuthMessage] = useState("");
 
   const [active, setActive] = useState("Overview");
   const [businessId, setBusinessId] = useState<string | null>(null);
@@ -404,7 +409,14 @@ export default function StudioClient() {
   }
 
   useEffect(() => {
-    setAuthChecking(false);
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        loadUserData(session.user.id);
+      } else {
+        setAuthChecking(false);
+      }
+    });
 
     const {
       data: { subscription },
@@ -449,6 +461,36 @@ export default function StudioClient() {
       // No business saved yet
     } finally {
       setAuthChecking(false);
+    }
+  }
+
+  async function handleAuthSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setAuthLoading(true);
+    setAuthMessage("");
+    try {
+      if (authMode === "login") {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: authEmail.trim(),
+          password: authPassword,
+        });
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.auth.signUp({
+          email: authEmail.trim(),
+          password: authPassword,
+        });
+        if (error) throw error;
+        setAuthMessage(
+          "Account ban gaya! Agar email confirmation on hai toh inbox check karein."
+        );
+      }
+    } catch (err: unknown) {
+      setAuthMessage(
+        err instanceof Error ? err.message : "Authentication failed"
+      );
+    } finally {
+      setAuthLoading(false);
     }
   }
 
@@ -530,7 +572,7 @@ export default function StudioClient() {
     const timeoutId = setTimeout(() => controller.abort(), 12000);
 
     const shop = business.trim() || "आमचे दुकान";
-    const loc = city.trim() || "गडहिंग्लज / गारगोटी";
+    const loc = city.trim() || "गारगोटी";
     const itemTopic = topic.trim() || "नवीन कलेक्शन आणि खास ऑफर";
 
     function extractTextFromUnknown(val: unknown): string {
@@ -1101,976 +1143,116 @@ Week 4: Conversion & Monthly Review
 
   if (!user) {
     return (
-      <div style={{ padding: 40, fontSize: 24, color: "#000", background: "#fff" }}>
-        USER_IS_NULL_LOGIN_PATH
+      <div
+        style={{
+          minHeight: "100vh",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "#f3f4f6",
+          padding: "20px",
+          fontFamily: "sans-serif",
+        }}
+      >
+        <form
+          onSubmit={handleAuthSubmit}
+          style={{
+            width: "100%",
+            maxWidth: "400px",
+            background: "#ffffff",
+            padding: "28px",
+            borderRadius: "16px",
+            boxShadow: "0 10px 25px rgba(0,0,0,0.08)",
+            display: "grid",
+            gap: "12px",
+          }}
+        >
+          <h2 style={{ margin: 0, fontSize: "22px" }}>
+            LocalGrow AI — {authMode === "login" ? "Login" : "Sign Up"}
+          </h2>
+          <p style={{ margin: 0, fontSize: "13px", color: "#6b7280" }}>
+            Apne business workspace aur saved content ke liye login karein.
+          </p>
+
+          <input
+            type="email"
+            required
+            placeholder="Email address"
+            value={authEmail}
+            onChange={(e) => setAuthEmail(e.target.value)}
+            style={{
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid #d1d5db",
+            }}
+          />
+          <input
+            type="password"
+            required
+            placeholder="Password (min 6 chars)"
+            value={authPassword}
+            onChange={(e) => setAuthPassword(e.target.value)}
+            style={{
+              padding: "10px 12px",
+              borderRadius: "8px",
+              border: "1px solid #d1d5db",
+            }}
+          />
+
+          {authMessage && (
+            <div
+              style={{
+                fontSize: "13px",
+                color: "#dc2626",
+                background: "#fef2f2",
+                padding: "8px 10px",
+                borderRadius: "8px",
+              }}
+            >
+              {authMessage}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={authLoading}
+            style={{
+              padding: "11px",
+              borderRadius: "8px",
+              border: "none",
+              background: "#2563eb",
+              color: "#fff",
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {authLoading
+              ? "Please wait..."
+              : authMode === "login"
+              ? "Login"
+              : "Create Account"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setAuthMode(authMode === "login" ? "signup" : "login");
+              setAuthMessage("");
+            }}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: "#2563eb",
+              fontSize: "13px",
+              cursor: "pointer",
+              marginTop: "4px",
+            }}
+          >
+            {authMode === "login"
+              ? "Naya account banana hai? Sign Up karein"
+              : "Pehle se account hai? Login karein"}
+          </button>
+        </form>
       </div>
     );
   }
-
-  const nav = [
-    { name: "Overview", icon: LayoutDashboard },
-    { name: "AI Content Studio", icon: WandSparkles },
-    { name: "Poster Studio", icon: FileImage },
-    { name: "Marketing Planner", icon: CalendarDays },
-    { name: "My Business", icon: Store },
-    { name: "Growth Insights", icon: BarChart3 },
-  ];
-
-  const previewBg = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
-
-  return (
-    <main className="shell">
-      <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <Sparkles size={21} />
-          </div>
-          <div>
-            <b>LocalGrow</b>
-            <span> AI</span>
-          </div>
-        </div>
-        <div className="workspace-label">WORKSPACE</div>
-        <div className="business-switch">
-          <div className="business-avatar">
-            {(business || "LG").slice(0, 2).toUpperCase()}
-          </div>
-          <div>
-            <b>{business || "My Shop"}</b>
-            <small>{city || "Gargoti"}</small>
-          </div>
-        </div>
-        <nav>
-          {(nav || []).map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.name}
-                className={`nav-item ${active === item.name ? "active" : ""}`}
-                onClick={() => {
-                  setActive(item.name);
-                  setMobileOpen(false);
-                }}
-              >
-                <Icon size={18} />
-                <span>{item.name}</span>
-              </button>
-            );
-          })}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">
-              <CircleHelp size={18} />
-            </div>
-            <div>
-              <b>Need a hand?</b>
-              <p>Our growth team can help you get started.</p>
-            </div>
-          </div>
-          <button className="nav-item" onClick={handleLogout}>
-            <LogOut size={18} />
-            <span>Logout</span>
-          </button>
-          <div className="profile">
-            <div className="profile-avatar">
-              {user?.email?.[0]?.toUpperCase() || "S"}
-            </div>
-            <div>
-              <b>{user?.email?.split("@")[0] || "User"}</b>
-            </div>
-          </div>
-        </div>
-      </aside>
-
-      {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
-      <section className="main-area">
-        <header className="topbar">
-          <button className="hamburger" onClick={() => setMobileOpen(true)}>
-            <Menu />
-          </button>
-          <div className="breadcrumb">
-            Workspace <span>/</span> <b>{active}</b>
-          </div>
-          <div className="top-actions">
-            <span className="trial-pill">
-              <Zap size={14} /> Cloud Saved
-            </span>
-            <button className="icon-btn" title="Logout" onClick={handleLogout}>
-              <LogOut size={18} />
-            </button>
-            <div className="top-avatar">
-              {user?.email?.[0]?.toUpperCase() || "S"}
-            </div>
-          </div>
-        </header>
-
-        <div className="content">
-          <div className="welcome-row">
-            <div>
-              <div className="eyebrow">LOCALGROW AI WORKSPACE</div>
-              <h1>{active === "Overview" ? `Welcome, ${business} 👋` : active}</h1>
-              <p className="subhead">
-                Let’s make your business the first choice in {city}.
-              </p>
-            </div>
-            <button
-              className="primary-btn"
-              onClick={() => setActive("AI Content Studio")}
-            >
-              <Plus size={17} /> Create with AI
-            </button>
-          </div>
-
-          {active === "Overview" && (
-            <>
-              <div className="notice">
-                <div className="notice-icon">
-                  <Lightbulb size={19} />
-                </div>
-                <div>
-                  <b>
-                    {businessId
-                      ? "Your business is connected to Cloud"
-                      : "Save your business profile"}
-                  </b>
-                  <p>
-                    {businessId
-                      ? "All your AI reel scripts, posters, and 30-day plans are automatically saved."
-                      : "Complete your shop profile so your campaigns stay saved."}
-                  </p>
-                </div>
-                <button onClick={() => setActive("My Business")}>
-                  {businessId ? "Edit business" : "Set up business"} <span>→</span>
-                </button>
-              </div>
-              <div className="stats-grid">
-                <Stat
-                  title="Content created"
-                  value={String(contentCount)}
-                  note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText />}
-                />
-                <Stat
-                  title="Campaigns"
-                  value={contentCount > 0 ? "Active" : "0"}
-                  note="Ready to publish"
-                  icon={<Zap />}
-                />
-                <Stat
-                  title="Business profile"
-                  value={businessId ? "Saved" : "Draft"}
-                  note={`${business} · ${city}`}
-                  icon={<Store />}
-                />
-                <Stat
-                  title="Growth score"
-                  value={
-                    contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"
-                  }
-                  note="Updates as you create"
-                  icon={<BarChart3 />}
-                />
-              </div>
-              <div className="section-heading">
-                <div>
-                  <h2>Quick actions</h2>
-                  <p>Get your next marketing task done in minutes.</p>
-                </div>
-              </div>
-              <div className="actions-grid">
-                <Action
-                  icon={<WandSparkles />}
-                  title="Write a reel script"
-                  desc="Create a scroll-stopping short video"
-                  tag="POPULAR"
-                  onClick={() => setActive("AI Content Studio")}
-                />
-                <Action
-                  icon={<FileImage />}
-                  title="Make an offer poster"
-                  desc="Prepare a promotion for your store"
-                  tag="NEW"
-                  onClick={() => setActive("Poster Studio")}
-                />
-                <Action
-                  icon={<CalendarDays />}
-                  title="Plan my month"
-                  desc="Build a 30-day marketing calendar"
-                  onClick={() => setActive("Marketing Planner")}
-                />
-              </div>
-              <div className="lower-grid">
-                <div className="panel">
-                  <div className="panel-head">
-                    <div>
-                      <h3>Recommended next steps</h3>
-                      <p>A simple checklist to get moving</p>
-                    </div>
-                    <ClipboardList size={20} />
-                  </div>
-                  <Checklist
-                    text="Save your business details to cloud"
-                    onClick={() => setActive("My Business")}
-                  />
-                  <Checklist
-                    text="Generate your first reel script"
-                    onClick={() => setActive("AI Content Studio")}
-                  />
-                  <Checklist
-                    text="Create a downloadable offer poster"
-                    onClick={() => setActive("Poster Studio")}
-                  />
-                </div>
-                <div className="panel service-panel">
-                  <div className="service-icon">
-                    <Sparkles />
-                  </div>
-                  <h3>Want us to do the marketing?</h3>
-                  <p>
-                    Get help with reels, posters, social media management and local
-                    campaigns from the LocalGrow team.
-                  </p>
-                  <button
-                    className="outline-btn"
-                    onClick={() =>
-                      alert(
-                        "Marketing service enquiry form will be added in the next build."
-                      )
-                    }
-                  >
-                    Explore marketing services →
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
-
-          {active === "AI Content Studio" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">AI CONTENT STUDIO</span>
-                    <h2>Create Reels, Hooks & Captions</h2>
-                  </div>
-                  <span className="badge">AI STUDIO</span>
-                </div>
-                <label className="field">
-                  <span>Business Name</span>
-                  <input
-                    type="text"
-                    value={business}
-                    onChange={(e) => setBusiness(e.target.value)}
-                    placeholder="e.g. S S Men's Collection"
-                  />
-                </label>
-                <label className="field">
-                  <span>Category</span>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                  >
-                    {businessTypes.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  <span>Topic / Offer</span>
-                  <textarea
-                    rows={3}
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    placeholder="What are you promoting today?"
-                  />
-                </label>
-                <div className="two-col">
-                  <label className="field">
-                    <span>Language</span>
-                    <select
-                      value={language}
-                      onChange={(e) => setLanguage(e.target.value)}
-                    >
-                      {["Marathi", "Hindi", "English"].map((l) => (
-                        <option key={l} value={l}>
-                          {l}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label className="field">
-                    <span>Tone</span>
-                    <select value={tone} onChange={(e) => setTone(e.target.value)}>
-                      {["Friendly", "Professional", "Bold", "Festive"].map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                {errorMsg && <div className="error-box">{errorMsg}</div>}
-                <button
-                  className="primary-btn"
-                  onClick={handleGenerateContent}
-                  disabled={loading}
-                >
-                  {loading ? "Generating..." : "Generate with AI"}
-                </button>
-              </div>
-              <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">LIVE AI</span>
-                    <h2>Your AI content</h2>
-                    <p className="muted">Automatically saved to your account.</p>
-                  </div>
-                  <span className="badge">AI STUDIO</span>
-                </div>
-                {output ? (
-                  <div className="generated">
-                    <div className="content-piece">
-                      <small>REEL HOOK</small>
-                      <h3>{output?.hook}</h3>
-                    </div>
-                    <div className="content-piece">
-                      <small>SHORT REEL SCRIPT</small>
-                      <p style={{ whiteSpace: "pre-line" }}>{output?.script || ""}</p>
-                    </div>
-                    <div className="content-piece">
-                      <small>CAPTION</small>
-                      <p style={{ whiteSpace: "pre-line" }}>{output?.caption}</p>
-                    </div>
-                    <div className="content-piece">
-                      <small>HASHTAGS</small>
-                      <p>{output?.hashtags}</p>
-                    </div>
-                    <button
-                      className="secondary-btn"
-                      onClick={() =>
-                        navigator.clipboard?.writeText(
-                          `${output?.hook}\n\n${output?.script || ""}\n\n${
-                            output?.caption
-                          }\n\n${output?.hashtags}`
-                        )
-                      }
-                    >
-                      Copy content
-                    </button>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    Fill in your details and click Generate with AI.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {active === "Poster Studio" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-head">
-                  <div>
-                    <h3>
-                      <FileImage size={19} /> AI Poster Studio
-                    </h3>
-                    <p>Generate ready-to-share offer posters.</p>
-                  </div>
-                  <span className="beta-pill">LIVE AI</span>
-                </div>
-                <label>Calendar Occasion (Festivals, Jayanti, Punyatithi, Days)</label>
-                <select
-                  defaultValue=""
-                  onChange={(e) => {
-                    const selected = posterOccasions.find(
-                      (item) => item.id === e.target.value
-                    );
-                    if (selected) applyPosterOccasion(selected);
-                  }}
-                  style={{ marginBottom: "10px" }}
-                >
-                  <option value="" disabled>
-                    -- Select Festival / Jayanti / Punyatithi / Important Day --
-                  </option>
-                  {posterOccasions.map((occ) => (
-                    <option key={occ.id} value={occ.id}>
-                      [{occ.categoryTag}] {occ.label}
-                    </option>
-                  ))}
-                </select>
-                <label>Quick Templates</label>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "8px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  {posterTemplates.map((tpl) => (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => applyPosterTemplate(tpl)}
-                    >
-                      {tpl.label}
-                    </button>
-                  ))}
-                </div>
-                <label>Business Logo (Optional)</label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  <input type="file" accept="image/*" onChange={handleLogoUpload} />
-                  {businessLogo && (
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setBusinessLogo("")}
-                    >
-                      Remove Logo
-                    </button>
-                  )}
-                </div>
-                <label>Background Photo (Festival / Jayanti / Custom)</label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginBottom: "12px",
-                  }}
-                >
-                  <input type="file" accept="image/*" onChange={handleCustomBgUpload} />
-                  {customBgImage && (
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setCustomBgImage("")}
-                    >
-                      Reset BG
-                    </button>
-                  )}
-                </div>
-                <label>Shop / Business Name</label>
-                <input
-                  value={business}
-                  onChange={(e) => setBusiness(e.target.value)}
-                />
-                <label>Offer or Festival Occasion</label>
-                <textarea
-                  value={posterOffer}
-                  onChange={(e) => setPosterOffer(e.target.value)}
-                  rows={2}
-                  placeholder="e.g. Diwali 25% Discount on Kids Wear"
-                />
-                <label>Poster Language</label>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                >
-                  <option>Marathi</option>
-                  <option>Hindi</option>
-                  <option>English</option>
-                </select>
-                <label>Contact Number (shown on poster)</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} />
-                <label>Poster Design Style</label>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                    marginBottom: "14px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {posterLayouts.map((layout) => (
-                    <button
-                      key={layout.id}
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setPosterLayout(layout.id)}
-                      style={{
-                        border:
-                          posterLayout === layout.id
-                            ? "2px solid #2563eb"
-                            : undefined,
-                        fontWeight: posterLayout === layout.id ? 700 : 500,
-                      }}
-                    >
-                      {layout.label}
-                    </button>
-                  ))}
-                </div>
-                <label>Poster Color Theme</label>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                    marginBottom: "16px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {posterThemes.map((t) => (
-                    <button
-                      key={t.name}
-                      type="button"
-                      onClick={() => setPosterTheme(t)}
-                      style={{
-                        padding: "6px 12px",
-                        borderRadius: "8px",
-                        border:
-                          posterTheme.name === t.name
-                            ? "2px solid #2563eb"
-                            : "1px solid #d1d5db",
-                        background: t.bg1,
-                        color: "#fff",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {t.name}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className="primary-btn full"
-                  onClick={handleGeneratePoster}
-                  disabled={posterLoading}
-                >
-                  {posterLoading
-                    ? "Designing Poster Text..."
-                    : "Generate Poster with AI"}
-                </button>
-              </div>
-
-              <div className="panel output-panel">
-                <div className="panel-head">
-                  <div>
-                    <h3>Live Poster Preview</h3>
-                    <p>Square 1080×1080 format for WhatsApp & Instagram.</p>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    background: previewBg
-                      ? `linear-gradient(rgba(0,0,0,0.52), rgba(0,0,0,0.52)), url(${previewBg}) center/cover no-repeat`
-                      : `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
-                    border:
-                      posterLayout === "classic"
-                        ? `4px solid ${posterTheme.accent}`
-                        : posterLayout === "bold-banner"
-                        ? "2px solid rgba(255,255,255,0.35)"
-                        : `3px dashed ${posterTheme.accent}`,
-                    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
-                    padding: "28px 20px",
-                    textAlign: "center",
-                    color: posterTheme.text,
-                    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-                    marginBottom: "16px",
-                  }}
-                >
-                  {businessLogo && (
-                    <img
-                      src={businessLogo}
-                      alt="Business Logo"
-                      style={{
-                        width: "52px",
-                        height: "52px",
-                        borderRadius: "999px",
-                        objectFit: "cover",
-                        margin: "0 auto 10px",
-                        display: "block",
-                        border: `2px solid ${posterTheme.accent}`,
-                      }}
-                    />
-                  )}
-                  <div
-                    style={{
-                      fontWeight: 800,
-                      fontSize: "18px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    {business.toUpperCase()}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      opacity: 0.88,
-                      marginBottom: "16px",
-                    }}
-                  >
-                    {category} • {city}
-                  </div>
-                  <span
-                    style={{
-                      background: posterTheme.accent,
-                      color: "#111827",
-                      fontWeight: 800,
-                      fontSize: "12px",
-                      padding: "5px 14px",
-                      borderRadius: "999px",
-                      display: "inline-block",
-                      marginBottom: "14px",
-                    }}
-                  >
-                    {posterData.badge}
-                  </span>
-                  <h2
-                    style={{
-                      color: posterTheme.accent,
-                      fontSize: "30px",
-                      fontWeight: 900,
-                      margin: "8px 0 12px",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {posterData.headline}
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: "15px",
-                      opacity: 0.95,
-                      maxWidth: "340px",
-                      margin: "0 auto 20px",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {posterData.subtext}
-                  </p>
-                  <div
-                    style={{
-                      background: "rgba(0,0,0,0.32)",
-                      borderRadius: "10px",
-                      padding: "12px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        color: posterTheme.accent,
-                        fontWeight: 700,
-                        fontSize: "15px",
-                      }}
-                    >
-                      {posterData.cta}
-                    </div>
-                    <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                      {city} | {phone}
-                    </div>
-                  </div>
-                </div>
-                <div style={{ display: "grid", gap: "8px" }}>
-                  <button className="primary-btn full" onClick={downloadPosterPNG}>
-                    <Download size={17} /> Download Poster (PNG)
-                  </button>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: "8px",
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={handleSharePosterImage}
-                    >
-                      WA Status / Share
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={handleCopyForInstagram}
-                    >
-                      {copiedForIg
-                        ? "IG Text Copied + PNG!"
-                        : "Instagram Post / Story"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {active === "Marketing Planner" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">30-DAY PLANNER</span>
-                    <h2>Monthly Marketing Calendar</h2>
-                  </div>
-                  <span className="badge">AI PLANNER</span>
-                </div>
-                <label className="field">
-                  <span>Business Name</span>
-                  <input
-                    type="text"
-                    value={business}
-                    onChange={(e) => setBusiness(e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span>City / Area</span>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span>Language</span>
-                  <select
-                    value={language}
-                    onChange={(e) => setLanguage(e.target.value)}
-                  >
-                    <option>Marathi</option>
-                    <option>Hindi</option>
-                    <option>English</option>
-                  </select>
-                </label>
-                <label className="field">
-                  <span>Main Goal</span>
-                  <input
-                    type="text"
-                    value={goal}
-                    onChange={(e) => setGoal(e.target.value)}
-                  />
-                </label>
-                <button
-                  className="primary-btn full"
-                  onClick={handleGeneratePlan}
-                  disabled={planLoading}
-                >
-                  {planLoading
-                    ? "Creating 30-Day Plan..."
-                    : "Generate 30-Day Plan"}
-                </button>
-              </div>
-
-              <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">ACTION SCHEDULE</span>
-                    <h2>Your 30-Day Plan</h2>
-                  </div>
-                </div>
-                {marketingPlan ? (
-                  <div className="generated">
-                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>
-                      {marketingPlan}
-                    </p>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={() => navigator.clipboard?.writeText(marketingPlan)}
-                    >
-                      Copy 30-Day Plan
-                    </button>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30
-                    din ka schedule yahan aa jayega.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {active === "My Business" && (
-            <div className="panel form-panel profile-form">
-              <div className="panel-head">
-                <div>
-                  <h3>
-                    <Store size={19} /> Business profile
-                  </h3>
-                  <p>Saved permanently in your Supabase cloud database.</p>
-                </div>
-              </div>
-              <label>Business name</label>
-              <input
-                value={business}
-                onChange={(e) => setBusiness(e.target.value)}
-              />
-              <label>Business category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {businessTypes.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-              <label>City / area</label>
-              <input value={city} onChange={(e) => setCity(e.target.value)} />
-              <label>Contact phone</label>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} />
-              <label>Main business goal</label>
-              <select value={goal} onChange={(e) => setGoal(e.target.value)}>
-                <option>Bring more customers to my shop</option>
-                <option>Increase online enquiries</option>
-                <option>Promote new products</option>
-                <option>Build social media followers</option>
-              </select>
-              <button
-                className="primary-btn"
-                onClick={handleSaveProfile}
-                disabled={savingProfile}
-              >
-                {savingProfile ? "Saving..." : "Save profile to Cloud"}
-              </button>
-            </div>
-          )}
-
-          {active === "Growth Insights" && (
-            <Placeholder
-              icon={<BarChart3 />}
-              title="Business growth insights"
-              text="Track your marketing activity and learn what to improve."
-              items={[
-                "Campaign performance",
-                "Customer enquiry tracking",
-                "Monthly growth recommendations",
-              ]}
-            />
-          )}
-
-          <footer>
-            © 2026 LocalGrow AI{" "}
-            <span>Built for local business growth in Maharashtra</span>
-          </footer>
-        </div>
-      </section>
-    </main>
-  );
-}
-
-function wrapCanvasText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number
-): number {
-  const words = text.split(" ");
-  let line = "";
-  let currentY = y;
-  for (let n = 0; n < words.length; n++) {
-    const testLine = line + words[n] + " ";
-    const metrics = ctx.measureText(testLine);
-    if (metrics.width > maxWidth && n > 0) {
-      ctx.fillText(line.trim(), x, currentY);
-      line = words[n] + " ";
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line.trim()) {
-    ctx.fillText(line.trim(), x, currentY);
-  }
-  return currentY;
-}
-
-function Stat({
-  title,
-  value,
-  note,
-  icon,
-}: {
-  title: string;
-  value: string;
-  note: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className="stat-card">
-      <div className="stat-top">
-        <span>{title}</span>
-        <div className="stat-icon">{icon}</div>
-      </div>
-      <strong>{value}</strong>
-      <small>{note}</small>
-    </div>
-  );
-}
-
-function Action({
-  icon,
-  title,
-  desc,
-  tag,
-  onClick,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  desc: string;
-  tag?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button className="action-card" onClick={onClick}>
-      <div className="action-icon">{icon}</div>
-      <div>
-        <div className="action-title">
-          {title}
-          {tag && <span>{tag}</span>}
-        </div>
-        <p>{desc}</p>
-      </div>
-    </button>
-  );
-}
-
-function Checklist({ text, onClick }: { text: string; onClick: () => void }) {
-  return (
-    <button className="check-row" onClick={onClick}>
-      <span className="check-circle" />
-      {text}
-      <span className="check-arrow">→</span>
-    </button>
-  );
-}
-
-function Placeholder({
-  icon,
-  title,
-  text,
-  items,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-  items: string[];
-}) {
-  return (
-    <div className="panel placeholder">
-      <div className="placeholder-icon">{icon}</div>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      {items.length > 0 && (
-        <ul className="placeholder-list">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
-}
