@@ -1705,8 +1705,7 @@ Week 4: Conversion & Monthly Review
                   note={`${business} · ${city}`}
                   icon={<Store/>}
                 />
-                <Stat contentCount title="Growth score" value="{"> 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"
-                  }
+                <Stat title="Growth score" value="{contentCount"> 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"}
                   note="Updates as you create"
                   icon={<BarChart3/>}
                 />
@@ -2662,7 +2661,7 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's your }> setActive("Marketing Planner")}
+                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
                   />
 
                   <button
