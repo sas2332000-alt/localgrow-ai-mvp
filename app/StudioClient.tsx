@@ -382,15 +382,20 @@ export default function StudioClient() {
     }
 
     const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
-      `• Name: ${cleanName}\n` +
-      `• Business: ${business} (${category}, ${city})\n` +
-      `• Phone: ${cleanPhone}\n` +
-      `• Service: ${enquiryService}\n` +
+      `Hello LocalGrow AI Team! New Marketing Enquiry:
+` +
+      `• Name: ${cleanName}
+` +
+      `• Business: ${business} (${category}, ${city})
+` +
+      `• Phone: ${cleanPhone}
+` +
+      `• Service: ${enquiryService}
+` +
       `• Notes: ${cleanNotes}`;
 
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
+      `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(summaryText)}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -731,11 +736,11 @@ export default function StudioClient() {
     setLoading(true);
     setErrorMsg("");
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
 
-    const shop = business.trim() || "आमचे कॅफे";
+    const shop = business.trim() || "आमचे शॉप";
     const loc = city.trim() || "गारगोटी";
-    const itemTopic = topic.trim() || "स्पेशल ऑफर";
+    const itemTopic = topic.trim() || "नवीन कलेक्शन आणि खास ऑफर";
 
     function extractTextFromUnknown(val: unknown): string {
       if (!val) return "";
@@ -823,42 +828,44 @@ export default function StudioClient() {
           ""
       );
 
-      if (!candidateScript && rawTextBlob) {
+      if (!candidateScript && rawTextBlob && !rawTextBlob.trim().startsWith("{")) {
         candidateScript = rawTextBlob.trim();
       }
 
       const candidateCaption = String(merged?.caption || "").trim();
       const candidateHashtags = String(merged?.hashtags || "").trim();
 
-      const isCafe =
-        category.toLowerCase().includes("cafe") ||
-        category.toLowerCase().includes("restaurant");
+      const catLower = category.toLowerCase();
+      const isCafe = catLower.includes("cafe") || catLower.includes("restaurant");
+      const isClothing =
+        catLower.includes("clothing") || catLower.includes("fashion");
+
+      const cleanShopTag = shop.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
+      const cleanLocTag = loc.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
 
       if (language === "Marathi") {
+        const detailLine = isCafe
+          ? `${shop} (${loc}) मध्ये खास "${itemTopic}" तयार आहे — गरमागरम चव, फ्रेश तयारी आणि मित्र-परिवारासोबत बसण्यासाठी छान माहोल.`
+          : isClothing
+          ? `${shop} (${loc}) मध्ये "${itemTopic}" साठी एकदम फ्रेश आणि ट्रेंडी कलेक्शन आलंय — मस्त फिटिंग, दर्जेदार कापड आणि बजेटमध्ये परवडणारे दर.`
+          : `${shop} (${loc}) मध्ये "${itemTopic}" साठी खास ऑफर आणि उत्तम दर्जाची सेवा उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती जपून.`;
+
         return {
           hook:
             candidateHook ||
-            `${loc} मधल्यांसाठी खास बातमी! ${shop} मध्ये "${itemTopic}" तयार आहे — हा व्हिडिओ शेवटपर्यंत नक्की पहा!`,
+            `${loc} मधल्यांसाठी खास अपडेट! "${itemTopic}" साठी ${shop} मध्ये एकदा नक्की पाहा — व्हिडिओ शेवटपर्यंत पहा!`,
           script:
             candidateScript ||
-            (isCafe
-              ? `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-                `१. हुक (०–३ सेकंद):\n"${loc} मध्ये बसून गरमागरम ${itemTopic} खायचा मूड आहे का? मग हा व्हिडिओ अजिबात स्किप करू नका!"\n\n` +
-                `२. मुख्य माहिती (३–१५ सेकंद):\n"${shop} (${loc}) मध्ये ताज्या साहित्यापासून बनवलेला ${itemTopic} मिळतो — मस्त चव, फ्रेश तयारी आणि मित्रांसोबत बसण्यासाठी छान वातावरण."\n\n` +
-                `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} ला भेट द्या आणि ${itemTopic} चा आस्वाद घ्या!"`
-              : `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-                `१. हुक (०–३ सेकंद):\n"${loc} मध्ये असाल तर ${itemTopic} बद्दल ही खास माहिती नक्की पहा!"\n\n` +
-                `२. मुख्य माहिती (३–१५ सेकंद):\n"${shop} (${loc}) मध्ये ${itemTopic} साठी खास निवड उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती लक्षात घेऊन तयार केलेली."\n\n` +
-                `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच मेसेज करा!"`),
+            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
+              `१. हुक (०–३ सेकंद):\n"${loc} मध्ये असाल आणि "${itemTopic}" बद्दल खास माहिती हवी असेल, तर हा व्हिडिओ अजिबात स्किप करू नका!"\n\n` +
+              `२. मुख्य माहिती (३–१५ सेकंद):\n"${detailLine}"\n\n` +
+              `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} येथे भेट द्या किंवा अधिक माहितीसाठी लगेच मेसेज करा!"`,
           caption:
             candidateCaption ||
             `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि अनुभव घ्या.`,
           hashtags:
             candidateHashtags ||
-            `#${shop.replace(/[^a-zA-Z0-9ऀ-ॿ]/g, "")} #${loc.replace(
-              /[^a-zA-Z0-9ऀ-ॿ]/g,
-              ""
-            )} #मराठीरील #स्थानिकव्यवसाय #ऑफर`,
+            `#${cleanShopTag} #${cleanLocTag} #मराठीरील #स्थानिकव्यवसाय #नवीनकलेक्शन #ऑफर`,
         };
       }
 
@@ -866,41 +873,38 @@ export default function StudioClient() {
         return {
           hook:
             candidateHook ||
-            `${loc} वालों के लिए खास अपडेट! ${shop} में "${itemTopic}" तैयार है — वीडियो पूरा ज़रूर देखें!`,
+            `${loc} वालों के लिए खास अपडेट! "${itemTopic}" के लिए ${shop} ज़रूर देखें — वीडियो पूरा देखें!`,
           script:
             candidateScript ||
             `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-              `1. हुक (0–3 सेकंड):\n"${loc} में हैं और ${itemTopic} का मज़ा लेना है? यह रील मिस मत कीजिए!"\n\n` +
-              `2. मुख्य बात (3–15 सेकंड):\n"${shop} (${loc}) में ${itemTopic} ताज़ा और शानदार स्वाद/क्वालिटी के साथ मिलता है, दोस्तों या परिवार के साथ आने के लिए बढ़िया विकल्प."\n\n` +
-              `3. कॉल टू एक्शन (15–20 सेकंड):\n"आज ही ${shop}, ${loc} आएं और ${itemTopic} ट्राई करें!"`,
+              `1. हुक (0–3 सेकंड):\n"${loc} में हैं और "${itemTopic}" से जुड़ी खास चीज़ देखनी है? यह रील मिस मत कीजिए!"\n\n` +
+              `2. मुख्य बात (3–15 सेकंड):\n"${shop} (${loc}) में "${itemTopic}" शानदार क्वालिटी और ${tone.toLowerCase()} अंदाज़ में उपलब्ध है, परिवार या दोस्तों के साथ आने के लिए बढ़िया विकल्प."\n\n` +
+              `3. कॉल टू एक्शन (15–20 सेकंड):\n"आज ही ${shop}, ${loc} आएं या मैसेज करके जानकारी लें!"`,
           caption:
             candidateCaption ||
-            `${itemTopic} at ${shop}, ${loc}. आज ही आएं और खास मज़ा लें!`,
+            `${itemTopic} — ${shop}, ${loc} में खास मौका! आज ही विज़िट करें।`,
           hashtags:
             candidateHashtags ||
-            `#${shop.replace(/[^a-zA-Z0-9ऀ-ॿ]/g, "")} #${loc.replace(
-              /[^a-zA-Z0-9ऀ-ॿ]/g,
-              ""
-            )} #हिंदीरील्स #लोकलशॉप #ऑफर`,
+            `#${cleanShopTag} #${cleanLocTag} #हिंदीरील्स #लोकलशॉप #नयाकलेक्शन #ऑफर`,
         };
       }
 
       return {
-        hook: candidateHook || `In ${loc} and looking for ${itemTopic}? Check out ${shop}!`,
+        hook:
+          candidateHook ||
+          `In ${loc} looking for "${itemTopic}"? Check out ${shop} before you miss it!`,
         script:
           candidateScript ||
           `🎬 Reel Script (${shop} — ${loc})\n\n` +
-            `1. Hook (0–3 sec):\n"In ${loc} and craving or looking for ${itemTopic}? Watch this first!"\n\n` +
-            `2. Main Value (3–15 sec):\n"At ${shop} in ${loc}, we serve fresh ${itemTopic} with a ${tone.toLowerCase()} local vibe."\n\n` +
-            `3. Call to Action (15–20 sec):\n"Visit ${shop} in ${loc} today or message us to get yours!"`,
+            `1. Hook (0–3 sec):\n"In ${loc} and looking for "${itemTopic}"? Watch this quick reel first!"\n\n` +
+            `2. Main Value (3–15 sec):\n"At ${shop} in ${loc}, we bring you "${itemTopic}" with great quality and a ${tone.toLowerCase()} local experience."\n\n` +
+            `3. Call to Action (15–20 sec):\n"Visit ${shop} in ${loc} today or DM us for details!"`,
         caption:
-          candidateCaption || `${itemTopic} at ${shop}, ${loc}. Drop by today!`,
+          candidateCaption ||
+          `${itemTopic} at ${shop}, ${loc}. Visit us today!`,
         hashtags:
           candidateHashtags ||
-          `#${shop.replace(/[^a-zA-Z0-9]/g, "")} #${loc.replace(
-            /[^a-zA-Z0-9]/g,
-            ""
-          )} #ReelsScript #LocalBusiness`,
+          `#${cleanShopTag} #${cleanLocTag} #ReelsScript #LocalBusiness #NewArrivals`,
       };
     }
 
@@ -915,7 +919,7 @@ export default function StudioClient() {
           businessName: shop,
           category,
           topic: itemTopic,
-          prompt: `Write a short Instagram/WhatsApp reel script in ${language} (${tone} tone) for ${shop} (${category}) in ${loc} about: ${itemTopic}. Return JSON with hook, script, caption, hashtags.`,
+          prompt: `Write a natural, engaging short Instagram/WhatsApp reel script in ${language} (${tone} tone) for ${shop} (${category}) in ${loc} about: ${itemTopic}. Return valid JSON with keys hook, script, caption, hashtags.`,
           city: loc,
           language,
           tone,
@@ -971,14 +975,62 @@ export default function StudioClient() {
     const cat = category || "Business";
 
     if (language === "Marathi") {
-      return `📅 ${shop} (${cat}, ${loc}) साठी ३० दिवसांचा मार्केटिंग प्लॅन\n\nआठवडा १: ओळख आणि विश्वास\n- दिवस १–३: दुकानाचा व्हिडिओ, नवीन स्टॉक आणि ${loc} मधील ग्राहकांसाठी खास स्वागत संदेश.\n- दिवस ४–७: ग्राहकांचे अनुभव (Reviews), 'तुम्हाला काय आवडते?' पोल आणि व्हॉट्सॲप ब्रॉडकास्ट.\n\nआठवडा २: ऑफर्स आणि नवीन कलेक्शन\n- दिवस ८–११: आठवड्यातील खास ऑफर पोस्टर आणि रील स्क्रिप्ट.\n- दिवस १२–१४: कॉम्बो डील किंवा मर्यादित काळाची सवलत (${goal}).\n\nआठवडा ३: स्थानिक ग्राहक वाढवा\n- दिवस १५–१८: सण/सुट्टीच्या दिवशी पोस्टर शेअरिंग आणि स्थानिक हॅशटॅग्स.\n- दिवस १९–२१: जुन्या ग्राहकांना पुन्हा भेट देण्यासाठी खास आमंत्रण/कूपन.\n\nआठवडा ४: विक्री वाढ आणि आढावा\n- दिवस २२–२६: सर्वाधिक मागणी असलेल्या वस्तूंचे रील व ऑफर पोस्टर.\n- दिवस २७–३०: महिन्याचा आढावा, कोणती पोस्ट चालली ते पाहणे आणि पुढच्या महिन्याची तयारी.`;
+      return `📅 ${shop} (${cat}, ${loc}) साठी ३० दिवसांचा मार्केटिंग प्लॅन
+
+आठवडा १: ओळख आणि विश्वास
+- दिवस १–३: दुकानाचा व्हिडिओ, नवीन स्टॉक आणि ${loc} मधील ग्राहकांसाठी खास स्वागत संदेश.
+- दिवस ४–७: ग्राहकांचे अनुभव (Reviews), 'तुम्हाला काय आवडते?' पोल आणि व्हॉट्सॲप ब्रॉडकास्ट.
+
+आठवडा २: ऑफर्स आणि नवीन कलेक्शन
+- दिवस ८–११: आठवड्यातील खास ऑफर पोस्टर आणि रील स्क्रिप्ट.
+- दिवस १२–१४: कॉम्बो डील किंवा मर्यादित काळाची सवलत (${goal}).
+
+आठवडा ३: स्थानिक ग्राहक वाढवा
+- दिवस १५–१८: सण/सुट्टीच्या दिवशी पोस्टर शेअरिंग आणि स्थानिक हॅशटॅग्स.
+- दिवस १९–२१: जुन्या ग्राहकांना पुन्हा भेट देण्यासाठी खास आमंत्रण/कूपन.
+
+आठवडा ४: विक्री वाढ आणि आढावा
+- दिवस २२–२६: सर्वाधिक मागणी असलेल्या वस्तूंचे रील व ऑफर पोस्टर.
+- दिवस २७–३०: महिन्याचा आढावा, कोणती पोस्ट चालली ते पाहणे आणि पुढच्या महिन्याची तयारी.`;
     }
 
     if (language === "Hindi") {
-      return `📅 ${shop} (${cat}, ${loc}) के लिए 30-दिन का मार्केटिंग प्लान\n\nहफ्ता 1: पहचान और भरोसा\n- दिन 1–3: शॉप का परिचय रील, नया कलेक्शन और ${loc} के ग्राहकों के लिए मैसेज.\n- दिन 4–7: कस्टमर फीडबैक, पोल और WhatsApp स्टेटस/ब्रॉडकास्ट अपडेट.\n\nहफ्ता 2: ऑफर्स और प्रमोशन\n- दिन 8–11: वीकेंड या खास ऑफर का पोस्टर और शॉर्ट रील स्क्रिप्ट.\n- दिन 12–14: कॉम्बो ऑफर या सीमित समय की छूट (${goal}).\n\nहफ्ता 3: लोकल कस्टमर ग्रोथ\n- दिन 15–18: फेस्टिव/मौसमी पोस्टर और लोकल हैशटैग के साथ रील्स.\n- दिन 19–21: पुराने ग्राहकों को दोबारा बुलाने के लिए खास ऑफर.\n\nहफ्ता 4: रिपीट सेल और रिव्यू\n- दिन 22–26: बेस्ट-सेलिंग आइटम्स के रील्स और ऑफर पोस्टर.\n- दिन 27–30: महीने का रिजल्ट देखें, टॉप पोस्ट नोट करें और अगले महीने का प्लान बनाएं.`;
+      return `📅 ${shop} (${cat}, ${loc}) के लिए 30-दिन का मार्केटिंग प्लान
+
+हफ्ता 1: पहचान और भरोसा
+- दिन 1–3: शॉप का परिचय रील, नया कलेक्शन और ${loc} के ग्राहकों के लिए मैसेज.
+- दिन 4–7: कस्टमर फीडबैक, पोल और WhatsApp स्टेटस/ब्रॉडकास्ट अपडेट.
+
+हफ्ता 2: ऑफर्स और प्रमोशन
+- दिन 8–11: वीकेंड या खास ऑफर का पोस्टर और शॉर्ट रील स्क्रिप्ट.
+- दिन 12–14: कॉम्बो ऑफर या सीमित समय की छूट (${goal}).
+
+हफ्ता 3: लोकल कस्टमर ग्रोथ
+- दिन 15–18: फेस्टिव/मौसमी पोस्टर और लोकल हैशटैग के साथ रील्स.
+- दिन 19–21: पुराने ग्राहकों को दोबारा बुलाने के लिए खास ऑफर.
+
+हफ्ता 4: रिपीट सेल और रिव्यू
+- दिन 22–26: बेस्ट-सेलिंग आइटम्स के रील्स और ऑफर पोस्टर.
+- दिन 27–30: महीने का रिजल्ट देखें, टॉप पोस्ट नोट करें और अगले महीने का प्लान बनाएं.`;
     }
 
-    return `📅 30-Day Marketing Plan for ${shop} (${cat}, ${loc})\n\nWeek 1: Visibility & Local Trust\n- Days 1–3: Introduce ${shop} in ${loc}, showcase best-selling items, and post a welcome reel.\n- Days 4–7: Share customer proof/highlights, run a quick poll, and send a WhatsApp update.\n\nWeek 2: Offers & New Arrivals\n- Days 8–11: Launch a weekend/special offer poster + short hook reel.\n- Days 12–14: Push a bundle/combo deal aligned with "${goal}".\n\nWeek 3: Local Reach & Engagement\n- Days 15–18: Publish festival/occasion posters and reels with local ${loc} tags.\n- Days 19–21: Re-engage past buyers with a limited-time store reminder.\n\nWeek 4: Conversion & Monthly Review\n- Days 22–26: Highlight top-demand products with clear call-to-action posters.\n- Days 27–30: Review which posts got most replies/visits and plan next month's promos.`;
+    return `📅 30-Day Marketing Plan for ${shop} (${cat}, ${loc})
+
+Week 1: Visibility & Local Trust
+- Days 1–3: Introduce ${shop} in ${loc}, showcase best-selling items, and post a welcome reel.
+- Days 4–7: Share customer proof/highlights, run a quick poll, and send a WhatsApp update.
+
+Week 2: Offers & New Arrivals
+- Days 8–11: Launch a weekend/special offer poster + short hook reel.
+- Days 12–14: Push a bundle/combo deal aligned with "${goal}".
+
+Week 3: Local Reach & Engagement
+- Days 15–18: Publish festival/occasion posters and reels with local ${loc} tags.
+- Days 19–21: Re-engage past buyers with a limited-time store reminder.
+
+Week 4: Conversion & Monthly Review
+- Days 22–26: Highlight top-demand products with clear call-to-action posters.
+- Days 27–30: Review which posts got most replies/visits and plan next month's promos.`;
   }
 
   async function handleGeneratePlan() {
@@ -1293,20 +1345,22 @@ export default function StudioClient() {
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
+    return `${posterBadge} (${posterTheme.name})
+${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
+    return `${posterBadge} — ${posterTheme.name}
+${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -1330,7 +1384,8 @@ export default function StudioClient() {
   }
 
   async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
+    const igText = `${shareCaption()}
+#LocalBusiness #Offer #FestiveDeals #${(
       city || "India"
     ).replace(/\s+/g, "")}`;
     try {
@@ -1853,9 +1908,15 @@ export default function StudioClient() {
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}\n\n${output?.script || ""}\n\n${
+                          `${output?.hook}
+
+${output?.script || ""}
+
+${
                             output?.caption
-                          }\n\n${output?.hashtags}`
+                          }
+
+${output?.hashtags}`
                         )
                       }
                     >
