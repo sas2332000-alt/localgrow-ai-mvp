@@ -50,6 +50,23 @@ const posterLayouts = [
   { id: "spotlight", label: "Royal Spotlight" },
 ] as const;
 
+const occasionBackgrounds: Record<string, string> = {
+  "shivaji-jayanti": "/occasions/shivaji-jayanti.jpg",
+  "ambedkar-jayanti": "/occasions/ambedkar-jayanti.jpg",
+  "savitribai-jayanti": "/occasions/savitribai-jayanti.jpg",
+  "gandhi-jayanti": "/occasions/gandhi-jayanti.jpg",
+  "punyatithi-tribute": "/occasions/tribute-bg.jpg",
+  "republic-day": "/occasions/republic-day.jpg",
+  "maharashtra-din": "/occasions/maharashtra-din.jpg",
+  "independence-day": "/occasions/independence-day.jpg",
+  "makar-sankranti": "/occasions/makar-sankranti.jpg",
+  "gudi-padwa": "/occasions/gudi-padwa.jpg",
+  ganeshotsav: "/occasions/ganeshotsav.jpg",
+  diwali: "/occasions/diwali.jpg",
+  eid: "/occasions/eid.jpg",
+  christmas: "/occasions/christmas.jpg",
+};
+
 const posterTemplates = [
   {
     id: "flat-sale",
@@ -97,7 +114,8 @@ const posterOccasions = [
     badge: "SHIV JAYANTI SPECIAL",
     offer: "Chhatrapati Shivaji Maharaj Jayanti Special Offer & Greetings",
     headline: "SHIV JAYANTI WISHES!",
-    subtext: "Honoring the legacy of Chhatrapati Shivaji Maharaj with special store greetings & offers.",
+    subtext:
+      "Honoring the legacy of Chhatrapati Shivaji Maharaj with special store greetings & offers.",
     cta: "Visit Store Today",
   },
   {
@@ -107,7 +125,8 @@ const posterOccasions = [
     badge: "BHIM JAYANTI TRIBUTE",
     offer: "Dr. Babasaheb Ambedkar Jayanti Greetings & Special Offer",
     headline: "JAI BHIM • JAYANTI SPECIAL!",
-    subtext: "Remembering Bharat Ratna Dr. Babasaheb Ambedkar with warm wishes and store deals.",
+    subtext:
+      "Remembering Bharat Ratna Dr. Babasaheb Ambedkar with warm wishes and store deals.",
     cta: "Celebrate & Shop",
   },
   {
@@ -117,7 +136,8 @@ const posterOccasions = [
     badge: "KRANTIJYOTI JAYANTI",
     offer: "Krantijyoti Savitribai Phule Jayanti Greetings & Special Offer",
     headline: "SAVITRIBAI PHULE JAYANTI!",
-    subtext: "Saluting Krantijyoti Savitribai Phule with respectful wishes and special offers.",
+    subtext:
+      "Saluting Krantijyoti Savitribai Phule with respectful wishes and special offers.",
     cta: "Visit Today",
   },
   {
@@ -137,7 +157,8 @@ const posterOccasions = [
     badge: "VANDAN & TRIBUTE",
     offer: "Humble Tribute & Remembrance Message on Punyatithi",
     headline: "VINAMRA ABHIVADAN!",
-    subtext: "Paying heartfelt tribute and remembering their noble work on this solemn day.",
+    subtext:
+      "Paying heartfelt tribute and remembering their noble work on this solemn day.",
     cta: "Humble Tribute",
   },
   {
@@ -157,7 +178,8 @@ const posterOccasions = [
     badge: "MAHARASHTRA DIN",
     offer: "Maharashtra Din Special Greetings & Local Offer",
     headline: "MAHARASHTRA DIN WISHES!",
-    subtext: "Celebrating Maharashtra Din with pride and special offers for local shoppers.",
+    subtext:
+      "Celebrating Maharashtra Din with pride and special offers for local shoppers.",
     cta: "Visit Store Today",
   },
   {
@@ -177,7 +199,8 @@ const posterOccasions = [
     badge: "TIL-GUL OFFER",
     offer: "Makar Sankranti Special: Sweet Deals & Festive Greetings",
     headline: "TIL-GUL GHYA, GOD BOLA!",
-    subtext: "Wishing you sweetness, joy, and special festive offers this Sankranti.",
+    subtext:
+      "Wishing you sweetness, joy, and special festive offers this Sankranti.",
     cta: "Visit Store Today",
   },
   {
@@ -217,7 +240,8 @@ const posterOccasions = [
     badge: "EID SPECIAL",
     offer: "Eid Mubarak Special Greetings & Festive Offer",
     headline: "EID MUBARAK!",
-    subtext: "Wishing peace, happiness, and special festive offers for you and family.",
+    subtext:
+      "Wishing peace, happiness, and special festive offers for you and family.",
     cta: "Visit Store Today",
   },
   {
@@ -273,14 +297,44 @@ export default function StudioClient() {
     cta: "Visit Store Today",
   });
   const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
-  const [posterLayout, setPosterLayout] = useState<(typeof posterLayouts)[number]["id"]>("classic");
+  const [posterLayout, setPosterLayout] =
+    useState<(typeof posterLayouts)[number]["id"]>("classic");
   const [copiedForIg, setCopiedForIg] = useState(false);
   const [posterLoading, setPosterLoading] = useState(false);
+
+  const [businessLogo, setBusinessLogo] = useState<string>("");
+  const [customBgImage, setCustomBgImage] = useState<string>("");
+  const [selectedOccasionId, setSelectedOccasionId] = useState<string>("");
 
   const [planLoading, setPlanLoading] = useState(false);
   const [marketingPlan, setMarketingPlan] = useState("");
 
+  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setBusinessLogo(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handleCustomBgUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setCustomBgImage(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   function applyPosterOccasion(occ: (typeof posterOccasions)[number]) {
+    setSelectedOccasionId(occ.id);
     const shop = business || "My Shop";
     const loc = city || "Gargoti";
 
@@ -453,7 +507,11 @@ export default function StudioClient() {
     }
   }
 
-  async function saveGenerationToDB(type: string, promptSummary: string, resultJson: unknown) {
+  async function saveGenerationToDB(
+    type: string,
+    promptSummary: string,
+    resultJson: unknown
+  ) {
     const bizId = await ensureBusinessExists();
     if (!bizId) return;
     await supabase.from("content_generations").insert({
@@ -469,77 +527,111 @@ export default function StudioClient() {
     setLoading(true);
     setErrorMsg("");
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-    const shop = business || "My Shop";
-    const loc = city || "Gargoti";
-    const itemTopic = topic.trim() || "New arrivals and special offer";
+    const shop = business.trim() || "आमचे दुकान";
+    const loc = city.trim() || "गडहिंग्लज / गारगोटी";
+    const itemTopic = topic.trim() || "नवीन कलेक्शन आणि खास ऑफर";
+
+    function extractTextFromUnknown(val: unknown): string {
+      if (!val) return "";
+      if (typeof val === "string") return val.trim();
+      if (Array.isArray(val)) {
+        return val
+          .map((item) => extractTextFromUnknown(item))
+          .filter(Boolean)
+          .join("\n");
+      }
+      if (typeof val === "object") {
+        const obj = val as Record<string, unknown>;
+        return [
+          obj.hook,
+          obj.script,
+          obj.reelScript,
+          obj.reel_script,
+          obj.voiceover,
+          obj.body,
+          obj.text,
+          obj.content,
+        ]
+          .map((x) => (typeof x === "string" ? x.trim() : ""))
+          .filter(Boolean)
+          .join("\n\n");
+      }
+      return "";
+    }
 
     function buildSmartReelPack(apiObj: Record<string, unknown>) {
       const candidateHook = String(
         apiObj?.hook || apiObj?.reel_hook || apiObj?.reelHook || apiObj?.title || ""
-      );
-      const candidateScript = String(
-        apiObj?.script ||
-          apiObj?.reelScript ||
-          apiObj?.reel_script ||
-          apiObj?.voiceover ||
-          apiObj?.body ||
+      ).trim();
+
+      const candidateScript = extractTextFromUnknown(
+        apiObj?.script ??
+          apiObj?.reelScript ??
+          apiObj?.reel_script ??
+          apiObj?.voiceover ??
+          apiObj?.body ??
+          apiObj?.text ??
           ""
       );
-      const candidateCaption = String(apiObj?.caption || "");
-      const candidateHashtags = String(apiObj?.hashtags || "");
+
+      const candidateCaption = String(apiObj?.caption || "").trim();
+      const candidateHashtags = String(apiObj?.hashtags || "").trim();
 
       if (language === "Marathi") {
         return {
-          hook: candidateHook.trim() || `${loc} मध्ये ${itemTopic} — हा व्हिडिओ शेवटपर्यंत नक्की पहा!`,
+          hook:
+            candidateHook ||
+            `${loc} मधल्यांसाठी खास बातमी! "${itemTopic}" — व्हिडिओ शेवटपर्यंत नक्की पहा.`,
           script:
-            candidateScript.trim() ||
-            `[0–3 sec | Hook]: "${loc} मधल्या ग्राहकांसाठी खास बातमी — ${itemTopic}!"\n` +
-              `[3–10 sec | Visual]: ${shop} मधील नवीन कलेक्शन/ऑफरचे क्लोज-अप शॉट्स दाखवा (${tone} अंदाजात).\n` +
-              `[10–16 sec | Value]: ${category} मध्ये दर्जेदार पर्याय आणि ${loc} मधील ग्राहकांसाठी खास संधी सांगा.\n` +
-              `[16–20 sec | CTA]: "आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच मेसेज करा!"`,
+            candidateScript ||
+            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
+              `१. हुक (०–३ सेकंद):\n"${loc} मध्ये असाल तर हा व्हिडिओ अजिबात स्किप करू नका! ${itemTopic} बद्दल खास माहिती."\n\n` +
+              `२. मुख्य माहिती (३–१५ सेकंद):\n"${shop} मध्ये ${category} साठी ${tone.toLowerCase()} अंदाजात खास वस्तू/ऑफर उपलब्ध आहेत. क्वालिटी आणि किंमत दोन्ही एकदम भारी आहेत."\n\n` +
+              `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच DM/कॉल करा!"`,
           caption:
-            candidateCaption.trim() ||
-            `${shop} (${loc}) मध्ये ${itemTopic}. ${tone} स्टाईलमध्ये आजच तुमची निवड करा!`,
+            candidateCaption ||
+            `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि फरक अनुभवा.`,
           hashtags:
-            candidateHashtags.trim() ||
-            `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #MarathiReel #ReelScript #LocalBusiness`,
+            candidateHashtags ||
+            `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #मराठीरील #स्थानिकव्यवसाय #ऑफर`,
         };
       }
 
       if (language === "Hindi") {
         return {
-          hook: candidateHook.trim() || `${loc} में ${itemTopic} — एक मिनट में पूरी डिटेल देखें!`,
+          hook:
+            candidateHook ||
+            `${loc} वालों के लिए खास अपडेट! "${itemTopic}" — वीडियो पूरा ज़रूर देखें.`,
           script:
-            candidateScript.trim() ||
-            `[0–3 sec | Hook]: "${loc} वालों के लिए खास अपडेट — ${itemTopic}!"\n` +
-              `[3–10 sec | Visual]: ${shop} के प्रोडक्ट्स या ऑफर के साफ और तेज़ शॉट्स दिखाएं (${tone} टोन में).\n` +
-              `[10–16 sec | Value]: ${category} में बेस्ट क्वालिटी और लोकल ग्राहकों के लिए खास फायदा बताएं.\n` +
-              `[16–20 sec | CTA]: "आज ही ${shop}, ${loc} विज़िट करें या WhatsApp/DM करें!"`,
+            candidateScript ||
+            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
+              `1. हुक (0–3 सेकंड):\n"${loc} में हैं तो यह रील मिस मत कीजिए! ${itemTopic} की खास डिटेल."\n\n` +
+              `2. मुख्य बात (3–15 सेकंड):\n"${shop} में ${category} के लिए ${tone.toLowerCase()} अंदाज़ में शानदार कलेक्शन और ऑफर मौजूद है. क्वालिटी एकदम भरोसेमंद है."\n\n` +
+              `3. कॉल टू एक्शन (15–20 सेकंड):\n"आज ही ${shop}, ${loc} विज़िट करें या WhatsApp/DM पर मैसेज करें!"`,
           caption:
-            candidateCaption.trim() ||
-            `${shop} (${loc}) में ${itemTopic}. ${tone} अंदाज़ में आज ही अपनी पसंद चुनें!`,
+            candidateCaption ||
+            `${itemTopic} — ${shop} (${loc}) में खास मौका! आज ही आएं और बेहतरीन डील पाएं.`,
           hashtags:
-            candidateHashtags.trim() ||
-            `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #HindiReels #ReelHook #ShopLocal`,
+            candidateHashtags ||
+            `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #हिंदीरील्स #लोकलशॉप #ऑफर`,
         };
       }
 
       return {
-        hook: candidateHook.trim() || `Stop scrolling if you're in ${loc}: ${itemTopic} is here!`,
+        hook: candidateHook || `Stop scrolling if you're in ${loc}: ${itemTopic} is here!`,
         script:
-          candidateScript.trim() ||
-          `[0–3 sec | Hook]: "If you're in ${loc}, check out ${itemTopic} at ${shop}!"\n` +
-            `[3–10 sec | Visual]: Show quick cuts of the product/offer in a ${tone.toLowerCase()} style.\n` +
-            `[10–16 sec | Value]: Highlight why ${category} shoppers in ${loc} love this pick.\n` +
-            `[16–20 sec | CTA]: "Visit ${shop} in ${loc} today or message us to grab yours!"`,
+          candidateScript ||
+          `🎬 Reel Script (${shop} — ${loc})\n\n` +
+            `1. Hook (0–3 sec):\n"If you're in ${loc}, don't scroll past ${itemTopic}!"\n\n` +
+            `2. Main Value (3–15 sec):\n"At ${shop}, we've brought fresh ${category} options in a ${tone.toLowerCase()} vibe made for local shoppers."\n\n` +
+            `3. Call to Action (15–20 sec):\n"Visit ${shop} in ${loc} today or message us to book yours!"`,
         caption:
-          candidateCaption.trim() ||
-          `${shop} in ${loc} — ${itemTopic}. Drop by today and check it out!`,
+          candidateCaption || `${itemTopic} at ${shop}, ${loc}. Drop by today and check it out!`,
         hashtags:
-          candidateHashtags.trim() ||
-          `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #Reels #Hook #LocalBusiness`,
+          candidateHashtags ||
+          `#${shop.replace(/\s+/g, "")} #${loc.replace(/\s+/g, "")} #ReelsScript #LocalBusiness #ShopLocal`,
       };
     }
 
@@ -554,7 +646,7 @@ export default function StudioClient() {
           businessName: shop,
           category,
           topic: itemTopic,
-          prompt: itemTopic,
+          prompt: `Write a short Instagram/WhatsApp reel script in ${language} (${tone} tone) for ${shop} (${category}) in ${loc} about: ${itemTopic}. Return JSON with hook, script, caption, hashtags.`,
           city: loc,
           language,
           tone,
@@ -576,7 +668,10 @@ export default function StudioClient() {
       const r =
         (typeof data.result === "object" && data.result !== null
           ? (data.result as Record<string, unknown>)
+          : typeof data.data === "object" && data.data !== null
+          ? (data.data as Record<string, unknown>)
           : data) || {};
+
       const pack = buildSmartReelPack(r);
       setOutput(pack);
       setContentCount((c) => c + 1);
@@ -698,7 +793,9 @@ Week 4: Conversion & Monthly Review
 
       setMarketingPlan(generatedPlan || getFallback30DayPlan());
       setContentCount((c) => c + 1);
-      await saveGenerationToDB("30_day_plan", goal, { plan: generatedPlan || getFallback30DayPlan() });
+      await saveGenerationToDB("30_day_plan", goal, {
+        plan: generatedPlan || getFallback30DayPlan(),
+      });
     } catch {
       setMarketingPlan(getFallback30DayPlan());
     } finally {
@@ -778,7 +875,18 @@ Week 4: Conversion & Monthly Review
     }
   }
 
-  function drawPosterToCanvas(canvas: HTMLCanvasElement) {
+  function loadHtmlImage(src: string): Promise<HTMLImageElement | null> {
+    return new Promise((resolve) => {
+      if (!src) return resolve(null);
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  async function drawPosterToCanvas(canvas: HTMLCanvasElement) {
     canvas.width = 1080;
     canvas.height = 1080;
     const ctx = canvas.getContext("2d");
@@ -790,12 +898,27 @@ Week 4: Conversion & Monthly Review
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1080);
 
+    const activeBgSrc = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
+    const bgImg = await loadHtmlImage(activeBgSrc);
+
+    if (bgImg) {
+      const scale = Math.max(1080 / bgImg.width, 1080 / bgImg.height);
+      const drawW = bgImg.width * scale;
+      const drawH = bgImg.height * scale;
+      const drawX = (1080 - drawW) / 2;
+      const drawY = (1080 - drawH) / 2;
+      ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
+
+      ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+      ctx.fillRect(0, 0, 1080, 1080);
+    }
+
     if (posterLayout === "classic") {
       ctx.strokeStyle = posterTheme.accent;
       ctx.lineWidth = 14;
       ctx.strokeRect(48, 48, 984, 984);
     } else if (posterLayout === "bold-banner") {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
       ctx.fillRect(0, 0, 1080, 235);
       ctx.fillStyle = posterTheme.accent;
       ctx.fillRect(0, 235, 1080, 10);
@@ -807,25 +930,46 @@ Week 4: Conversion & Monthly Review
       ctx.stroke();
     }
 
+    const logoImg = await loadHtmlImage(businessLogo);
+    if (logoImg) {
+      const logoSize = 84;
+      const logoX = 540 - logoSize / 2;
+      const logoY = 64;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(540, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
+      ctx.restore();
+    }
+
+    const titleY = logoImg ? 185 : 145;
+    const subHeaderY = logoImg ? 228 : 195;
+    const badgeY = logoImg ? 262 : 248;
+
     ctx.fillStyle = posterTheme.text;
     ctx.font = "bold 42px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(business.toUpperCase(), 540, 145);
+    ctx.fillText(business.toUpperCase(), 540, titleY);
 
     ctx.font = "28px sans-serif";
-    ctx.fillStyle = "rgba(255,255,255,0.88)";
-    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, 195);
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, subHeaderY);
 
     ctx.fillStyle = posterTheme.accent;
-    ctx.fillRect(290, 248, 500, 62);
+    ctx.fillRect(290, badgeY, 500, 58);
     ctx.fillStyle = "#111827";
     ctx.font = "bold 28px sans-serif";
-    ctx.fillText(posterData.badge.toUpperCase(), 540, 289);
+    ctx.fillText(posterData.badge.toUpperCase(), 540, badgeY + 38);
 
     const headlineMaxWidth = posterLayout === "spotlight" ? 660 : 860;
-    let headlineFontSize = 66;
+    let headlineFontSize = 64;
     ctx.font = `900 ${headlineFontSize}px sans-serif`;
-    while (headlineFontSize > 44 && ctx.measureText(posterData.headline).width > headlineMaxWidth * 1.6) {
+    while (
+      headlineFontSize > 42 &&
+      ctx.measureText(posterData.headline).width > headlineMaxWidth * 1.6
+    ) {
       headlineFontSize -= 4;
       ctx.font = `900 ${headlineFontSize}px sans-serif`;
     }
@@ -833,22 +977,23 @@ Week 4: Conversion & Monthly Review
     ctx.fillStyle = posterTheme.accent;
     ctx.font = `900 ${headlineFontSize}px sans-serif`;
     const headlineLineHeight = Math.round(headlineFontSize * 1.25);
+    const headlineStartY = badgeY + 135;
     const headlineEndY = wrapCanvasText(
       ctx,
       posterData.headline,
       540,
-      395,
+      headlineStartY,
       headlineMaxWidth,
       headlineLineHeight
     );
 
     ctx.fillStyle = posterTheme.text;
     ctx.font = "34px sans-serif";
-    const subtextStartY = Math.max(headlineEndY + 28, 620);
+    const subtextStartY = Math.max(headlineEndY + 28, 635);
     const subtextMaxWidth = posterLayout === "spotlight" ? 640 : 820;
     wrapCanvasText(ctx, posterData.subtext, 540, subtextStartY, subtextMaxWidth, 46);
 
-    ctx.fillStyle = "rgba(0,0,0,0.22)";
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.fillRect(140, 815, 800, 145);
     ctx.fillStyle = posterTheme.accent;
     ctx.font = "bold 38px sans-serif";
@@ -858,9 +1003,10 @@ Week 4: Conversion & Monthly Review
     ctx.font = "28px sans-serif";
     ctx.fillText(`${city}   |   ${phone}`, 540, 928);
   }
+
   async function createPosterFile(): Promise<File | null> {
     const canvas = document.createElement("canvas");
-    drawPosterToCanvas(canvas);
+    await drawPosterToCanvas(canvas);
 
     const blob = await new Promise<Blob | null>((resolve) =>
       canvas.toBlob((b) => resolve(b), "image/png")
@@ -873,7 +1019,7 @@ Week 4: Conversion & Monthly Review
 
   async function drawPosterCanvas() {
     const canvas = document.createElement("canvas");
-    drawPosterToCanvas(canvas);
+    await drawPosterToCanvas(canvas);
 
     const link = document.createElement("a");
     link.download = `${business.replace(/\s+/g, "_")}_Offer_Poster.png`;
@@ -886,11 +1032,15 @@ Week 4: Conversion & Monthly Review
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
+    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
+      phone ? ` | ${phone}` : ""
+    }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${phone ? ` | ${phone}` : ""}`.trim();
+    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
+      phone ? ` | ${phone}` : ""
+    }`.trim();
   }
 
   function handleShareWhatsAppText() {
@@ -920,7 +1070,9 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(city || "India").replace(/\s+/g, "")}`;
+    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
+      city || "India"
+    ).replace(/\s+/g, "")}`;
     try {
       await navigator.clipboard.writeText(igText);
       setCopiedForIg(true);
@@ -964,6 +1116,8 @@ Week 4: Conversion & Monthly Review
     { name: "Growth Insights", icon: BarChart3 },
   ];
 
+  const previewBg = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
+
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
@@ -978,7 +1132,9 @@ Week 4: Conversion & Monthly Review
         </div>
         <div className="workspace-label">WORKSPACE</div>
         <div className="business-switch">
-          <div className="business-avatar">{(business || "LG").slice(0, 2).toUpperCase()}</div>
+          <div className="business-avatar">
+            {(business || "LG").slice(0, 2).toUpperCase()}
+          </div>
           <div>
             <b>{business || "My Shop"}</b>
             <small>{city || "Gargoti"}</small>
@@ -1017,7 +1173,9 @@ Week 4: Conversion & Monthly Review
             <span>Logout</span>
           </button>
           <div className="profile">
-            <div className="profile-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div>
+            <div className="profile-avatar">
+              {user?.email?.[0]?.toUpperCase() || "S"}
+            </div>
             <div>
               <b>{user?.email?.split("@")[0] || "User"}</b>
             </div>
@@ -1041,7 +1199,9 @@ Week 4: Conversion & Monthly Review
             <button className="icon-btn" title="Logout" onClick={handleLogout}>
               <LogOut size={18} />
             </button>
-            <div className="top-avatar">{user?.email?.[0]?.toUpperCase() || "S"}</div>
+            <div className="top-avatar">
+              {user?.email?.[0]?.toUpperCase() || "S"}
+            </div>
           </div>
         </header>
 
@@ -1050,9 +1210,14 @@ Week 4: Conversion & Monthly Review
             <div>
               <div className="eyebrow">LOCALGROW AI WORKSPACE</div>
               <h1>{active === "Overview" ? `Welcome, ${business} 👋` : active}</h1>
-              <p className="subhead">Let’s make your business the first choice in {city}.</p>
+              <p className="subhead">
+                Let’s make your business the first choice in {city}.
+              </p>
             </div>
-            <button className="primary-btn" onClick={() => setActive("AI Content Studio")}>
+            <button
+              className="primary-btn"
+              onClick={() => setActive("AI Content Studio")}
+            >
               <Plus size={17} /> Create with AI
             </button>
           </div>
@@ -1100,7 +1265,9 @@ Week 4: Conversion & Monthly Review
                 />
                 <Stat
                   title="Growth score"
-                  value={contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"}
+                  value={
+                    contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"
+                  }
                   note="Updates as you create"
                   icon={<BarChart3 />}
                 />
@@ -1161,13 +1328,15 @@ Week 4: Conversion & Monthly Review
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
-                    Get help with reels, posters, social media management and local campaigns from
-                    the LocalGrow team.
+                    Get help with reels, posters, social media management and local
+                    campaigns from the LocalGrow team.
                   </p>
                   <button
                     className="outline-btn"
                     onClick={() =>
-                      alert("Marketing service enquiry form will be added in the next build.")
+                      alert(
+                        "Marketing service enquiry form will be added in the next build."
+                      )
                     }
                   >
                     Explore marketing services →
@@ -1198,7 +1367,10 @@ Week 4: Conversion & Monthly Review
                 </label>
                 <label className="field">
                   <span>Category</span>
-                  <select value={category} onChange={(e) => setCategory(e.target.value)}>
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
                     {businessTypes.map((c) => (
                       <option key={c} value={c}>
                         {c}
@@ -1218,7 +1390,10 @@ Week 4: Conversion & Monthly Review
                 <div className="two-col">
                   <label className="field">
                     <span>Language</span>
-                    <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    <select
+                      value={language}
+                      onChange={(e) => setLanguage(e.target.value)}
+                    >
                       {["Marathi", "Hindi", "English"].map((l) => (
                         <option key={l} value={l}>
                           {l}
@@ -1238,7 +1413,11 @@ Week 4: Conversion & Monthly Review
                   </label>
                 </div>
                 {errorMsg && <div className="error-box">{errorMsg}</div>}
-                <button className="primary-btn" onClick={handleGenerateContent} disabled={loading}>
+                <button
+                  className="primary-btn"
+                  onClick={handleGenerateContent}
+                  disabled={loading}
+                >
                   {loading ? "Generating..." : "Generate with AI"}
                 </button>
               </div>
@@ -1273,7 +1452,9 @@ Week 4: Conversion & Monthly Review
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}\n\n${output?.script || ""}\n\n${output?.caption}\n\n${output?.hashtags}`
+                          `${output?.hook}\n\n${output?.script || ""}\n\n${
+                            output?.caption
+                          }\n\n${output?.hashtags}`
                         )
                       }
                     >
@@ -1281,7 +1462,9 @@ Week 4: Conversion & Monthly Review
                     </button>
                   </div>
                 ) : (
-                  <div className="empty-state">Fill in your details and click Generate with AI.</div>
+                  <div className="empty-state">
+                    Fill in your details and click Generate with AI.
+                  </div>
                 )}
               </div>
             </div>
@@ -1303,7 +1486,9 @@ Week 4: Conversion & Monthly Review
                 <select
                   defaultValue=""
                   onChange={(e) => {
-                    const selected = posterOccasions.find((item) => item.id === e.target.value);
+                    const selected = posterOccasions.find(
+                      (item) => item.id === e.target.value
+                    );
                     if (selected) applyPosterOccasion(selected);
                   }}
                   style={{ marginBottom: "10px" }}
@@ -1318,7 +1503,14 @@ Week 4: Conversion & Monthly Review
                   ))}
                 </select>
                 <label>Quick Templates</label>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                    marginBottom: "10px",
+                  }}
+                >
                   {posterTemplates.map((tpl) => (
                     <button
                       key={tpl.id}
@@ -1330,8 +1522,51 @@ Week 4: Conversion & Monthly Review
                     </button>
                   ))}
                 </div>
+                <label>Business Logo (Optional)</label>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "10px",
+                  }}
+                >
+                  <input type="file" accept="image/*" onChange={handleLogoUpload} />
+                  {businessLogo && (
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      onClick={() => setBusinessLogo("")}
+                    >
+                      Remove Logo
+                    </button>
+                  )}
+                </div>
+                <label>Background Photo (Festival / Jayanti / Custom)</label>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    marginBottom: "12px",
+                  }}
+                >
+                  <input type="file" accept="image/*" onChange={handleCustomBgUpload} />
+                  {customBgImage && (
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      onClick={() => setCustomBgImage("")}
+                    >
+                      Reset BG
+                    </button>
+                  )}
+                </div>
                 <label>Shop / Business Name</label>
-                <input value={business} onChange={(e) => setBusiness(e.target.value)} />
+                <input
+                  value={business}
+                  onChange={(e) => setBusiness(e.target.value)}
+                />
                 <label>Offer or Festival Occasion</label>
                 <textarea
                   value={posterOffer}
@@ -1340,7 +1575,10 @@ Week 4: Conversion & Monthly Review
                   placeholder="e.g. Diwali 25% Discount on Kids Wear"
                 />
                 <label>Poster Language</label>
-                <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                >
                   <option>Marathi</option>
                   <option>Hindi</option>
                   <option>English</option>
@@ -1348,7 +1586,14 @@ Week 4: Conversion & Monthly Review
                 <label>Contact Number (shown on poster)</label>
                 <input value={phone} onChange={(e) => setPhone(e.target.value)} />
                 <label>Poster Design Style</label>
-                <div style={{ display: "flex", gap: "8px", marginBottom: "14px", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                    marginBottom: "14px",
+                    flexWrap: "wrap",
+                  }}
+                >
                   {posterLayouts.map((layout) => (
                     <button
                       key={layout.id}
@@ -1356,7 +1601,10 @@ Week 4: Conversion & Monthly Review
                       className="chip-btn"
                       onClick={() => setPosterLayout(layout.id)}
                       style={{
-                        border: posterLayout === layout.id ? "2px solid #2563eb" : undefined,
+                        border:
+                          posterLayout === layout.id
+                            ? "2px solid #2563eb"
+                            : undefined,
                         fontWeight: posterLayout === layout.id ? 700 : 500,
                       }}
                     >
@@ -1365,7 +1613,14 @@ Week 4: Conversion & Monthly Review
                   ))}
                 </div>
                 <label>Poster Color Theme</label>
-                <div style={{ display: "flex", gap: "8px", marginBottom: "16px", flexWrap: "wrap" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    gap: "8px",
+                    marginBottom: "16px",
+                    flexWrap: "wrap",
+                  }}
+                >
                   {posterThemes.map((t) => (
                     <button
                       key={t.name}
@@ -1394,7 +1649,9 @@ Week 4: Conversion & Monthly Review
                   onClick={handleGeneratePoster}
                   disabled={posterLoading}
                 >
-                  {posterLoading ? "Designing Poster Text..." : "Generate Poster with AI"}
+                  {posterLoading
+                    ? "Designing Poster Text..."
+                    : "Generate Poster with AI"}
                 </button>
               </div>
 
@@ -1407,7 +1664,11 @@ Week 4: Conversion & Monthly Review
                 </div>
                 <div
                   style={{
-                    background: `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
+                    position: "relative",
+                    overflow: "hidden",
+                    background: previewBg
+                      ? `linear-gradient(rgba(0,0,0,0.52), rgba(0,0,0,0.52)), url(${previewBg}) center/cover no-repeat`
+                      : `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
                     border:
                       posterLayout === "classic"
                         ? `4px solid ${posterTheme.accent}`
@@ -1422,10 +1683,37 @@ Week 4: Conversion & Monthly Review
                     marginBottom: "16px",
                   }}
                 >
-                  <div style={{ fontWeight: 800, fontSize: "18px", letterSpacing: "1px" }}>
+                  {businessLogo && (
+                    <img
+                      src={businessLogo}
+                      alt="Business Logo"
+                      style={{
+                        width: "52px",
+                        height: "52px",
+                        borderRadius: "999px",
+                        objectFit: "cover",
+                        margin: "0 auto 10px",
+                        display: "block",
+                        border: `2px solid ${posterTheme.accent}`,
+                      }}
+                    />
+                  )}
+                  <div
+                    style={{
+                      fontWeight: 800,
+                      fontSize: "18px",
+                      letterSpacing: "1px",
+                    }}
+                  >
                     {business.toUpperCase()}
                   </div>
-                  <div style={{ fontSize: "12px", opacity: 0.85, marginBottom: "16px" }}>
+                  <div
+                    style={{
+                      fontSize: "12px",
+                      opacity: 0.88,
+                      marginBottom: "16px",
+                    }}
+                  >
                     {category} • {city}
                   </div>
                   <span
@@ -1466,16 +1754,22 @@ Week 4: Conversion & Monthly Review
                   </p>
                   <div
                     style={{
-                      background: "rgba(255,255,255,0.14)",
+                      background: "rgba(0,0,0,0.32)",
                       borderRadius: "10px",
                       padding: "12px",
                     }}
                   >
-                    <div style={{ color: posterTheme.accent, fontWeight: 700, fontSize: "15px" }}>
+                    <div
+                      style={{
+                        color: posterTheme.accent,
+                        fontWeight: 700,
+                        fontSize: "15px",
+                      }}
+                    >
                       {posterData.cta}
                     </div>
                     <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                      📍 {city} | 📞 {phone}
+                      {city} | {phone}
                     </div>
                   </div>
                 </div>
@@ -1483,7 +1777,13 @@ Week 4: Conversion & Monthly Review
                   <button className="primary-btn full" onClick={downloadPosterPNG}>
                     <Download size={17} /> Download Poster (PNG)
                   </button>
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: "8px",
+                    }}
+                  >
                     <button
                       type="button"
                       className="secondary-btn"
@@ -1496,7 +1796,9 @@ Week 4: Conversion & Monthly Review
                       className="secondary-btn"
                       onClick={handleCopyForInstagram}
                     >
-                      {copiedForIg ? "IG Text Copied + PNG!" : "Instagram Post / Story"}
+                      {copiedForIg
+                        ? "IG Text Copied + PNG!"
+                        : "Instagram Post / Story"}
                     </button>
                   </div>
                 </div>
@@ -1524,11 +1826,18 @@ Week 4: Conversion & Monthly Review
                 </label>
                 <label className="field">
                   <span>City / Area</span>
-                  <input type="text" value={city} onChange={(e) => setCity(e.target.value)} />
+                  <input
+                    type="text"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  />
                 </label>
                 <label className="field">
                   <span>Language</span>
-                  <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                  <select
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                  >
                     <option>Marathi</option>
                     <option>Hindi</option>
                     <option>English</option>
@@ -1536,10 +1845,20 @@ Week 4: Conversion & Monthly Review
                 </label>
                 <label className="field">
                   <span>Main Goal</span>
-                  <input type="text" value={goal} onChange={(e) => setGoal(e.target.value)} />
+                  <input
+                    type="text"
+                    value={goal}
+                    onChange={(e) => setGoal(e.target.value)}
+                  />
                 </label>
-                <button className="primary-btn full" onClick={handleGeneratePlan} disabled={planLoading}>
-                  {planLoading ? "Creating 30-Day Plan..." : "Generate 30-Day Plan"}
+                <button
+                  className="primary-btn full"
+                  onClick={handleGeneratePlan}
+                  disabled={planLoading}
+                >
+                  {planLoading
+                    ? "Creating 30-Day Plan..."
+                    : "Generate 30-Day Plan"}
                 </button>
               </div>
 
@@ -1552,7 +1871,9 @@ Week 4: Conversion & Monthly Review
                 </div>
                 {marketingPlan ? (
                   <div className="generated">
-                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>{marketingPlan}</p>
+                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>
+                      {marketingPlan}
+                    </p>
                     <button
                       type="button"
                       className="secondary-btn"
@@ -1563,8 +1884,8 @@ Week 4: Conversion & Monthly Review
                   </div>
                 ) : (
                   <div className="empty-state">
-                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30 din ka schedule
-                    yahan aa jayega.
+                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30
+                    din ka schedule yahan aa jayega.
                   </div>
                 )}
               </div>
@@ -1582,9 +1903,15 @@ Week 4: Conversion & Monthly Review
                 </div>
               </div>
               <label>Business name</label>
-              <input value={business} onChange={(e) => setBusiness(e.target.value)} />
+              <input
+                value={business}
+                onChange={(e) => setBusiness(e.target.value)}
+              />
               <label>Business category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
                 {businessTypes.map((x) => (
                   <option key={x}>{x}</option>
                 ))}
@@ -1624,7 +1951,8 @@ Week 4: Conversion & Monthly Review
           )}
 
           <footer>
-            © 2026 LocalGrow AI <span>Built for local business growth in Maharashtra</span>
+            © 2026 LocalGrow AI{" "}
+            <span>Built for local business growth in Maharashtra</span>
           </footer>
         </div>
       </section>
