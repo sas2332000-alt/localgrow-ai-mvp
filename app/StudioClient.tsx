@@ -395,7 +395,7 @@ export default function StudioClient() {
       `• Notes: ${cleanNotes}`;
 
     window.open(
-      `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(summaryText)}`,
+      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -688,12 +688,15 @@ export default function StudioClient() {
     if (item.content_type === "reel_and_caption") {
       return [r.hook, r.script, r.caption, r.hashtags]
         .filter((x) => typeof x === "string" && x.trim())
-        .join("\n\n");
+        .join("
+
+");
     }
     if (item.content_type === "offer_poster") {
       return [r.badge, r.headline, r.subtext, r.cta]
         .filter((x) => typeof x === "string" && x.trim())
-        .join("\n\n");
+        .join("
+");
     }
     if (item.content_type === "30_day_plan") {
       return typeof r.plan === "string" ? r.plan : "";
@@ -736,11 +739,11 @@ export default function StudioClient() {
     setLoading(true);
     setErrorMsg("");
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
-    const shop = business.trim() || "आमचे शॉप";
+    const shop = business.trim() || "आमचे कॅफे";
     const loc = city.trim() || "गारगोटी";
-    const itemTopic = topic.trim() || "नवीन कलेक्शन आणि खास ऑफर";
+    const itemTopic = topic.trim() || "स्पेशल ऑफर";
 
     function extractTextFromUnknown(val: unknown): string {
       if (!val) return "";
@@ -749,7 +752,8 @@ export default function StudioClient() {
         return val
           .map((item) => extractTextFromUnknown(item))
           .filter(Boolean)
-          .join("\n\n");
+          .join("
+");
       }
       if (typeof val === "object") {
         const obj = val as Record<string, unknown>;
@@ -765,7 +769,9 @@ export default function StudioClient() {
         ]
           .map((x) => (typeof x === "string" ? x.trim() : ""))
           .filter(Boolean)
-          .join("\n\n");
+          .join("
+
+");
       }
       return "";
     }
@@ -828,44 +834,60 @@ export default function StudioClient() {
           ""
       );
 
-      if (!candidateScript && rawTextBlob && !rawTextBlob.trim().startsWith("{")) {
+      if (!candidateScript && rawTextBlob) {
         candidateScript = rawTextBlob.trim();
       }
 
       const candidateCaption = String(merged?.caption || "").trim();
       const candidateHashtags = String(merged?.hashtags || "").trim();
 
-      const catLower = category.toLowerCase();
-      const isCafe = catLower.includes("cafe") || catLower.includes("restaurant");
-      const isClothing =
-        catLower.includes("clothing") || catLower.includes("fashion");
-
-      const cleanShopTag = shop.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
-      const cleanLocTag = loc.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
+      const isCafe =
+        category.toLowerCase().includes("cafe") ||
+        category.toLowerCase().includes("restaurant");
 
       if (language === "Marathi") {
-        const detailLine = isCafe
-          ? `${shop} (${loc}) मध्ये खास "${itemTopic}" तयार आहे — गरमागरम चव, फ्रेश तयारी आणि मित्र-परिवारासोबत बसण्यासाठी छान माहोल.`
-          : isClothing
-          ? `${shop} (${loc}) मध्ये "${itemTopic}" साठी एकदम फ्रेश आणि ट्रेंडी कलेक्शन आलंय — मस्त फिटिंग, दर्जेदार कापड आणि बजेटमध्ये परवडणारे दर.`
-          : `${shop} (${loc}) मध्ये "${itemTopic}" साठी खास ऑफर आणि उत्तम दर्जाची सेवा उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती जपून.`;
-
         return {
           hook:
             candidateHook ||
-            `${loc} मधल्यांसाठी खास अपडेट! "${itemTopic}" साठी ${shop} मध्ये एकदा नक्की पाहा — व्हिडिओ शेवटपर्यंत पहा!`,
+            `${loc} मधल्यांसाठी खास बातमी! ${shop} मध्ये "${itemTopic}" तयार आहे — हा व्हिडिओ शेवटपर्यंत नक्की पहा!`,
           script:
             candidateScript ||
-            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-              `१. हुक (०–३ सेकंद):\n"${loc} मध्ये असाल आणि "${itemTopic}" बद्दल खास माहिती हवी असेल, तर हा व्हिडिओ अजिबात स्किप करू नका!"\n\n` +
-              `२. मुख्य माहिती (३–१५ सेकंद):\n"${detailLine}"\n\n` +
-              `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} येथे भेट द्या किंवा अधिक माहितीसाठी लगेच मेसेज करा!"`,
+            (isCafe
+              ? `🎬 रील स्क्रिप्ट (${shop} — ${loc})
+
+` +
+                `१. हुक (०–३ सेकंद):
+"${loc} मध्ये बसून गरमागरम ${itemTopic} खायचा मूड आहे का? मग हा व्हिडिओ अजिबात स्किप करू नका!"
+
+` +
+                `२. मुख्य माहिती (३–१५ सेकंद):
+"${shop} (${loc}) मध्ये ताज्या साहित्यापासून बनवलेला ${itemTopic} मिळतो — मस्त चव, फ्रेश तयारी आणि मित्रांसोबत बसण्यासाठी छान वातावरण."
+
+` +
+                `३. कॉल टू ॲक्शन (१५–२० सेकंद):
+"आजच ${shop}, ${loc} ला भेट द्या आणि ${itemTopic} चा आस्वाद घ्या!"`
+              : `🎬 रील स्क्रिप्ट (${shop} — ${loc})
+
+` +
+                `१. हुक (०–३ सेकंद):
+"${loc} मध्ये असाल तर ${itemTopic} बद्दल ही खास माहिती नक्की पहा!"
+
+` +
+                `२. मुख्य माहिती (३–१५ सेकंद):
+"${shop} (${loc}) मध्ये ${itemTopic} साठी खास निवड उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती लक्षात घेऊन तयार केलेली."
+
+` +
+                `३. कॉल टू ॲक्शन (१५–२० सेकंद):
+"आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच मेसेज करा!"`),
           caption:
             candidateCaption ||
             `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि अनुभव घ्या.`,
           hashtags:
             candidateHashtags ||
-            `#${cleanShopTag} #${cleanLocTag} #मराठीरील #स्थानिकव्यवसाय #नवीनकलेक्शन #ऑफर`,
+            `#${shop.replace(/[^a-zA-Z0-9ऀ-ॿ]/g, "")} #${loc.replace(
+              /[^a-zA-Z0-9ऀ-ॿ]/g,
+              ""
+            )} #मराठीरील #स्थानिकव्यवसाय #ऑफर`,
         };
       }
 
@@ -873,38 +895,59 @@ export default function StudioClient() {
         return {
           hook:
             candidateHook ||
-            `${loc} वालों के लिए खास अपडेट! "${itemTopic}" के लिए ${shop} ज़रूर देखें — वीडियो पूरा देखें!`,
+            `${loc} वालों के लिए खास अपडेट! ${shop} में "${itemTopic}" तैयार है — वीडियो पूरा ज़रूर देखें!`,
           script:
             candidateScript ||
-            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-              `1. हुक (0–3 सेकंड):\n"${loc} में हैं और "${itemTopic}" से जुड़ी खास चीज़ देखनी है? यह रील मिस मत कीजिए!"\n\n` +
-              `2. मुख्य बात (3–15 सेकंड):\n"${shop} (${loc}) में "${itemTopic}" शानदार क्वालिटी और ${tone.toLowerCase()} अंदाज़ में उपलब्ध है, परिवार या दोस्तों के साथ आने के लिए बढ़िया विकल्प."\n\n` +
-              `3. कॉल टू एक्शन (15–20 सेकंड):\n"आज ही ${shop}, ${loc} आएं या मैसेज करके जानकारी लें!"`,
+            `🎬 रील स्क्रिप्ट (${shop} — ${loc})
+
+` +
+              `1. हुक (0–3 सेकंड):
+"${loc} में हैं और ${itemTopic} का मज़ा लेना है? यह रील मिस मत कीजिए!"
+
+` +
+              `2. मुख्य बात (3–15 सेकंड):
+"${shop} (${loc}) में ${itemTopic} ताज़ा और शानदार स्वाद/क्वालिटी के साथ मिलता है, दोस्तों या परिवार के साथ आने के लिए बढ़िया विकल्प."
+
+` +
+              `3. कॉल टू एक्शन (15–20 सेकंड):
+"आज ही ${shop}, ${loc} आएं और ${itemTopic} ट्राई करें!"`,
           caption:
             candidateCaption ||
-            `${itemTopic} — ${shop}, ${loc} में खास मौका! आज ही विज़िट करें।`,
+            `${itemTopic} at ${shop}, ${loc}. आज ही आएं और खास मज़ा लें!`,
           hashtags:
             candidateHashtags ||
-            `#${cleanShopTag} #${cleanLocTag} #हिंदीरील्स #लोकलशॉप #नयाकलेक्शन #ऑफर`,
+            `#${shop.replace(/[^a-zA-Z0-9ऀ-ॿ]/g, "")} #${loc.replace(
+              /[^a-zA-Z0-9ऀ-ॿ]/g,
+              ""
+            )} #हिंदीरील्स #लोकलशॉप #ऑफर`,
         };
       }
 
       return {
-        hook:
-          candidateHook ||
-          `In ${loc} looking for "${itemTopic}"? Check out ${shop} before you miss it!`,
+        hook: candidateHook || `In ${loc} and looking for ${itemTopic}? Check out ${shop}!`,
         script:
           candidateScript ||
-          `🎬 Reel Script (${shop} — ${loc})\n\n` +
-            `1. Hook (0–3 sec):\n"In ${loc} and looking for "${itemTopic}"? Watch this quick reel first!"\n\n` +
-            `2. Main Value (3–15 sec):\n"At ${shop} in ${loc}, we bring you "${itemTopic}" with great quality and a ${tone.toLowerCase()} local experience."\n\n` +
-            `3. Call to Action (15–20 sec):\n"Visit ${shop} in ${loc} today or DM us for details!"`,
+          `🎬 Reel Script (${shop} — ${loc})
+
+` +
+            `1. Hook (0–3 sec):
+"In ${loc} and craving or looking for ${itemTopic}? Watch this first!"
+
+` +
+            `2. Main Value (3–15 sec):
+"At ${shop} in ${loc}, we serve fresh ${itemTopic} with a ${tone.toLowerCase()} local vibe."
+
+` +
+            `3. Call to Action (15–20 sec):
+"Visit ${shop} in ${loc} today or message us to get yours!"`,
         caption:
-          candidateCaption ||
-          `${itemTopic} at ${shop}, ${loc}. Visit us today!`,
+          candidateCaption || `${itemTopic} at ${shop}, ${loc}. Drop by today!`,
         hashtags:
           candidateHashtags ||
-          `#${cleanShopTag} #${cleanLocTag} #ReelsScript #LocalBusiness #NewArrivals`,
+          `#${shop.replace(/[^a-zA-Z0-9]/g, "")} #${loc.replace(
+            /[^a-zA-Z0-9]/g,
+            ""
+          )} #ReelsScript #LocalBusiness`,
       };
     }
 
@@ -919,7 +962,7 @@ export default function StudioClient() {
           businessName: shop,
           category,
           topic: itemTopic,
-          prompt: `Write a natural, engaging short Instagram/WhatsApp reel script in ${language} (${tone} tone) for ${shop} (${category}) in ${loc} about: ${itemTopic}. Return valid JSON with keys hook, script, caption, hashtags.`,
+          prompt: `Write a short Instagram/WhatsApp reel script in ${language} (${tone} tone) for ${shop} (${category}) in ${loc} about: ${itemTopic}. Return JSON with hook, script, caption, hashtags.`,
           city: loc,
           language,
           tone,
@@ -1409,7 +1452,7 @@ ${city || ""}${
           fontFamily: "sans-serif",
         }}
       >
-        <Loader2 className="animate-spin" size="{28}"/>
+        <Loader2 className="animate-spin" size={28} />
       </div>
     );
   }
@@ -1576,7 +1619,7 @@ ${city || ""}${
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size="{21}"/>
+            <Sparkles size={21} />
           </div>
           <div>
             <b>LocalGrow</b>
@@ -1612,7 +1655,7 @@ ${city || ""}${
                   }
                 }}
               >
-                <Icon size="{18}"/>
+                <Icon size={18} />
                 <span>{item.name}</span>
               </button>
             );
@@ -1621,7 +1664,7 @@ ${city || ""}${
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size="{18}"/>
+              <CircleHelp size={18} />
             </div>
             <div>
               <b>Need a hand?</b>
@@ -1629,7 +1672,7 @@ ${city || ""}${
             </div>
           </div>
           <button className="nav-item" onClick={handleLogout}>
-            <LogOut size="{18}"/>
+            <LogOut size={18} />
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -1647,17 +1690,17 @@ ${city || ""}${
       <section className="main-area">
         <header className="topbar">
           <button className="hamburger" onClick={() => setMobileOpen(true)}>
-            <Menu/>
+            <Menu />
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
           </div>
           <div className="top-actions">
             <span className="trial-pill">
-              <Zap size="{14}"/> Cloud Saved
+              <Zap size={14} /> Cloud Saved
             </span>
             <button className="icon-btn" title="Logout" onClick={handleLogout}>
-              <LogOut size="{18}"/>
+              <LogOut size={18} />
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -1678,7 +1721,7 @@ ${city || ""}${
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size="{17}"/> Create with AI
+              <Plus size={17} /> Create with AI
             </button>
           </div>
 
@@ -1686,7 +1729,7 @@ ${city || ""}${
             <>
               <div className="notice">
                 <div className="notice-icon">
-                  <Lightbulb size="{19}"/>
+                  <Lightbulb size={19} />
                 </div>
                 <div>
                   <b>
@@ -1718,24 +1761,29 @@ ${city || ""}${
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText/>}
+                  icon={<MessageSquareText />}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
+                <Stat
+                  title="Campaigns"
+                  value={contentCount > 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap/>}
+                  icon={<Zap />}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store/>}
+                  icon={<Store />}
                 />
-                <Stat contentCount title="Growth score" value="{"> 0
+                <Stat
+                  title="Growth score"
+                  value={
+                    contentCount > 0
                       ? `${Math.min(60 + contentCount * 5, 98)}/100`
                       : "—"
                   }
                   note="Updates as you create"
-                  icon={<BarChart3/>}
+                  icon={<BarChart3 />}
                 />
               </div>
               <div className="section-heading">
@@ -1746,21 +1794,21 @@ ${city || ""}${
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles/>}
+                  icon={<WandSparkles />}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage/>}
+                  icon={<FileImage />}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History/>}
+                  icon={<History />}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -1776,18 +1824,24 @@ ${city || ""}${
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size="{20}"/>
+                    <ClipboardList size={20} />
                   </div>
-                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
+                  <Checklist
+                    text="Save your business details to cloud"
+                    onClick={() => setActive("My Business")}
                   />
-                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
+                  <Checklist
+                    text="Generate your first reel script"
+                    onClick={() => setActive("AI Content Studio")}
                   />
-                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
+                  <Checklist
+                    text="Create a downloadable offer poster"
+                    onClick={() => setActive("Poster Studio")}
                   />
                 </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles/>
+                    <Sparkles />
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -1938,7 +1992,7 @@ ${output?.hashtags}`
                 <div className="panel-head">
                   <div>
                     <h3>
-                      <FileImage size="{19}"/> AI Poster Studio
+                      <FileImage size={19} /> AI Poster Studio
                     </h3>
                     <p>Generate ready-to-share offer posters.</p>
                   </div>
@@ -2237,7 +2291,7 @@ ${output?.hashtags}`
                 </div>
                 <div style={{ display: "grid", gap: "8px" }}>
                   <button className="primary-btn full" onClick={downloadPosterPNG}>
-                    <Download size="{17}"/> Download Poster (PNG)
+                    <Download size={17} /> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2369,7 +2423,7 @@ ${output?.hashtags}`
               >
                 <div>
                   <h3>
-                    <History size="{19}"/> Saved History ({filteredHistory.length})
+                    <History size={19} /> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
                     Aapke sabhi purane reel scripts, posters, aur 30-day plans yahan safe
@@ -2404,7 +2458,7 @@ ${output?.hashtags}`
                       onClick={() => fetchSavedHistory(businessId)}
                       title="Refresh history"
                     >
-                      <RefreshCw size="{14}"/> Refresh
+                      <RefreshCw size={14} /> Refresh
                     </button>
                   )}
                 </div>
@@ -2483,7 +2537,7 @@ ${output?.hashtags}`
                                 setTimeout(() => setCopiedItemId(undefined), 2000);
                               }}
                             >
-                              <Copy size="{13}"/>{" "}
+                              <Copy size={13} />{" "}
                               {copiedItemId === item.id ? "Copied!" : "Copy"}
                             </button>
                             <button
@@ -2492,7 +2546,7 @@ ${output?.hashtags}`
                               onClick={() => handleDeleteHistoryItem(item.id)}
                               style={{ color: "#dc2626" }}
                             >
-                              <Trash2 size="{13}"/> Delete
+                              <Trash2 size={13} /> Delete
                             </button>
                           </div>
                         </div>
@@ -2529,7 +2583,7 @@ ${output?.hashtags}`
               <div className="panel-head">
                 <div>
                   <h3>
-                    <Store size="{19}"/> Business profile
+                    <Store size={19} /> Business profile
                   </h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
@@ -2576,22 +2630,25 @@ ${output?.hashtags}`
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp/>}
+                  icon={<TrendingUp />}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles/>}
+                  icon={<WandSparkles />}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage/>}
+                  icon={<FileImage />}
                 />
-                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays/>}
+                <Stat
+                  title="30-Day Plans"
+                  value={String(planCount)}
+                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays />}
                 />
               </div>
 
@@ -2602,7 +2659,7 @@ ${output?.hashtags}`
                       <h3>Content & Language Mix</h3>
                       <p>Breakdown of your saved marketing assets</p>
                     </div>
-                    <BarChart3 size="{20}"/>
+                    <BarChart3 size={20} />
                   </div>
 
                   {[
@@ -2676,7 +2733,7 @@ ${output?.hashtags}`
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size="{20}"/>
+                    <Lightbulb size={20} />
                   </div>
 
                   <Checklist
@@ -2695,7 +2752,13 @@ ${output?.hashtags}`
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
+                  <Checklist
+                    text={
+                      planCount === 0
+                        ? `Generate a 30-day marketing calendar for "${goal}"`
+                        : "Review and execute this week's roadmap tasks"
+                    }
+                    onClick={() => setActive("Marketing Planner")}
                   />
 
                   <button
@@ -2763,7 +2826,7 @@ ${output?.hashtags}`
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size="{18}"/>
+                <X size={18} />
               </button>
             </div>
 
@@ -2778,7 +2841,7 @@ ${output?.hashtags}`
                     fontWeight: 700,
                   }}
                 >
-                  <CheckCircle2 size="{20}"/>
+                  <CheckCircle2 size={20} />
                   <span>Enquiry Ready & Sent!</span>
                 </div>
                 <p
@@ -2852,7 +2915,7 @@ ${output?.hashtags}`
                   className="primary-btn full"
                   disabled={enquirySubmitting}
                 >
-                  <Send size="{15}"/>{" "}
+                  <Send size={15} />{" "}
                   {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
                 </button>
               </form>
