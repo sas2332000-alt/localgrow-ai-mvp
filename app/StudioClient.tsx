@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
 import {
@@ -281,7 +281,7 @@ const posterOccasions = [
 ];
 
 export default function StudioClient() {
-  const [user, setUser] = useState<User>();
+  const [user, setUser] = useState<User | undefined>(undefined);
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -290,7 +290,7 @@ export default function StudioClient() {
   const [authMessage, setAuthMessage] = useState("");
 
   const [active, setActive] = useState("Overview");
-  const [businessId, setBusinessId] = useState<string>();
+  const [businessId, setBusinessId] = useState<string | undefined>(undefined);
   const [business, setBusiness] = useState("S S Men’s Collection");
   const [category, setCategory] = useState("Clothing & Fashion");
   const [city, setCity] = useState("Gargoti");
@@ -310,7 +310,7 @@ export default function StudioClient() {
     script: string;
     caption: string;
     hashtags: string;
-  }>();
+  } | undefined>(undefined);
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
   const [posterOffer, setPosterOffer] = useState("");
@@ -341,7 +341,7 @@ export default function StudioClient() {
   const [savedItems, setSavedItems] = useState<SavedGeneration[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<string>("all");
-  const [copiedItemId, setCopiedItemId] = useState<string>();
+  const [copiedItemId, setCopiedItemId] = useState<string | undefined>(undefined);
 
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryName, setEnquiryName] = useState("");
@@ -382,20 +382,15 @@ export default function StudioClient() {
     }
 
     const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:
-` +
-      `• Name: ${cleanName}
-` +
-      `• Business: ${business} (${category}, ${city})
-` +
-      `• Phone: ${cleanPhone}
-` +
-      `• Service: ${enquiryService}
-` +
+      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
+      `• Name: ${cleanName}\n` +
+      `• Business: ${business} (${category}, ${city})\n` +
+      `• Phone: ${cleanPhone}\n` +
+      `• Service: ${enquiryService}\n` +
       `• Notes: ${cleanNotes}`;
 
     window.open(
-      `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(summaryText)}`,
+      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
       "_blank",
       "noopener,noreferrer"
     );
@@ -1196,7 +1191,6 @@ Week 4: Conversion & Monthly Review
     ctx.fillRect(0, 0, 1080, 1080);
 
     const activeBgSrc = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
-    let hasBg = false;
     if (activeBgSrc) {
       try {
         const bgImg = await loadHtmlImage(activeBgSrc);
@@ -1208,12 +1202,10 @@ Week 4: Conversion & Monthly Review
         ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
         ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
         ctx.fillRect(0, 0, 1080, 1080);
-        hasBg = true;
       } catch {
-        hasBg = false;
+        // Fallback to gradient background
       }
     }
-    void hasBg;
 
     if (posterLayout === "classic") {
       ctx.strokeStyle = posterTheme.accent;
@@ -1345,22 +1337,20 @@ Week 4: Conversion & Monthly Review
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})
-${city || ""}${
+    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}
-${city || ""}${
+    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -1384,8 +1374,7 @@ ${city || ""}${
   }
 
   async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}
-#LocalBusiness #Offer #FestiveDeals #${(
+    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
       city || "India"
     ).replace(/\s+/g, "")}`;
     try {
@@ -1908,15 +1897,9 @@ ${city || ""}${
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}
-
-${output?.script || ""}
-
-${
+                          `${output?.hook}\n\n${output?.script || ""}\n\n${
                             output?.caption
-                          }
-
-${output?.hashtags}`
+                          }\n\n${output?.hashtags}`
                         )
                       }
                     >
