@@ -25,6 +25,7 @@ import {
   Sparkles,
   Store,
   Trash2,
+  TrendingUp,
   WandSparkles,
   X,
   Zap,
@@ -1456,6 +1457,33 @@ Week 4: Conversion & Monthly Review
     historyFilter === "all" ? true : item.content_type === historyFilter
   );
 
+  // Live Growth Insights Calculations
+  const reelCount = savedItems.filter(
+    (i) => i.content_type === "reel_and_caption"
+  ).length;
+  const posterCount = savedItems.filter(
+    (i) => i.content_type === "offer_poster"
+  ).length;
+  const planCount = savedItems.filter(
+    (i) => i.content_type === "30_day_plan"
+  ).length;
+  const totalInsightsCount = savedItems.length;
+
+  const marathiCount = savedItems.filter((i) => i.language === "Marathi").length;
+  const hindiCount = savedItems.filter((i) => i.language === "Hindi").length;
+  const englishCount = savedItems.filter((i) => i.language === "English").length;
+
+  const pct = (part: number) =>
+    totalInsightsCount > 0 ? Math.round((part / totalInsightsCount) * 100) : 0;
+
+  const readinessScore = Math.min(
+    (businessId ? 25 : 10) +
+      Math.min(reelCount * 10, 30) +
+      Math.min(posterCount * 10, 30) +
+      (planCount > 0 ? 15 : 0),
+    100
+  );
+
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
@@ -1488,7 +1516,11 @@ Week 4: Conversion & Monthly Review
                 onClick={() => {
                   setActive(item.name);
                   setMobileOpen(false);
-                  if (item.name === "Saved History" && businessId) {
+                  if (
+                    (item.name === "Saved History" ||
+                      item.name === "Growth Insights") &&
+                    businessId
+                  ) {
                     fetchSavedHistory(businessId);
                   }
                 }}
@@ -2454,16 +2486,151 @@ Week 4: Conversion & Monthly Review
           )}
 
           {active === "Growth Insights" && (
-            <Placeholder
-              icon={<BarChart3 />}
-              title="Business growth insights"
-              text="Track your marketing activity and learn what to improve."
-              items={[
-                "Campaign performance",
-                "Customer enquiry tracking",
-                "Monthly growth recommendations",
-              ]}
-            />
+            <div style={{ display: "grid", gap: "18px" }}>
+              <div className="stats-grid">
+                <Stat
+                  title="Marketing Readiness"
+                  value={`${readinessScore}/100`}
+                  note={`${business} (${city})`}
+                  icon={<TrendingUp />}
+                />
+                <Stat
+                  title="Reels & Scripts"
+                  value={String(reelCount)}
+                  note={`${pct(reelCount)}% of total content`}
+                  icon={<WandSparkles />}
+                />
+                <Stat
+                  title="Offer Posters"
+                  value={String(posterCount)}
+                  note={`${pct(posterCount)}% of total content`}
+                  icon={<FileImage />}
+                />
+                <Stat
+                  title="30-Day Plans"
+                  value={String(planCount)}
+                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays />}
+                />
+              </div>
+
+              <div className="lower-grid">
+                <div className="panel" style={{ display: "grid", gap: "14px" }}>
+                  <div className="panel-head">
+                    <div>
+                      <h3>Content & Language Mix</h3>
+                      <p>Breakdown of your saved marketing assets</p>
+                    </div>
+                    <BarChart3 size={20} />
+                  </div>
+
+                  {[
+                    { label: "Reels & Captions", count: reelCount, color: "#2563eb" },
+                    { label: "Offer Posters", count: posterCount, color: "#059669" },
+                    { label: "30-Day Plans", count: planCount, color: "#d97706" },
+                  ].map((row) => (
+                    <div key={row.label} style={{ display: "grid", gap: "5px" }}>
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          fontSize: "13px",
+                          fontWeight: 600,
+                        }}
+                      >
+                        <span>{row.label}</span>
+                        <span>
+                          {row.count} ({pct(row.count)}%)
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          height: "8px",
+                          background: "#e5e7eb",
+                          borderRadius: "999px",
+                          overflow: "hidden",
+                        }}
+                      >
+                        <div
+                          style={{
+                            width: `${pct(row.count)}%`,
+                            height: "100%",
+                            background: row.color,
+                            borderRadius: "999px",
+                            transition: "width 0.3s ease",
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  <div
+                    style={{
+                      borderTop: "1px solid #e5e7eb",
+                      paddingTop: "12px",
+                      display: "flex",
+                      justifyContent: "space-between",
+                      flexWrap: "wrap",
+                      gap: "8px",
+                      fontSize: "13px",
+                    }}
+                  >
+                    <span>
+                      <b>Marathi:</b> {marathiCount}
+                    </span>
+                    <span>
+                      <b>Hindi:</b> {hindiCount}
+                    </span>
+                    <span>
+                      <b>English:</b> {englishCount}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="panel" style={{ display: "grid", gap: "12px" }}>
+                  <div className="panel-head">
+                    <div>
+                      <h3>Smart Growth Recommendations</h3>
+                      <p>Tailored for {category} in {city}</p>
+                    </div>
+                    <Lightbulb size={20} />
+                  </div>
+
+                  <Checklist
+                    text={
+                      reelCount < 3
+                        ? `Create ${3 - reelCount} more local ${language} reels to boost reach in ${city}`
+                        : "Great consistency! Keep posting 2–3 reels every week"
+                    }
+                    onClick={() => setActive("AI Content Studio")}
+                  />
+                  <Checklist
+                    text={
+                      posterCount < 2
+                        ? "Design an upcoming festival or weekend offer poster for WhatsApp Status"
+                        : "Share your latest offer poster on WhatsApp Status & Instagram"
+                    }
+                    onClick={() => setActive("Poster Studio")}
+                  />
+                  <Checklist
+                    text={
+                      planCount === 0
+                        ? `Generate a 30-day roadmap for "${goal}"`
+                        : "Review your 30-day marketing calendar for this week's tasks"
+                    }
+                    onClick={() => setActive("Marketing Planner")}
+                  />
+
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    onClick={openEnquiryModal}
+                  >
+                    Get 1-on-1 Growth Help from LocalGrow Team →
+                  </button>
+                </div>
+              </div>
+            </div>
           )}
 
           <footer>
@@ -2525,12 +2692,28 @@ Week 4: Conversion & Monthly Review
 
             {enquirySubmitted ? (
               <div style={{ display: "grid", gap: "12px", padding: "8px 0" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#059669", fontWeight: 700 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    color: "#059669",
+                    fontWeight: 700,
+                  }}
+                >
                   <CheckCircle2 size={20} />
                   <span>Enquiry Ready & Sent!</span>
                 </div>
-                <p style={{ margin: 0, fontSize: "14px", color: "#4b5563", lineHeight: 1.5 }}>
-                  Aapki details <b>{business} ({city})</b> ke liye tayar kar di gayi hain aur WhatsApp compose window khul gayi hai.
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "14px",
+                    color: "#4b5563",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  Aapki details <b>{business} ({city})</b> ke liye tayar kar di gayi
+                  hain aur WhatsApp compose window khul gayi hai.
                 </p>
                 <button
                   type="button"
@@ -2689,32 +2872,5 @@ function Checklist({ text, onClick }: { text: string; onClick: () => void }) {
       {text}
       <span className="check-arrow">→</span>
     </button>
-  );
-}
-
-function Placeholder({
-  icon,
-  title,
-  text,
-  items,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  text: string;
-  items: string[];
-}) {
-  return (
-    <div className="panel placeholder">
-      <div className="placeholder-icon">{icon}</div>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      {items.length > 0 && (
-        <ul className="placeholder-list">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      )}
-    </div>
   );
 }
