@@ -6,6 +6,7 @@ import type { User } from "@supabase/supabase-js";
 import {
   BarChart3,
   CalendarDays,
+  CheckCircle2,
   CircleHelp,
   ClipboardList,
   Copy,
@@ -20,10 +21,12 @@ import {
   MessageSquareText,
   Plus,
   RefreshCw,
+  Send,
   Sparkles,
   Store,
   Trash2,
   WandSparkles,
+  X,
   Zap,
 } from "lucide-react";
 
@@ -44,6 +47,13 @@ const businessTypes = [
   "Gym / Fitness",
   "Real Estate",
   "Other",
+];
+
+const serviceOptions = [
+  "Reels & Short Video Creation",
+  "Festival & Offer Posters",
+  "Full Social Media Management",
+  "Local WhatsApp & Festive Campaigns",
 ];
 
 const posterThemes = [
@@ -332,6 +342,63 @@ export default function StudioClient() {
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<string>("all");
   const [copiedItemId, setCopiedItemId] = useState<string | null>(null);
+
+  // Marketing Service Enquiry Modal states
+  const [enquiryOpen, setEnquiryOpen] = useState(false);
+  const [enquiryName, setEnquiryName] = useState("");
+  const [enquiryPhone, setEnquiryPhone] = useState("");
+  const [enquiryService, setEnquiryService] = useState(serviceOptions[0]);
+  const [enquiryNotes, setEnquiryNotes] = useState("");
+  const [enquirySubmitting, setEnquirySubmitting] = useState(false);
+  const [enquirySubmitted, setEnquirySubmitted] = useState(false);
+
+  function openEnquiryModal() {
+    setEnquiryName(user?.email?.split("@")[0] || "");
+    setEnquiryPhone(phone === "+91 98765 43210" ? "" : phone);
+    setEnquirySubmitted(false);
+    setEnquiryOpen(true);
+  }
+
+  async function handleEnquirySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setEnquirySubmitting(true);
+
+    const cleanName = enquiryName.trim() || business || "Shop Owner";
+    const cleanPhone = enquiryPhone.trim() || "Not provided";
+    const cleanNotes = enquiryNotes.trim() || "Interested in growing local business";
+
+    try {
+      await supabase.from("service_enquiries").insert({
+        user_id: user?.id ?? null,
+        business_id: businessId,
+        contact_name: cleanName,
+        phone: cleanPhone,
+        business_name: business,
+        city,
+        service_type: enquiryService,
+        notes: cleanNotes,
+      });
+    } catch {
+      // Optional table; still allow WhatsApp/confirmation flow
+    }
+
+    const summaryText =
+      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
+      `• Name: ${cleanName}\n` +
+      `• Business: ${business} (${category}, ${city})\n` +
+      `• Phone: ${cleanPhone}\n` +
+      `• Service: ${enquiryService}\n` +
+      `• Notes: ${cleanNotes}`;
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    setEnquirySubmitting(false);
+    setEnquirySubmitted(true);
+  }
 
   function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -1015,7 +1082,11 @@ Week 4: Conversion & Monthly Review
       };
       setPosterData(finalPoster);
       setContentCount((c) => c + 1);
-      await saveGenerationToDB("offer_poster", offerRaw || finalPoster.headline, finalPoster);
+      await saveGenerationToDB(
+        "offer_poster",
+        offerRaw || finalPoster.headline,
+        finalPoster
+      );
     } catch {
       const fb = getLocalizedFallback();
       setPosterData(fb);
@@ -1613,14 +1684,7 @@ Week 4: Conversion & Monthly Review
                     Get help with reels, posters, social media management and local
                     campaigns from the LocalGrow team.
                   </p>
-                  <button
-                    className="outline-btn"
-                    onClick={() =>
-                      alert(
-                        "Marketing service enquiry form will be added in the next build."
-                      )
-                    }
-                  >
+                  <button className="outline-btn" onClick={openEnquiryModal}>
                     Explore marketing services →
                   </button>
                 </div>
@@ -2408,6 +2472,134 @@ Week 4: Conversion & Monthly Review
           </footer>
         </div>
       </section>
+
+      {enquiryOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.55)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+            zIndex: 60,
+          }}
+          onClick={() => setEnquiryOpen(false)}
+        >
+          <div
+            className="panel"
+            style={{
+              width: "100%",
+              maxWidth: "460px",
+              padding: "24px",
+              borderRadius: "16px",
+              background: "#ffffff",
+              boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
+              display: "grid",
+              gap: "12px",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <span className="eyebrow">LOCALGROW SERVICES</span>
+                <h3 style={{ margin: "2px 0 0" }}>Marketing Service Enquiry</h3>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setEnquiryOpen(false)}
+                aria-label="Close modal"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {enquirySubmitted ? (
+              <div style={{ display: "grid", gap: "12px", padding: "8px 0" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "#059669", fontWeight: 700 }}>
+                  <CheckCircle2 size={20} />
+                  <span>Enquiry Ready & Sent!</span>
+                </div>
+                <p style={{ margin: 0, fontSize: "14px", color: "#4b5563", lineHeight: 1.5 }}>
+                  Aapki details <b>{business} ({city})</b> ke liye tayar kar di gayi hain aur WhatsApp compose window khul gayi hai.
+                </p>
+                <button
+                  type="button"
+                  className="primary-btn full"
+                  onClick={() => setEnquiryOpen(false)}
+                >
+                  Done
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleEnquirySubmit}
+                style={{ display: "grid", gap: "10px" }}
+              >
+                <label className="field">
+                  <span>Your Name</span>
+                  <input
+                    type="text"
+                    required
+                    value={enquiryName}
+                    onChange={(e) => setEnquiryName(e.target.value)}
+                    placeholder="Enter your name"
+                  />
+                </label>
+                <label className="field">
+                  <span>Phone / WhatsApp Number</span>
+                  <input
+                    type="tel"
+                    required
+                    value={enquiryPhone}
+                    onChange={(e) => setEnquiryPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                  />
+                </label>
+                <label className="field">
+                  <span>Service Needed</span>
+                  <select
+                    value={enquiryService}
+                    onChange={(e) => setEnquiryService(e.target.value)}
+                  >
+                    {serviceOptions.map((srv) => (
+                      <option key={srv} value={srv}>
+                        {srv}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field">
+                  <span>Campaign Details / Notes</span>
+                  <textarea
+                    rows={3}
+                    value={enquiryNotes}
+                    onChange={(e) => setEnquiryNotes(e.target.value)}
+                    placeholder="Tell us about your upcoming festival, offer, or goal..."
+                  />
+                </label>
+                <button
+                  type="submit"
+                  className="primary-btn full"
+                  disabled={enquirySubmitting}
+                >
+                  <Send size={15} />{" "}
+                  {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
