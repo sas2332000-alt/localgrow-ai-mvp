@@ -281,7 +281,7 @@ const posterOccasions = [
 ];
 
 export default function StudioClient() {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | undefined>(undefined);
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -290,7 +290,7 @@ export default function StudioClient() {
   const [authMessage, setAuthMessage] = useState("");
 
   const [active, setActive] = useState("Overview");
-  const [businessId, setBusinessId] = useState<string | null>(null);
+  const [businessId, setBusinessId] = useState<string | undefined>(undefined);
   const [business, setBusiness] = useState("S S Men’s Collection");
   const [category, setCategory] = useState("Clothing & Fashion");
   const [city, setCity] = useState("Gargoti");
@@ -310,7 +310,7 @@ export default function StudioClient() {
     script: string;
     caption: string;
     hashtags: string;
-  } | null>(null);
+  } | undefined>(undefined);
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
   const [posterOffer, setPosterOffer] = useState("");
@@ -341,7 +341,7 @@ export default function StudioClient() {
   const [savedItems, setSavedItems] = useState<SavedGeneration[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyFilter, setHistoryFilter] = useState<string>("all");
-  const [copiedItemId, setCopiedItemId] = useState<string | null>(null);
+  const [copiedItemId, setCopiedItemId] = useState<string | undefined>(undefined);
 
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [enquiryName, setEnquiryName] = useState("");
@@ -368,7 +368,7 @@ export default function StudioClient() {
 
     try {
       await supabase.from("service_enquiries").insert({
-        user_id: user?.id ?? null,
+        user_id: user?.id ?? undefined,
         business_id: businessId,
         contact_name: cleanName,
         phone: cleanPhone,
@@ -495,7 +495,7 @@ export default function StudioClient() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user ?? null);
+      setUser(session?.user ?? undefined);
       if (session?.user) {
         loadUserData(session.user.id);
       } else {
@@ -506,7 +506,7 @@ export default function StudioClient() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
+      setUser(session?.user ?? undefined);
       if (session?.user) {
         loadUserData(session.user.id);
       } else {
@@ -597,14 +597,14 @@ export default function StudioClient() {
 
   async function handleLogout() {
     await supabase.auth.signOut();
-    setBusinessId(null);
+    setBusinessId(undefined);
     setContentCount(0);
     setSavedItems([]);
-    setOutput(null);
+    setOutput(undefined);
   }
 
-  async function ensureBusinessExists(): Promise<string | null> {
-    if (!user) return null;
+  async function ensureBusinessExists(): Promise<string | undefined> {
+    if (!user) return undefined;
     if (businessId) return businessId;
 
     const { data, error } = await supabase
@@ -619,7 +619,7 @@ export default function StudioClient() {
       .select()
       .single();
 
-    if (error || !data) return null;
+    if (error || !data) return undefined;
     setBusinessId(data.id);
     return data.id;
   }
@@ -693,7 +693,7 @@ export default function StudioClient() {
     if (item.content_type === "30_day_plan") {
       return typeof r.plan === "string" ? r.plan : "";
     }
-    return JSON.stringify(r, null, 2);
+    return JSON.stringify(r, undefined, 2);
   }
 
   function handleReuseHistoryItem(item: SavedGeneration) {
@@ -765,9 +765,9 @@ export default function StudioClient() {
       return "";
     }
 
-    function tryParseJsonFromText(raw: string): Record<string, unknown> | null {
+    function tryParseJsonFromText(raw: string): Record<string, unknown> | undefined {
       const trimmed = raw.trim();
-      if (!trimmed) return null;
+      if (!trimmed) return undefined;
       const cleaned = trimmed
         .replace(/^```json\s*/i, "")
         .replace(/^```\s*/i, "")
@@ -788,11 +788,11 @@ export default function StudioClient() {
               return inner as Record<string, unknown>;
             }
           } catch {
-            return null;
+            return undefined;
           }
         }
       }
-      return null;
+      return undefined;
     }
 
     function buildSmartReelPack(apiObj: Record<string, unknown>) {
@@ -935,9 +935,9 @@ export default function StudioClient() {
       }
 
       const r =
-        (typeof data.result === "object" && data.result !== null
+        (typeof data.result === "object" && data.result !== undefined
           ? (data.result as Record<string, unknown>)
-          : typeof data.data === "object" && data.data !== null
+          : typeof data.data === "object" && data.data !== undefined
           ? (data.data as Record<string, unknown>)
           : data) || {};
 
@@ -1165,13 +1165,16 @@ Week 4: Conversion & Monthly Review
     }
   }
 
-  function loadHtmlImage(src: string): Promise<HTMLImageElement null |> {
+  function loadHtmlImage(src: string): Promise<HTMLImageElement undefined |> {
     return new Promise((resolve) => {
-      if (!src) return resolve(null);
+      if (!src) {
+        resolve(undefined);
+        return;
+      }
       const img = new Image();
       img.crossOrigin = "anonymous";
       img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
+      img.onerror = () => resolve(undefined);
       img.src = src;
     });
   }
@@ -1294,14 +1297,14 @@ Week 4: Conversion & Monthly Review
     ctx.fillText(`${city}   |   ${phone}`, 540, 928);
   }
 
-  async function createPosterFile(): Promise<File null |> {
+  async function createPosterFile(): Promise<File undefined |> {
     const canvas = document.createElement("canvas");
     await drawPosterToCanvas(canvas);
 
-    const blob = await new Promise<Blob null |>((resolve) =>
-      canvas.toBlob((b) => resolve(b), "image/png")
+    const blob = await new Promise<Blob undefined |>((resolve) =>
+      canvas.toBlob((b) => resolve(b ?? undefined), "image/png")
     );
-    if (!blob) return null;
+    if (!blob) return undefined;
 
     const safeName = `${(business || "Poster").replace(/\s+/g, "_")}_Offer_Poster.png`;
     return new File([blob], safeName, { type: "image/png" });
@@ -1705,7 +1708,10 @@ Week 4: Conversion & Monthly Review
                   note={`${business} · ${city}`}
                   icon={<Store/>}
                 />
-                <Stat title="Growth score" value="{contentCount"> 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—"}
+                <Stat contentCount title="Growth score" value="{"> 0
+                      ? `${Math.min(60 + contentCount * 5, 98)}/100`
+                      : "—"
+                  }
                   note="Updates as you create"
                   icon={<BarChart3/>}
                 />
@@ -2446,7 +2452,7 @@ Week 4: Conversion & Monthly Review
                               onClick={() => {
                                 navigator.clipboard?.writeText(formatted);
                                 setCopiedItemId(item.id);
-                                setTimeout(() => setCopiedItemId(null), 2000);
+                                setTimeout(() => setCopiedItemId(undefined), 2000);
                               }}
                             >
                               <Copy size="{13}"/>{" "}
