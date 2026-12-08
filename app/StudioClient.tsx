@@ -382,16 +382,11 @@ export default function StudioClient() {
     }
 
     const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:
-` +
-      `• Name: ${cleanName}
-` +
-      `• Business: ${business} (${category}, ${city})
-` +
-      `• Phone: ${cleanPhone}
-` +
-      `• Service: ${enquiryService}
-` +
+      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
+      `• Name: ${cleanName}\n` +
+      `• Business: ${business} (${category}, ${city})\n` +
+      `• Phone: ${cleanPhone}\n` +
+      `• Service: ${enquiryService}\n` +
       `• Notes: ${cleanNotes}`;
 
     window.open(
@@ -683,28 +678,17 @@ export default function StudioClient() {
     }
   }
 
- function formatHistoryText(item: SavedGeneration): string {
-  const r = item.result || {};
-  if (item.content_type === "reel_and_caption") {
-    return [r.hook, r.script, r.caption, r.hashtags]
-      .filter((x) => typeof x === "string" && x.trim())
-      .join("\n\n");
-  }
-  if (item.content_type === "offer_poster") {
-    return [r.badge, r.headline, r.subtext, r.cta]
-      .filter((x) => typeof x === "string" && x.trim())
-      .join("\n\n");
-  }
-  if (item.content_type === "30_day_plan") {
-    return typeof r.plan === "string" ? r.plan : "";
-  }
-  return JSON.stringify(r, undefined, 2);
-}
+  function formatHistoryText(item: SavedGeneration): string {
+    const r = item.result || {};
+    if (item.content_type === "reel_and_caption") {
+      return [r.hook, r.script, r.caption, r.hashtags]
+        .filter((x) => typeof x === "string" && x.trim())
+        .join("\n\n");
+    }
     if (item.content_type === "offer_poster") {
       return [r.badge, r.headline, r.subtext, r.cta]
         .filter((x) => typeof x === "string" && x.trim())
-        .join("
-");
+        .join("\n\n");
     }
     if (item.content_type === "30_day_plan") {
       return typeof r.plan === "string" ? r.plan : "";
@@ -760,8 +744,7 @@ export default function StudioClient() {
         return val
           .map((item) => extractTextFromUnknown(item))
           .filter(Boolean)
-          .join("
-");
+          .join("\n\n");
       }
       if (typeof val === "object") {
         const obj = val as Record<string, unknown>;
@@ -777,9 +760,7 @@ export default function StudioClient() {
         ]
           .map((x) => (typeof x === "string" ? x.trim() : ""))
           .filter(Boolean)
-          .join("
-
-");
+          .join("\n\n");
       }
       return "";
     }
@@ -861,32 +842,14 @@ export default function StudioClient() {
           script:
             candidateScript ||
             (isCafe
-              ? `🎬 रील स्क्रिप्ट (${shop} — ${loc})
-
-` +
-                `१. हुक (०–३ सेकंद):
-"${loc} मध्ये बसून गरमागरम ${itemTopic} खायचा मूड आहे का? मग हा व्हिडिओ अजिबात स्किप करू नका!"
-
-` +
-                `२. मुख्य माहिती (३–१५ सेकंद):
-"${shop} (${loc}) मध्ये ताज्या साहित्यापासून बनवलेला ${itemTopic} मिळतो — मस्त चव, फ्रेश तयारी आणि मित्रांसोबत बसण्यासाठी छान वातावरण."
-
-` +
-                `३. कॉल टू ॲक्शन (१५–२० सेकंद):
-"आजच ${shop}, ${loc} ला भेट द्या आणि ${itemTopic} चा आस्वाद घ्या!"`
-              : `🎬 रील स्क्रिप्ट (${shop} — ${loc})
-
-` +
-                `१. हुक (०–३ सेकंद):
-"${loc} मध्ये असाल तर ${itemTopic} बद्दल ही खास माहिती नक्की पहा!"
-
-` +
-                `२. मुख्य माहिती (३–१५ सेकंद):
-"${shop} (${loc}) मध्ये ${itemTopic} साठी खास निवड उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती लक्षात घेऊन तयार केलेली."
-
-` +
-                `३. कॉल टू ॲक्शन (१५–२० सेकंद):
-"आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच मेसेज करा!"`),
+              ? `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
+                `१. हुक (०–३ सेकंद):\n"${loc} मध्ये बसून गरमागरम ${itemTopic} खायचा मूड आहे का? मग हा व्हिडिओ अजिबात स्किप करू नका!"\n\n` +
+                `२. मुख्य माहिती (३–१५ सेकंद):\n"${shop} (${loc}) मध्ये ताज्या साहित्यापासून बनवलेला ${itemTopic} मिळतो — मस्त चव, फ्रेश तयारी आणि मित्रांसोबत बसण्यासाठी छान वातावरण."\n\n` +
+                `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} ला भेट द्या आणि ${itemTopic} चा आस्वाद घ्या!"`
+              : `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
+                `१. हुक (०–३ सेकंद):\n"${loc} मध्ये असाल तर ${itemTopic} बद्दल ही खास माहिती नक्की पहा!"\n\n` +
+                `२. मुख्य माहिती (३–१५ सेकंद):\n"${shop} (${loc}) मध्ये ${itemTopic} साठी खास निवड उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती लक्षात घेऊन तयार केलेली."\n\n` +
+                `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} येथे भेट द्या किंवा लगेच मेसेज करा!"`),
           caption:
             candidateCaption ||
             `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि अनुभव घ्या.`,
@@ -906,19 +869,10 @@ export default function StudioClient() {
             `${loc} वालों के लिए खास अपडेट! ${shop} में "${itemTopic}" तैयार है — वीडियो पूरा ज़रूर देखें!`,
           script:
             candidateScript ||
-            `🎬 रील स्क्रिप्ट (${shop} — ${loc})
-
-` +
-              `1. हुक (0–3 सेकंड):
-"${loc} में हैं और ${itemTopic} का मज़ा लेना है? यह रील मिस मत कीजिए!"
-
-` +
-              `2. मुख्य बात (3–15 सेकंड):
-"${shop} (${loc}) में ${itemTopic} ताज़ा और शानदार स्वाद/क्वालिटी के साथ मिलता है, दोस्तों या परिवार के साथ आने के लिए बढ़िया विकल्प."
-
-` +
-              `3. कॉल टू एक्शन (15–20 सेकंड):
-"आज ही ${shop}, ${loc} आएं और ${itemTopic} ट्राई करें!"`,
+            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
+              `1. हुक (0–3 सेकंड):\n"${loc} में हैं और ${itemTopic} का मज़ा लेना है? यह रील मिस मत कीजिए!"\n\n` +
+              `2. मुख्य बात (3–15 सेकंड):\n"${shop} (${loc}) में ${itemTopic} ताज़ा और शानदार स्वाद/क्वालिटी के साथ मिलता है, दोस्तों या परिवार के साथ आने के लिए बढ़िया विकल्प."\n\n` +
+              `3. कॉल टू एक्शन (15–20 सेकंड):\n"आज ही ${shop}, ${loc} आएं और ${itemTopic} ट्राई करें!"`,
           caption:
             candidateCaption ||
             `${itemTopic} at ${shop}, ${loc}. आज ही आएं और खास मज़ा लें!`,
@@ -935,19 +889,10 @@ export default function StudioClient() {
         hook: candidateHook || `In ${loc} and looking for ${itemTopic}? Check out ${shop}!`,
         script:
           candidateScript ||
-          `🎬 Reel Script (${shop} — ${loc})
-
-` +
-            `1. Hook (0–3 sec):
-"In ${loc} and craving or looking for ${itemTopic}? Watch this first!"
-
-` +
-            `2. Main Value (3–15 sec):
-"At ${shop} in ${loc}, we serve fresh ${itemTopic} with a ${tone.toLowerCase()} local vibe."
-
-` +
-            `3. Call to Action (15–20 sec):
-"Visit ${shop} in ${loc} today or message us to get yours!"`,
+          `🎬 Reel Script (${shop} — ${loc})\n\n` +
+            `1. Hook (0–3 sec):\n"In ${loc} and craving or looking for ${itemTopic}? Watch this first!"\n\n` +
+            `2. Main Value (3–15 sec):\n"At ${shop} in ${loc}, we serve fresh ${itemTopic} with a ${tone.toLowerCase()} local vibe."\n\n` +
+            `3. Call to Action (15–20 sec):\n"Visit ${shop} in ${loc} today or message us to get yours!"`,
         caption:
           candidateCaption || `${itemTopic} at ${shop}, ${loc}. Drop by today!`,
         hashtags:
@@ -1026,62 +971,14 @@ export default function StudioClient() {
     const cat = category || "Business";
 
     if (language === "Marathi") {
-      return `📅 ${shop} (${cat}, ${loc}) साठी ३० दिवसांचा मार्केटिंग प्लॅन
-
-आठवडा १: ओळख आणि विश्वास
-- दिवस १–३: दुकानाचा व्हिडिओ, नवीन स्टॉक आणि ${loc} मधील ग्राहकांसाठी खास स्वागत संदेश.
-- दिवस ४–७: ग्राहकांचे अनुभव (Reviews), 'तुम्हाला काय आवडते?' पोल आणि व्हॉट्सॲप ब्रॉडकास्ट.
-
-आठवडा २: ऑफर्स आणि नवीन कलेक्शन
-- दिवस ८–११: आठवड्यातील खास ऑफर पोस्टर आणि रील स्क्रिप्ट.
-- दिवस १२–१४: कॉम्बो डील किंवा मर्यादित काळाची सवलत (${goal}).
-
-आठवडा ३: स्थानिक ग्राहक वाढवा
-- दिवस १५–१८: सण/सुट्टीच्या दिवशी पोस्टर शेअरिंग आणि स्थानिक हॅशटॅग्स.
-- दिवस १९–२१: जुन्या ग्राहकांना पुन्हा भेट देण्यासाठी खास आमंत्रण/कूपन.
-
-आठवडा ४: विक्री वाढ आणि आढावा
-- दिवस २२–२६: सर्वाधिक मागणी असलेल्या वस्तूंचे रील व ऑफर पोस्टर.
-- दिवस २७–३०: महिन्याचा आढावा, कोणती पोस्ट चालली ते पाहणे आणि पुढच्या महिन्याची तयारी.`;
+      return `📅 ${shop} (${cat}, ${loc}) साठी ३० दिवसांचा मार्केटिंग प्लॅन\n\nआठवडा १: ओळख आणि विश्वास\n- दिवस १–३: दुकानाचा व्हिडिओ, नवीन स्टॉक आणि ${loc} मधील ग्राहकांसाठी खास स्वागत संदेश.\n- दिवस ४–७: ग्राहकांचे अनुभव (Reviews), 'तुम्हाला काय आवडते?' पोल आणि व्हॉट्सॲप ब्रॉडकास्ट.\n\nआठवडा २: ऑफर्स आणि नवीन कलेक्शन\n- दिवस ८–११: आठवड्यातील खास ऑफर पोस्टर आणि रील स्क्रिप्ट.\n- दिवस १२–१४: कॉम्बो डील किंवा मर्यादित काळाची सवलत (${goal}).\n\nआठवडा ३: स्थानिक ग्राहक वाढवा\n- दिवस १५–१८: सण/सुट्टीच्या दिवशी पोस्टर शेअरिंग आणि स्थानिक हॅशटॅग्स.\n- दिवस १९–२१: जुन्या ग्राहकांना पुन्हा भेट देण्यासाठी खास आमंत्रण/कूपन.\n\nआठवडा ४: विक्री वाढ आणि आढावा\n- दिवस २२–२६: सर्वाधिक मागणी असलेल्या वस्तूंचे रील व ऑफर पोस्टर.\n- दिवस २७–३०: महिन्याचा आढावा, कोणती पोस्ट चालली ते पाहणे आणि पुढच्या महिन्याची तयारी.`;
     }
 
     if (language === "Hindi") {
-      return `📅 ${shop} (${cat}, ${loc}) के लिए 30-दिन का मार्केटिंग प्लान
-
-हफ्ता 1: पहचान और भरोसा
-- दिन 1–3: शॉप का परिचय रील, नया कलेक्शन और ${loc} के ग्राहकों के लिए मैसेज.
-- दिन 4–7: कस्टमर फीडबैक, पोल और WhatsApp स्टेटस/ब्रॉडकास्ट अपडेट.
-
-हफ्ता 2: ऑफर्स और प्रमोशन
-- दिन 8–11: वीकेंड या खास ऑफर का पोस्टर और शॉर्ट रील स्क्रिप्ट.
-- दिन 12–14: कॉम्बो ऑफर या सीमित समय की छूट (${goal}).
-
-हफ्ता 3: लोकल कस्टमर ग्रोथ
-- दिन 15–18: फेस्टिव/मौसमी पोस्टर और लोकल हैशटैग के साथ रील्स.
-- दिन 19–21: पुराने ग्राहकों को दोबारा बुलाने के लिए खास ऑफर.
-
-हफ्ता 4: रिपीट सेल और रिव्यू
-- दिन 22–26: बेस्ट-सेलिंग आइटम्स के रील्स और ऑफर पोस्टर.
-- दिन 27–30: महीने का रिजल्ट देखें, टॉप पोस्ट नोट करें और अगले महीने का प्लान बनाएं.`;
+      return `📅 ${shop} (${cat}, ${loc}) के लिए 30-दिन का मार्केटिंग प्लान\n\nहफ्ता 1: पहचान और भरोसा\n- दिन 1–3: शॉप का परिचय रील, नया कलेक्शन और ${loc} के ग्राहकों के लिए मैसेज.\n- दिन 4–7: कस्टमर फीडबैक, पोल और WhatsApp स्टेटस/ब्रॉडकास्ट अपडेट.\n\nहफ्ता 2: ऑफर्स और प्रमोशन\n- दिन 8–11: वीकेंड या खास ऑफर का पोस्टर और शॉर्ट रील स्क्रिप्ट.\n- दिन 12–14: कॉम्बो ऑफर या सीमित समय की छूट (${goal}).\n\nहफ्ता 3: लोकल कस्टमर ग्रोथ\n- दिन 15–18: फेस्टिव/मौसमी पोस्टर और लोकल हैशटैग के साथ रील्स.\n- दिन 19–21: पुराने ग्राहकों को दोबारा बुलाने के लिए खास ऑफर.\n\nहफ्ता 4: रिपीट सेल और रिव्यू\n- दिन 22–26: बेस्ट-सेलिंग आइटम्स के रील्स और ऑफर पोस्टर.\n- दिन 27–30: महीने का रिजल्ट देखें, टॉप पोस्ट नोट करें और अगले महीने का प्लान बनाएं.`;
     }
 
-    return `📅 30-Day Marketing Plan for ${shop} (${cat}, ${loc})
-
-Week 1: Visibility & Local Trust
-- Days 1–3: Introduce ${shop} in ${loc}, showcase best-selling items, and post a welcome reel.
-- Days 4–7: Share customer proof/highlights, run a quick poll, and send a WhatsApp update.
-
-Week 2: Offers & New Arrivals
-- Days 8–11: Launch a weekend/special offer poster + short hook reel.
-- Days 12–14: Push a bundle/combo deal aligned with "${goal}".
-
-Week 3: Local Reach & Engagement
-- Days 15–18: Publish festival/occasion posters and reels with local ${loc} tags.
-- Days 19–21: Re-engage past buyers with a limited-time store reminder.
-
-Week 4: Conversion & Monthly Review
-- Days 22–26: Highlight top-demand products with clear call-to-action posters.
-- Days 27–30: Review which posts got most replies/visits and plan next month's promos.`;
+    return `📅 30-Day Marketing Plan for ${shop} (${cat}, ${loc})\n\nWeek 1: Visibility & Local Trust\n- Days 1–3: Introduce ${shop} in ${loc}, showcase best-selling items, and post a welcome reel.\n- Days 4–7: Share customer proof/highlights, run a quick poll, and send a WhatsApp update.\n\nWeek 2: Offers & New Arrivals\n- Days 8–11: Launch a weekend/special offer poster + short hook reel.\n- Days 12–14: Push a bundle/combo deal aligned with "${goal}".\n\nWeek 3: Local Reach & Engagement\n- Days 15–18: Publish festival/occasion posters and reels with local ${loc} tags.\n- Days 19–21: Re-engage past buyers with a limited-time store reminder.\n\nWeek 4: Conversion & Monthly Review\n- Days 22–26: Highlight top-demand products with clear call-to-action posters.\n- Days 27–30: Review which posts got most replies/visits and plan next month's promos.`;
   }
 
   async function handleGeneratePlan() {
@@ -1396,22 +1293,20 @@ Week 4: Conversion & Monthly Review
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})
-${city || ""}${
+    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}
-${city || ""}${
+    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -1435,8 +1330,7 @@ ${city || ""}${
   }
 
   async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}
-#LocalBusiness #Offer #FestiveDeals #${(
+    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
       city || "India"
     ).replace(/\s+/g, "")}`;
     try {
@@ -1460,7 +1354,7 @@ ${city || ""}${
           fontFamily: "sans-serif",
         }}
       >
-        <Loader2 className="animate-spin" size={28} />
+        <Loader2 className="animate-spin" size="{28}"/>
       </div>
     );
   }
@@ -1627,7 +1521,7 @@ ${city || ""}${
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size={21} />
+            <Sparkles size="{21}"/>
           </div>
           <div>
             <b>LocalGrow</b>
@@ -1663,7 +1557,7 @@ ${city || ""}${
                   }
                 }}
               >
-                <Icon size={18} />
+                <Icon size="{18}"/>
                 <span>{item.name}</span>
               </button>
             );
@@ -1672,7 +1566,7 @@ ${city || ""}${
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size={18} />
+              <CircleHelp size="{18}"/>
             </div>
             <div>
               <b>Need a hand?</b>
@@ -1680,7 +1574,7 @@ ${city || ""}${
             </div>
           </div>
           <button className="nav-item" onClick={handleLogout}>
-            <LogOut size={18} />
+            <LogOut size="{18}"/>
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -1698,17 +1592,17 @@ ${city || ""}${
       <section className="main-area">
         <header className="topbar">
           <button className="hamburger" onClick={() => setMobileOpen(true)}>
-            <Menu />
+            <Menu/>
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
           </div>
           <div className="top-actions">
             <span className="trial-pill">
-              <Zap size={14} /> Cloud Saved
+              <Zap size="{14}"/> Cloud Saved
             </span>
             <button className="icon-btn" title="Logout" onClick={handleLogout}>
-              <LogOut size={18} />
+              <LogOut size="{18}"/>
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -1729,7 +1623,7 @@ ${city || ""}${
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size={17} /> Create with AI
+              <Plus size="{17}"/> Create with AI
             </button>
           </div>
 
@@ -1737,7 +1631,7 @@ ${city || ""}${
             <>
               <div className="notice">
                 <div className="notice-icon">
-                  <Lightbulb size={19} />
+                  <Lightbulb size="{19}"/>
                 </div>
                 <div>
                   <b>
@@ -1769,29 +1663,24 @@ ${city || ""}${
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText />}
+                  icon={<MessageSquareText/>}
                 />
-                <Stat
-                  title="Campaigns"
-                  value={contentCount > 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap />}
+                  icon={<Zap/>}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store />}
+                  icon={<Store/>}
                 />
-                <Stat
-                  title="Growth score"
-                  value={
-                    contentCount > 0
+                <Stat contentCount title="Growth score" value="{"> 0
                       ? `${Math.min(60 + contentCount * 5, 98)}/100`
                       : "—"
                   }
                   note="Updates as you create"
-                  icon={<BarChart3 />}
+                  icon={<BarChart3/>}
                 />
               </div>
               <div className="section-heading">
@@ -1802,21 +1691,21 @@ ${city || ""}${
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles />}
+                  icon={<WandSparkles/>}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage />}
+                  icon={<FileImage/>}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History />}
+                  icon={<History/>}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -1832,24 +1721,18 @@ ${city || ""}${
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size={20} />
+                    <ClipboardList size="{20}"/>
                   </div>
-                  <Checklist
-                    text="Save your business details to cloud"
-                    onClick={() => setActive("My Business")}
+                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
                   />
-                  <Checklist
-                    text="Generate your first reel script"
-                    onClick={() => setActive("AI Content Studio")}
+                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
                   />
-                  <Checklist
-                    text="Create a downloadable offer poster"
-                    onClick={() => setActive("Poster Studio")}
+                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
                   />
                 </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles />
+                    <Sparkles/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -1970,15 +1853,9 @@ ${city || ""}${
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}
-
-${output?.script || ""}
-
-${
+                          `${output?.hook}\n\n${output?.script || ""}\n\n${
                             output?.caption
-                          }
-
-${output?.hashtags}`
+                          }\n\n${output?.hashtags}`
                         )
                       }
                     >
@@ -2000,7 +1877,7 @@ ${output?.hashtags}`
                 <div className="panel-head">
                   <div>
                     <h3>
-                      <FileImage size={19} /> AI Poster Studio
+                      <FileImage size="{19}"/> AI Poster Studio
                     </h3>
                     <p>Generate ready-to-share offer posters.</p>
                   </div>
@@ -2299,7 +2176,7 @@ ${output?.hashtags}`
                 </div>
                 <div style={{ display: "grid", gap: "8px" }}>
                   <button className="primary-btn full" onClick={downloadPosterPNG}>
-                    <Download size={17} /> Download Poster (PNG)
+                    <Download size="{17}"/> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2431,7 +2308,7 @@ ${output?.hashtags}`
               >
                 <div>
                   <h3>
-                    <History size={19} /> Saved History ({filteredHistory.length})
+                    <History size="{19}"/> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
                     Aapke sabhi purane reel scripts, posters, aur 30-day plans yahan safe
@@ -2466,7 +2343,7 @@ ${output?.hashtags}`
                       onClick={() => fetchSavedHistory(businessId)}
                       title="Refresh history"
                     >
-                      <RefreshCw size={14} /> Refresh
+                      <RefreshCw size="{14}"/> Refresh
                     </button>
                   )}
                 </div>
@@ -2545,7 +2422,7 @@ ${output?.hashtags}`
                                 setTimeout(() => setCopiedItemId(undefined), 2000);
                               }}
                             >
-                              <Copy size={13} />{" "}
+                              <Copy size="{13}"/>{" "}
                               {copiedItemId === item.id ? "Copied!" : "Copy"}
                             </button>
                             <button
@@ -2554,7 +2431,7 @@ ${output?.hashtags}`
                               onClick={() => handleDeleteHistoryItem(item.id)}
                               style={{ color: "#dc2626" }}
                             >
-                              <Trash2 size={13} /> Delete
+                              <Trash2 size="{13}"/> Delete
                             </button>
                           </div>
                         </div>
@@ -2591,7 +2468,7 @@ ${output?.hashtags}`
               <div className="panel-head">
                 <div>
                   <h3>
-                    <Store size={19} /> Business profile
+                    <Store size="{19}"/> Business profile
                   </h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
@@ -2638,25 +2515,22 @@ ${output?.hashtags}`
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp />}
+                  icon={<TrendingUp/>}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles />}
+                  icon={<WandSparkles/>}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage />}
+                  icon={<FileImage/>}
                 />
-                <Stat
-                  title="30-Day Plans"
-                  value={String(planCount)}
-                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays />}
+                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays/>}
                 />
               </div>
 
@@ -2667,7 +2541,7 @@ ${output?.hashtags}`
                       <h3>Content & Language Mix</h3>
                       <p>Breakdown of your saved marketing assets</p>
                     </div>
-                    <BarChart3 size={20} />
+                    <BarChart3 size="{20}"/>
                   </div>
 
                   {[
@@ -2741,7 +2615,7 @@ ${output?.hashtags}`
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size={20} />
+                    <Lightbulb size="{20}"/>
                   </div>
 
                   <Checklist
@@ -2760,13 +2634,7 @@ ${output?.hashtags}`
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist
-                    text={
-                      planCount === 0
-                        ? `Generate a 30-day marketing calendar for "${goal}"`
-                        : "Review and execute this week's roadmap tasks"
-                    }
-                    onClick={() => setActive("Marketing Planner")}
+                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
                   />
 
                   <button
@@ -2834,7 +2702,7 @@ ${output?.hashtags}`
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size={18} />
+                <X size="{18}"/>
               </button>
             </div>
 
@@ -2849,7 +2717,7 @@ ${output?.hashtags}`
                     fontWeight: 700,
                   }}
                 >
-                  <CheckCircle2 size={20} />
+                  <CheckCircle2 size="{20}"/>
                   <span>Enquiry Ready & Sent!</span>
                 </div>
                 <p
@@ -2923,7 +2791,7 @@ ${output?.hashtags}`
                   className="primary-btn full"
                   disabled={enquirySubmitting}
                 >
-                  <Send size={15} />{" "}
+                  <Send size="{15}"/>{" "}
                   {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
                 </button>
               </form>
