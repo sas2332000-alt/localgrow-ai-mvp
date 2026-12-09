@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   CircleHelp,
   ClipboardList,
+  Cloud,
   Copy,
   Download,
   FileImage,
@@ -314,7 +315,7 @@ export default function StudioClient() {
   } | null>(null);
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
-  const [posterOffer, setPosterOffer] = useState("");
+  const [posterOffer, setPosterOffer] = useState("Flat 20% Off on New Collection");
   const [posterData, setPosterData] = useState<{
     badge: string;
     headline: string;
@@ -1340,13 +1341,13 @@ Week 4: Conversion & Monthly Review
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
+    return `${posterData.badge} (${posterTheme.name})\n${posterData.headline}\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
+    return `${posterData.badge} — ${posterTheme.name}\n${posterData.headline}\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
@@ -1362,7 +1363,7 @@ Week 4: Conversion & Monthly Review
       const file = await createPosterFile();
       if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({
-          title: posterBadge || "Poster",
+          title: posterData.badge || "Poster",
           text: shareText,
           files: [file],
         });
@@ -1656,7 +1657,8 @@ Week 4: Conversion & Monthly Review
           </div>
           <div className="top-actions">
             <div className="trial-pill">
-              <Zap size="{14}"/> {contentCount} created
+              <Cloud size="{14}"/> {businessId ? "Cloud Synced" : "Local"} •{" "}
+              {contentCount} created
             </div>
             <button
               type="button"
@@ -2000,6 +2002,7 @@ Week 4: Conversion & Monthly Review
                     alignItems: "center",
                     gap: "8px",
                     marginBottom: "10px",
+                    flexWrap: "wrap",
                   }}
                 >
                   <input type="file" accept="image/*" onChange={handleLogoUpload} />
@@ -2020,6 +2023,7 @@ Week 4: Conversion & Monthly Review
                     alignItems: "center",
                     gap: "8px",
                     marginBottom: "12px",
+                    flexWrap: "wrap",
                   }}
                 >
                   <input type="file" accept="image/*" onChange={handleCustomBgUpload} />
@@ -2123,7 +2127,7 @@ Week 4: Conversion & Monthly Review
                 >
                   {posterLoading
                     ? "Designing Poster Text..."
-                    : "Generate Poster with AI"}
+                    : "Generate Poster Text"}
                 </button>
               </div>
 
