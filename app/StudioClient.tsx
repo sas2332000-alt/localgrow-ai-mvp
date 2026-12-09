@@ -2715,7 +2715,11 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
+                  <Checklist planCount text="{"> 0
+                        ? `Review and execute this week's "${goal}" marketing roadmap tasks`
+                        : "Generate a 30-day marketing calendar to stay consistent"
+                    }
+                    onClick={() => setActive("Marketing Planner")}
                   />
 
                   <button
