@@ -280,6 +280,9 @@ const posterOccasions = [
   },
 ];
 
+const FREE_TRIAL_LIMIT = 3;
+const ADMIN_WHATSAPP_NUMBER = ""; // Optional: e.g. "919876543210"
+
 export default function StudioClient() {
   const [user, setUser] = useState<User>();
   const [authChecking, setAuthChecking] = useState(true);
@@ -305,6 +308,130 @@ export default function StudioClient() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
+  const [isPro, setIsPro] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly">("monthly");
+
+  const freeCreditsLeft = Math.max(0, FREE_TRIAL_LIMIT - contentCount);
+  const isTrialLocked = !isPro && contentCount >= FREE_TRIAL_LIMIT;
+
+  function checkTrialAccess(): boolean {
+    if (isPro || contentCount < FREE_TRIAL_LIMIT) {
+      return true;
+    }
+    setUpgradeOpen(true);
+    return false;
+  }
+
+  function handleUpgradeWhatsApp() {
+    const planLabel =
+      selectedPlan === "monthly" ? "Pro Monthly (₹199/month)" : "Pro Yearly (₹999/year)";
+    const msg =
+      `Hello LocalGrow AI! Maine ${planLabel} ke liye payment kiya hai. Kripya mera account activate karein:\n` +
+      `• Email: ${user?.email || "N/A"}\n` +
+      `• Business: ${business} (${city})\n` +
+      `• Business ID: ${businessId || "New User"}`;
+    const base = ADMIN_WHATSAPP_NUMBER
+      ? `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`
+      : "https://wa.me/";
+    window.open(`${base}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+  }
+
+  const [paying, setPaying] = useState(false);
+
+  function loadRazorpayScript(): Promise<boolean> {
+    return new Promise((resolve) => {
+      if (typeof window === "undefined") return resolve(false);
+      if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
+        return resolve(true);
+      }
+      const script = document.createElement("script");
+      script.src = "https://checkout.razorpay.com/v1/checkout.js";
+      script.onload = () => resolve(true);
+      script.onerror = () => resolve(false);
+      document.body.appendChild(script);
+    });
+  }
+
+  async function handleRazorpayCheckout() {
+    setPaying(true);
+    try {
+      const bizId = await ensureBusinessExists();
+      if (!bizId) {
+        alert("Pehle apna business profile save karein.");
+        return;
+      }
+
+      const loaded = await loadRazorpayScript();
+      if (!loaded) {
+        alert("Razorpay SDK load nahi ho paya. Internet check karein.");
+        return;
+      }
+
+      const orderRes = await fetch("/api/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan: selectedPlan, businessId: bizId }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok) throw new Error(orderData.error || "Order failed");
+
+      const options = {
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency,
+        name: "LocalGrow AI",
+        description:
+          selectedPlan === "yearly"
+            ? "Pro Yearly Plan (12 Months Unlimited)"
+            : "Pro Monthly Plan (30 Days Unlimited)",
+        order_id: orderData.orderId,
+        prefill: {
+          name: business,
+          email: user?.email || "",
+          contact: phone.replace(/\s+/g, ""),
+        },
+        theme: { color: "#2563eb" },
+        handler: async function (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) {
+          const verifyRes = await fetch("/api/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...response,
+              businessId: bizId,
+              plan: selectedPlan,
+            }),
+          });
+          const verifyData = await verifyRes.json();
+          if (verifyRes.ok && verifyData.success) {
+            setIsPro(true);
+            setUpgradeOpen(false);
+            alert("Payment successful! Aapka Pro Unlimited Plan active ho gaya hai.");
+          } else {
+            alert(
+              verifyData.error ||
+                "Payment verify hone mein dikkat aayi. WhatsApp par screenshot bhejein."
+            );
+          }
+        },
+      };
+
+      const RazorpayConstructor = (
+        window as unknown as { Razorpay: new (opts: unknown) => { open: () => void } }
+      ).Razorpay;
+      const rzp = new RazorpayConstructor(options);
+      rzp.open();
+    } catch (err: unknown) {
+      alert(err instanceof Error ? err.message : "Payment start nahi ho paya");
+    } finally {
+      setPaying(false);
+    }
+  }
+
   const [output, setOutput] = useState<{
     hook: string;
     script: string;
@@ -378,20 +505,15 @@ export default function StudioClient() {
         notes: cleanNotes,
       });
     } catch {
-      // Optional table; still allow WhatsApp/confirmation flow
+      // Optional table
     }
 
     const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:
-` +
-      `• Name: ${cleanName}
-` +
-      `• Business: ${business} (${category}, ${city})
-` +
-      `• Phone: ${cleanPhone}
-` +
-      `• Service: ${enquiryService}
-` +
+      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
+      `• Name: ${cleanName}\n` +
+      `• Business: ${business} (${category}, ${city})\n` +
+      `• Phone: ${cleanPhone}\n` +
+      `• Service: ${enquiryService}\n` +
       `• Notes: ${cleanNotes}`;
 
     window.open(
@@ -560,6 +682,7 @@ export default function StudioClient() {
         setCategory(biz.category);
         setCity(biz.city);
         if (biz.goal) setGoal(biz.goal);
+        if (biz.is_pro === true) setIsPro(true);
 
         await fetchSavedHistory(biz.id);
       }
@@ -604,6 +727,7 @@ export default function StudioClient() {
     await supabase.auth.signOut();
     setBusinessId(undefined);
     setContentCount(0);
+    setIsPro(false);
     setSavedItems([]);
     setOutput(undefined);
   }
@@ -733,6 +857,7 @@ export default function StudioClient() {
   }
 
   async function handleGenerateContent() {
+    if (!checkTrialAccess()) return;
     setLoading(true);
     setErrorMsg("");
     const controller = new AbortController();
@@ -1034,6 +1159,7 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleGeneratePlan() {
+    if (!checkTrialAccess()) return;
     setPlanLoading(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -1088,6 +1214,7 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleGeneratePoster() {
+    if (!checkTrialAccess()) return;
     setPosterLoading(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -1345,22 +1472,20 @@ Week 4: Conversion & Monthly Review
   }
 
   function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})
-${city || ""}${
+    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}
-${city || ""}${
+    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
       phone ? ` • ${phone}` : ""
     }`.trim();
   }
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -1384,8 +1509,7 @@ ${city || ""}${
   }
 
   async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}
-#LocalBusiness #Offer #FestiveDeals #${(
+    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
       city || "India"
     ).replace(/\s+/g, "")}`;
     try {
@@ -1409,7 +1533,7 @@ ${city || ""}${
           fontFamily: "sans-serif",
         }}
       >
-        <Loader2 className="animate-spin" size={28} />
+        <Loader2 className="animate-spin" size="{28}"/>
       </div>
     );
   }
@@ -1576,7 +1700,7 @@ ${city || ""}${
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size={21} />
+            <Sparkles size="{21}"/>
           </div>
           <div>
             <b>LocalGrow</b>
@@ -1612,7 +1736,7 @@ ${city || ""}${
                   }
                 }}
               >
-                <Icon size={18} />
+                <Icon size="{18}"/>
                 <span>{item.name}</span>
               </button>
             );
@@ -1621,7 +1745,7 @@ ${city || ""}${
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size={18} />
+              <CircleHelp size="{18}"/>
             </div>
             <div>
               <b>Need a hand?</b>
@@ -1629,7 +1753,7 @@ ${city || ""}${
             </div>
           </div>
           <button className="nav-item" onClick={handleLogout}>
-            <LogOut size={18} />
+            <LogOut size="{18}"/>
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -1647,17 +1771,33 @@ ${city || ""}${
       <section className="main-area">
         <header className="topbar">
           <button className="hamburger" onClick={() => setMobileOpen(true)}>
-            <Menu />
+            <Menu/>
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
           </div>
           <div className="top-actions">
-            <span className="trial-pill">
-              <Zap size={14} /> Cloud Saved
-            </span>
+            <button
+              type="button"
+              className="trial-pill"
+              onClick={() => !isPro && setUpgradeOpen(true)}
+              style={{
+                cursor: isPro ? "default" : "pointer",
+                border: "none",
+                background: isPro ? "#dcfce7" : undefined,
+                color: isPro ? "#166534" : undefined,
+              }}
+              title={isPro ? "Pro Plan Active" : "Click to unlock Unlimited Pro"}
+            >
+              <Zap size="{14}"/>{" "}
+              {isPro
+                ? "PRO UNLIMITED"
+                : isTrialLocked
+                ? "Trial Ended • Upgrade"
+                : `Free Trial: ${freeCreditsLeft}/${FREE_TRIAL_LIMIT} left`}
+            </button>
             <button className="icon-btn" title="Logout" onClick={handleLogout}>
-              <LogOut size={18} />
+              <LogOut size="{18}"/>
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -1678,7 +1818,7 @@ ${city || ""}${
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size={17} /> Create with AI
+              <Plus size="{17}"/> Create with AI
             </button>
           </div>
 
@@ -1686,7 +1826,7 @@ ${city || ""}${
             <>
               <div className="notice">
                 <div className="notice-icon">
-                  <Lightbulb size={19} />
+                  <Lightbulb size="{19}"/>
                 </div>
                 <div>
                   <b>
@@ -1718,29 +1858,24 @@ ${city || ""}${
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText />}
+                  icon={<MessageSquareText/>}
                 />
-                <Stat
-                  title="Campaigns"
-                  value={contentCount > 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap />}
+                  icon={<Zap/>}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store />}
+                  icon={<Store/>}
                 />
-                <Stat
-                  title="Growth score"
-                  value={
-                    contentCount > 0
+                <Stat contentCount title="Growth score" value="{"> 0
                       ? `${Math.min(60 + contentCount * 5, 98)}/100`
                       : "—"
                   }
                   note="Updates as you create"
-                  icon={<BarChart3 />}
+                  icon={<BarChart3/>}
                 />
               </div>
               <div className="section-heading">
@@ -1751,21 +1886,21 @@ ${city || ""}${
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles />}
+                  icon={<WandSparkles/>}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage />}
+                  icon={<FileImage/>}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History />}
+                  icon={<History/>}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -1781,24 +1916,18 @@ ${city || ""}${
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size={20} />
+                    <ClipboardList size="{20}"/>
                   </div>
-                  <Checklist
-                    text="Save your business details to cloud"
-                    onClick={() => setActive("My Business")}
+                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
                   />
-                  <Checklist
-                    text="Generate your first reel script"
-                    onClick={() => setActive("AI Content Studio")}
+                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
                   />
-                  <Checklist
-                    text="Create a downloadable offer poster"
-                    onClick={() => setActive("Poster Studio")}
+                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
                   />
                 </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles />
+                    <Sparkles/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -1919,15 +2048,9 @@ ${city || ""}${
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}
-
-${output?.script || ""}
-
-${
+                          `${output?.hook}\n\n${output?.script || ""}\n\n${
                             output?.caption
-                          }
-
-${output?.hashtags}`
+                          }\n\n${output?.hashtags}`
                         )
                       }
                     >
@@ -1949,7 +2072,7 @@ ${output?.hashtags}`
                 <div className="panel-head">
                   <div>
                     <h3>
-                      <FileImage size={19} /> AI Poster Studio
+                      <FileImage size="{19}"/> AI Poster Studio
                     </h3>
                     <p>Generate ready-to-share offer posters.</p>
                   </div>
@@ -2248,7 +2371,7 @@ ${output?.hashtags}`
                 </div>
                 <div style={{ display: "grid", gap: "8px" }}>
                   <button className="primary-btn full" onClick={downloadPosterPNG}>
-                    <Download size={17} /> Download Poster (PNG)
+                    <Download size="{17}"/> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2380,7 +2503,7 @@ ${output?.hashtags}`
               >
                 <div>
                   <h3>
-                    <History size={19} /> Saved History ({filteredHistory.length})
+                    <History size="{19}"/> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
                     Aapke sabhi purane reel scripts, posters, aur 30-day plans yahan safe
@@ -2415,7 +2538,7 @@ ${output?.hashtags}`
                       onClick={() => fetchSavedHistory(businessId)}
                       title="Refresh history"
                     >
-                      <RefreshCw size={14} /> Refresh
+                      <RefreshCw size="{14}"/> Refresh
                     </button>
                   )}
                 </div>
@@ -2494,7 +2617,7 @@ ${output?.hashtags}`
                                 setTimeout(() => setCopiedItemId(undefined), 2000);
                               }}
                             >
-                              <Copy size={13} />{" "}
+                              <Copy size="{13}"/>{" "}
                               {copiedItemId === item.id ? "Copied!" : "Copy"}
                             </button>
                             <button
@@ -2503,7 +2626,7 @@ ${output?.hashtags}`
                               onClick={() => handleDeleteHistoryItem(item.id)}
                               style={{ color: "#dc2626" }}
                             >
-                              <Trash2 size={13} /> Delete
+                              <Trash2 size="{13}"/> Delete
                             </button>
                           </div>
                         </div>
@@ -2540,7 +2663,7 @@ ${output?.hashtags}`
               <div className="panel-head">
                 <div>
                   <h3>
-                    <Store size={19} /> Business profile
+                    <Store size="{19}"/> Business profile
                   </h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
@@ -2587,25 +2710,22 @@ ${output?.hashtags}`
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp />}
+                  icon={<TrendingUp/>}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles />}
+                  icon={<WandSparkles/>}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage />}
+                  icon={<FileImage/>}
                 />
-                <Stat
-                  title="30-Day Plans"
-                  value={String(planCount)}
-                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays />}
+                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays/>}
                 />
               </div>
 
@@ -2616,7 +2736,7 @@ ${output?.hashtags}`
                       <h3>Content & Language Mix</h3>
                       <p>Breakdown of your saved marketing assets</p>
                     </div>
-                    <BarChart3 size={20} />
+                    <BarChart3 size="{20}"/>
                   </div>
 
                   {[
@@ -2690,7 +2810,7 @@ ${output?.hashtags}`
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size={20} />
+                    <Lightbulb size="{20}"/>
                   </div>
 
                   <Checklist
@@ -2709,13 +2829,7 @@ ${output?.hashtags}`
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist
-                    text={
-                      planCount === 0
-                        ? `Generate a 30-day marketing calendar for "${goal}"`
-                        : "Review and execute this week's roadmap tasks"
-                    }
-                    onClick={() => setActive("Marketing Planner")}
+                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
                   />
 
                   <button
@@ -2783,7 +2897,7 @@ ${output?.hashtags}`
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size={18} />
+                <X size="{18}"/>
               </button>
             </div>
 
@@ -2798,7 +2912,7 @@ ${output?.hashtags}`
                     fontWeight: 700,
                   }}
                 >
-                  <CheckCircle2 size={20} />
+                  <CheckCircle2 size="{20}"/>
                   <span>Enquiry Ready & Sent!</span>
                 </div>
                 <p
@@ -2872,11 +2986,159 @@ ${output?.hashtags}`
                   className="primary-btn full"
                   disabled={enquirySubmitting}
                 >
-                  <Send size={15} />{" "}
+                  <Send size="{15}"/>{" "}
                   {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {upgradeOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.6)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+            zIndex: 70,
+          }}
+          onClick={() => setUpgradeOpen(false)}
+        >
+          <div
+            className="panel"
+            style={{
+              width: "100%",
+              maxWidth: "460px",
+              padding: "24px",
+              borderRadius: "18px",
+              background: "#ffffff",
+              boxShadow: "0 20px 45px rgba(0,0,0,0.22)",
+              display: "grid",
+              gap: "14px",
+              position: "relative",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <span className="eyebrow">LOCALGROW AI PRO</span>
+                <h3 style={{ margin: "2px 0 0", fontSize: "20px" }}>
+                  {isTrialLocked
+                    ? "Aapke 3 Free Credits Poore Ho Gaye! 🚀"
+                    : "Unlimited Posters & Reels Unlock Karein"}
+                </h3>
+              </div>
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => setUpgradeOpen(false)}
+                aria-label="Close upgrade modal"
+              >
+                <X size="{18}"/>
+              </button>
+            </div>
+
+            <p style={{ margin: 0, fontSize: "13.5px", color: "#4b5563", lineHeight: 1.5 }}>
+              Apne business <b>{business}</b> ke liye unlimited Marathi, Hindi & English
+              offer posters, festival designs, reel scripts aur 30-day marketing plans
+              banayein.
+            </p>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              <button
+                type="button"
+                onClick={() => setSelectedPlan("monthly")}
+                style={{
+                  padding: "12px",
+                  borderRadius: "12px",
+                  border:
+                    selectedPlan === "monthly"
+                      ? "2px solid #2563eb"
+                      : "1px solid #d1d5db",
+                  background: selectedPlan === "monthly" ? "#eff6ff" : "#ffffff",
+                  textAlign: "left",
+                  cursor: "pointer",
+                }}
+              >
+                <div style={{ fontSize: "12px", fontWeight: 700, color: "#2563eb" }}>
+                  MONTHLY PLAN
+                </div>
+                <div style={{ fontSize: "22px", fontWeight: 800, margin: "4px 0" }}>
+                  ₹199<span style={{ fontSize: "12px", fontWeight: 500 }}>/mo</span>
+                </div>
+                <div style={{ fontSize: "11.5px", color: "#6b7280" }}>
+                  Unlimited Posters & Reels
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedPlan("yearly")}
+                style={{
+                  padding: "12px",
+                  borderRadius: "12px",
+                  border:
+                    selectedPlan === "yearly"
+                      ? "2px solid #059669"
+                      : "1px solid #d1d5db",
+                  background: selectedPlan === "yearly" ? "#ecfdf5" : "#ffffff",
+                  textAlign: "left",
+                  cursor: "pointer",
+                }}
+              >
+                <div style={{ fontSize: "12px", fontWeight: 700, color: "#059669" }}>
+                  YEARLY • BEST VALUE
+                </div>
+                <div style={{ fontSize: "22px", fontWeight: 800, margin: "4px 0" }}>
+                  ₹999<span style={{ fontSize: "12px", fontWeight: 500 }}>/yr</span>
+                </div>
+                <div style={{ fontSize: "11.5px", color: "#6b7280" }}>
+                  12 Months Full Access
+                </div>
+              </button>
+            </div>
+
+            <div style={{ display: "grid", gap: "8px", marginTop: "4px" }}>
+              <button
+                type="button"
+                className="primary-btn full"
+                onClick={handleRazorpayCheckout}
+                disabled={paying}
+              >
+                {paying
+                  ? "Opening Razorpay..."
+                  : `Pay ${selectedPlan === "monthly" ? "₹199" : "₹999"} via UPI / Card →`}
+              </button>
+
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={handleUpgradeWhatsApp}
+              >
+                Payment Done? Send Screenshot on WhatsApp to Activate
+              </button>
+            </div>
+
+            <div
+              style={{
+                fontSize: "11.5px",
+                color: "#6b7280",
+                textAlign: "center",
+              }}
+            >
+              UPI, GPay, PhonePe, Paytm & Cards accepted • Instant activation
+            </div>
           </div>
         </div>
       )}
