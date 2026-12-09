@@ -280,9 +280,6 @@ const posterOccasions = [
   },
 ];
 
-const FREE_TRIAL_LIMIT = 3;
-const ADMIN_WHATSAPP_NUMBER = "";
-
 export default function StudioClient() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
@@ -308,128 +305,6 @@ export default function StudioClient() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
-  const [isPro, setIsPro] = useState(false);
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly">("monthly");
-  const [paying, setPaying] = useState(false);
-
-  const freeCreditsLeft = Math.max(0, FREE_TRIAL_LIMIT - contentCount);
-  const isTrialLocked = !isPro && contentCount >= FREE_TRIAL_LIMIT;
-
-  function checkTrialAccess(): boolean {
-    if (isPro || contentCount < FREE_TRIAL_LIMIT) {
-      return true;
-    }
-    setUpgradeOpen(true);
-    return false;
-  }
-
-  function handleUpgradeWhatsApp() {
-    const planLabel =
-      selectedPlan === "monthly" ? "Pro Monthly (₹199/month)" : "Pro Yearly (₹999/year)";
-    const msg =
-      `Hello LocalGrow AI! Maine ${planLabel} ke liye payment kiya hai. Kripya mera account activate karein:\n` +
-      `• Email: ${user?.email || "N/A"}\n` +
-      `• Business: ${business} (${city})\n` +
-      `• Business ID: ${businessId || "New User"}`;
-    const base = ADMIN_WHATSAPP_NUMBER
-      ? `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`
-      : "https://wa.me/";
-    window.open(`${base}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-  }
-
-  function loadRazorpayScript(): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (typeof window === "undefined") return resolve(false);
-      if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
-        return resolve(true);
-      }
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  }
-
-  async function handleRazorpayCheckout() {
-    setPaying(true);
-    try {
-      const bizId = await ensureBusinessExists();
-      if (!bizId) {
-        alert("Pehle apna business profile save karein.");
-        return;
-      }
-
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        alert("Razorpay SDK load nahi ho paya. Internet check karein.");
-        return;
-      }
-
-      const orderRes = await fetch("/api/razorpay/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: selectedPlan, businessId: bizId }),
-      });
-      const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.error || "Order failed");
-
-      const options = {
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: "LocalGrow AI",
-        description:
-          selectedPlan === "yearly"
-            ? "Pro Yearly Plan (12 Months Unlimited)"
-            : "Pro Monthly Plan (30 Days Unlimited)",
-        order_id: orderData.orderId,
-        prefill: {
-          name: business,
-          email: user?.email || "",
-          contact: phone.replace(/\s+/g, ""),
-        },
-        theme: { color: "#2563eb" },
-        handler: async function (response: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) {
-          const verifyRes = await fetch("/api/razorpay/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              ...response,
-              businessId: bizId,
-              plan: selectedPlan,
-            }),
-          });
-          const verifyData = await verifyRes.json();
-          if (verifyRes.ok && verifyData.success) {
-            setIsPro(true);
-            setUpgradeOpen(false);
-            alert("Payment successful! Aapka Pro Unlimited Plan active ho gaya hai.");
-          } else {
-            alert(
-              verifyData.error ||
-                "Payment verify hone mein dikkat aayi. WhatsApp par screenshot bhejein."
-            );
-          }
-        },
-      };
-
-      const RazorpayConstructor = (
-        window as unknown as { Razorpay: new (opts: unknown) => { open: () => void } }
-      ).Razorpay;
-      const rzp = new RazorpayConstructor(options);
-      rzp.open();
-    } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Payment start nahi ho paya");
-    } finally {
-      setPaying(false);
-    }
-  }
 
   const [output, setOutput] = useState<{
     hook: string;
@@ -683,7 +558,6 @@ export default function StudioClient() {
         setCategory(biz.category || "Clothing & Fashion");
         setCity(biz.city || "Gargoti");
         if (biz.goal) setGoal(biz.goal);
-        if (biz.is_pro === true) setIsPro(true);
 
         await fetchSavedHistory(biz.id);
       }
@@ -728,7 +602,6 @@ export default function StudioClient() {
     await supabase.auth.signOut();
     setBusinessId(undefined);
     setContentCount(0);
-    setIsPro(false);
     setSavedItems([]);
     setOutput(null);
   }
@@ -858,7 +731,6 @@ export default function StudioClient() {
   }
 
   async function handleGenerateContent() {
-    if (!checkTrialAccess()) return;
     setLoading(true);
     setErrorMsg("");
     const controller = new AbortController();
@@ -1160,7 +1032,6 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleGeneratePlan() {
-    if (!checkTrialAccess()) return;
     setPlanLoading(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -1215,7 +1086,6 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleGeneratePoster() {
-    if (!checkTrialAccess()) return;
     setPosterLoading(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
@@ -1785,25 +1655,9 @@ Week 4: Conversion & Monthly Review
             Workspace <span>/</span> <b>{active}</b>
           </div>
           <div className="top-actions">
-            <button
-              type="button"
-              className="trial-pill"
-              onClick={() => !isPro && setUpgradeOpen(true)}
-              style={{
-                cursor: isPro ? "default" : "pointer",
-                border: "none",
-                background: isPro ? "#dcfce7" : undefined,
-                color: isPro ? "#166534" : undefined,
-              }}
-              title={isPro ? "Pro Plan Active" : "Click to unlock Unlimited Pro"}
-            >
-              <Zap size="{14}"/>{" "}
-              {isPro
-                ? "PRO UNLIMITED"
-                : isTrialLocked
-                ? "Trial Ended • Upgrade"
-                : `Free Trial: ${freeCreditsLeft}/${FREE_TRIAL_LIMIT} left`}
-            </button>
+            <div className="trial-pill">
+              <Zap size="{14}"/> {contentCount} created
+            </div>
             <button
               type="button"
               className="icon-btn"
@@ -2752,7 +2606,8 @@ Week 4: Conversion & Monthly Review
                   note={`${pct(posterCount)}% of total content`}
                   icon={<FileImage size="{18}"/>}
                 />
-                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
+                <Stat note="{" planCount title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"
+                  }
                   icon={<CalendarDays size="{18}"/>}
                 />
               </div>
@@ -3019,154 +2874,6 @@ Week 4: Conversion & Monthly Review
                 </button>
               </form>
             )}
-          </div>
-        </div>
-      )}
-
-      {upgradeOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-            zIndex: 70,
-          }}
-          onClick={() => setUpgradeOpen(false)}
-        >
-          <div
-            className="panel"
-            style={{
-              width: "100%",
-              maxWidth: "460px",
-              padding: "24px",
-              borderRadius: "18px",
-              background: "#ffffff",
-              boxShadow: "0 20px 45px rgba(0,0,0,0.22)",
-              display: "grid",
-              gap: "14px",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <span className="eyebrow">LOCALGROW AI PRO</span>
-                <h3 style={{ margin: "2px 0 0", fontSize: "20px" }}>
-                  {isTrialLocked
-                    ? "Aapke 3 Free Credits Poore Ho Gaye! 🚀"
-                    : "Unlimited Posters & Reels Unlock Karein"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setUpgradeOpen(false)}
-                aria-label="Close upgrade modal"
-              >
-                <X size="{18}"/>
-              </button>
-            </div>
-
-            <p style={{ margin: 0, fontSize: "13.5px", color: "#4b5563", lineHeight: 1.5 }}>
-              Apne business <b>{business}</b> ke liye unlimited Marathi, Hindi & English
-              offer posters, festival designs, reel scripts aur 30-day marketing plans
-              banayein.
-            </p>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("monthly")}
-                style={{
-                  padding: "12px",
-                  borderRadius: "12px",
-                  border:
-                    selectedPlan === "monthly"
-                      ? "2px solid #2563eb"
-                      : "1px solid #d1d5db",
-                  background: selectedPlan === "monthly" ? "#eff6ff" : "#ffffff",
-                  textAlign: "left",
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#2563eb" }}>
-                  MONTHLY PLAN
-                </div>
-                <div style={{ fontSize: "22px", fontWeight: 800, margin: "4px 0" }}>
-                  ₹199<span style={{ fontSize: "12px", fontWeight: 500 }}>/mo</span>
-                </div>
-                <div style={{ fontSize: "11.5px", color: "#6b7280" }}>
-                  Unlimited Posters & Reels
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("yearly")}
-                style={{
-                  padding: "12px",
-                  borderRadius: "12px",
-                  border:
-                    selectedPlan === "yearly"
-                      ? "2px solid #059669"
-                      : "1px solid #d1d5db",
-                  background: selectedPlan === "yearly" ? "#ecfdf5" : "#ffffff",
-                  textAlign: "left",
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#059669" }}>
-                  YEARLY • BEST VALUE
-                </div>
-                <div style={{ fontSize: "22px", fontWeight: 800, margin: "4px 0" }}>
-                  ₹999<span style={{ fontSize: "12px", fontWeight: 500 }}>/yr</span>
-                </div>
-                <div style={{ fontSize: "11.5px", color: "#6b7280" }}>
-                  12 Months Full Access
-                </div>
-              </button>
-            </div>
-
-            <div style={{ display: "grid", gap: "8px", marginTop: "4px" }}>
-              <button
-                type="button"
-                className="primary-btn full"
-                onClick={handleRazorpayCheckout}
-                disabled={paying}
-              >
-                {paying
-                  ? "Opening Razorpay..."
-                  : `Pay ${selectedPlan === "monthly" ? "₹199" : "₹999"} via UPI / Card →`}
-              </button>
-
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={handleUpgradeWhatsApp}
-              >
-                Payment Done? Send Screenshot on WhatsApp to Activate
-              </button>
-            </div>
-
-            <div
-              style={{
-                fontSize: "11.5px",
-                color: "#6b7280",
-                textAlign: "center",
-              }}
-            >
-              UPI, GPay, PhonePe, Paytm & Cards accepted • Instant activation
-            </div>
           </div>
         </div>
       )}
