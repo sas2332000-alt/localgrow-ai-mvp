@@ -1870,12 +1870,15 @@ Week 4: Conversion & Monthly Review
                   note={`${business} · ${city}`}
                   icon={<Store/>}
                 />
-                <Stat contentCount title="Growth score" value="{"> 0
+                <Stat
+                  title="Growth score"
+                  value={
+                    contentCount > 0
                       ? `${Math.min(60 + contentCount * 5, 98)}/100`
                       : "—"
                   }
                   note="Updates as you create"
-                  icon={<BarChart3/>}
+                  icon={<BarChart3 />}
                 />
               </div>
               <div className="section-heading">
