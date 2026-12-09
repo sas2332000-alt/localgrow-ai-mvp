@@ -281,7 +281,7 @@ const posterOccasions = [
 ];
 
 const FREE_TRIAL_LIMIT = 3;
-const ADMIN_WHATSAPP_NUMBER = ""; // Optional: e.g. "919876543210"
+const ADMIN_WHATSAPP_NUMBER = "";
 
 export default function StudioClient() {
   const [user, setUser] = useState<User>();
