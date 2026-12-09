@@ -6,29 +6,19 @@ import type { User } from "@supabase/supabase-js";
 import {
   BarChart3,
   CalendarDays,
-  CheckCircle2,
-  CircleHelp,
-  ClipboardList,
   Copy,
   Download,
   FileImage,
   History,
   LayoutDashboard,
-  Lightbulb,
   Loader2,
   LogOut,
   Menu,
-  MessageSquareText,
   Plus,
-  RefreshCw,
-  Send,
   Sparkles,
   Store,
   Trash2,
-  TrendingUp,
   WandSparkles,
-  X,
-  Zap,
 } from "lucide-react";
 
 type SavedGeneration = {
@@ -50,241 +40,15 @@ const businessTypes = [
   "Other",
 ];
 
-const serviceOptions = [
-  "Reels & Short Video Creation",
-  "Festival & Offer Posters",
-  "Full Social Media Management",
-  "Local WhatsApp & Festive Campaigns",
-];
-
 const posterThemes = [
   { name: "Royal Blue", bg1: "#1e3a8a", bg2: "#2563eb", accent: "#facc15", text: "#ffffff" },
   { name: "Festive Orange", bg1: "#9a3412", bg2: "#ea580c", accent: "#fef08a", text: "#ffffff" },
   { name: "Luxury Dark", bg1: "#09090b", bg2: "#27272a", accent: "#f59e0b", text: "#ffffff" },
   { name: "Fresh Emerald", bg1: "#064e3b", bg2: "#059669", accent: "#fde047", text: "#ffffff" },
-  { name: "Royal Magenta", bg1: "#831843", bg2: "#db2777", accent: "#fde68a", text: "#ffffff" },
-  { name: "Crimson Gold", bg1: "#7f1d1d", bg2: "#dc2626", accent: "#facc15", text: "#fef9c3" },
-  { name: "Midnight Purple", bg1: "#3b0764", bg2: "#7e22ce", accent: "#f472b6", text: "#ffffff" },
-  { name: "Teal Mint", bg1: "#134e4a", bg2: "#0d9488", accent: "#fef08a", text: "#ffffff" },
 ];
-
-const posterLayouts = [
-  { id: "classic", label: "Classic Frame" },
-  { id: "bold-banner", label: "Bold Banner" },
-  { id: "spotlight", label: "Royal Spotlight" },
-] as const;
-
-const occasionBackgrounds: Record<string, string> = {
-  "shivaji-jayanti": "/occasions/shivaji-jayanti.jpg",
-  "ambedkar-jayanti": "/occasions/ambedkar-jayanti.jpg",
-  "savitribai-jayanti": "/occasions/savitribai-jayanti.jpg",
-  "gandhi-jayanti": "/occasions/gandhi-jayanti.jpg",
-  "punyatithi-tribute": "/occasions/tribute-bg.jpg",
-  "republic-day": "/occasions/republic-day.jpg",
-  "maharashtra-din": "/occasions/maharashtra-din.jpg",
-  "independence-day": "/occasions/independence-day.jpg",
-  "makar-sankranti": "/occasions/makar-sankranti.jpg",
-  "gudi-padwa": "/occasions/gudi-padwa.jpg",
-  ganeshotsav: "/occasions/ganeshotsav.jpg",
-  diwali: "/occasions/diwali.jpg",
-  eid: "/occasions/eid.jpg",
-  christmas: "/occasions/christmas.jpg",
-};
-
-const posterTemplates = [
-  {
-    id: "flat-sale",
-    label: "Flat Sale",
-    badge: "FLAT 20% OFF",
-    offer: "Weekend Dhamaka: Flat 20% Off on New Collection",
-    headline: "FLAT 20% OFF!",
-    subtext: "Fresh trendy collection now available in store.",
-    cta: "Visit Store Today",
-  },
-  {
-    id: "new-arrival",
-    label: "New Arrival",
-    badge: "NEW STOCK",
-    offer: "Just Arrived: Latest Trendy Collection",
-    headline: "NEW ARRIVAL ALERT!",
-    subtext: "Exclusive designs just landed — grab your favorite pick.",
-    cta: "Shop Fresh Stock",
-  },
-  {
-    id: "festive-diwali",
-    label: "Diwali / Festive",
-    badge: "FESTIVE SPECIAL",
-    offer: "Festive Celebration Offer: Special Combo & Discounts",
-    headline: "SHUBH FESTIVE OFFER!",
-    subtext: "Celebrate the festival in style with special family deals.",
-    cta: "Celebrate With Us",
-  },
-  {
-    id: "gudi-eid",
-    label: "Gudi Padwa / Eid",
-    badge: "SEASON SPECIAL",
-    offer: "Auspicious Season Special: Extra Savings for You",
-    headline: "FESTIVE DHAMAKA!",
-    subtext: "Make your occasion memorable with our special collection.",
-    cta: "Visit Today",
-  },
-];
-
-const posterOccasions = [
-  {
-    id: "shivaji-jayanti",
-    categoryTag: "Mahapurush Jayanti",
-    label: "Shivaji Maharaj Jayanti",
-    badge: "SHIV JAYANTI SPECIAL",
-    offer: "Chhatrapati Shivaji Maharaj Jayanti Special Offer & Greetings",
-    headline: "SHIV JAYANTI WISHES!",
-    subtext:
-      "Honoring the legacy of Chhatrapati Shivaji Maharaj with special store greetings & offers.",
-    cta: "Visit Store Today",
-  },
-  {
-    id: "ambedkar-jayanti",
-    categoryTag: "Mahapurush Jayanti",
-    label: "Dr. Ambedkar Jayanti",
-    badge: "BHIM JAYANTI TRIBUTE",
-    offer: "Dr. Babasaheb Ambedkar Jayanti Greetings & Special Offer",
-    headline: "JAI BHIM • JAYANTI SPECIAL!",
-    subtext:
-      "Remembering Bharat Ratna Dr. Babasaheb Ambedkar with warm wishes and store deals.",
-    cta: "Celebrate & Shop",
-  },
-  {
-    id: "savitribai-jayanti",
-    categoryTag: "Mahapurush Jayanti",
-    label: "Savitribai Phule Jayanti",
-    badge: "KRANTIJYOTI JAYANTI",
-    offer: "Krantijyoti Savitribai Phule Jayanti Greetings & Special Offer",
-    headline: "SAVITRIBAI PHULE JAYANTI!",
-    subtext:
-      "Saluting Krantijyoti Savitribai Phule with respectful wishes and special offers.",
-    cta: "Visit Today",
-  },
-  {
-    id: "gandhi-jayanti",
-    categoryTag: "Important Day",
-    label: "Gandhi Jayanti",
-    badge: "GANDHI JAYANTI",
-    offer: "Mahatma Gandhi Jayanti Greetings & Swadeshi Special",
-    headline: "GANDHI JAYANTI WISHES!",
-    subtext: "Paying tribute to Bapu with special local offers and warm greetings.",
-    cta: "Visit Store Today",
-  },
-  {
-    id: "punyatithi-tribute",
-    categoryTag: "Punyatithi / Death Day",
-    label: "Punyatithi / Smriti Din",
-    badge: "VANDAN & TRIBUTE",
-    offer: "Humble Tribute & Remembrance Message on Punyatithi",
-    headline: "VINAMRA ABHIVADAN!",
-    subtext:
-      "Paying heartfelt tribute and remembering their noble work on this solemn day.",
-    cta: "Humble Tribute",
-  },
-  {
-    id: "republic-day",
-    categoryTag: "Important Day",
-    label: "Republic Day (26 Jan)",
-    badge: "REPUBLIC DAY SALE",
-    offer: "Republic Day Celebration: Special Tricolor & Store Offer",
-    headline: "HAPPY REPUBLIC DAY!",
-    subtext: "Celebrating the spirit of our Constitution with special offers for you.",
-    cta: "Shop Republic Offer",
-  },
-  {
-    id: "maharashtra-din",
-    categoryTag: "Important Day",
-    label: "Maharashtra Din (1 May)",
-    badge: "MAHARASHTRA DIN",
-    offer: "Maharashtra Din Special Greetings & Local Offer",
-    headline: "MAHARASHTRA DIN WISHES!",
-    subtext:
-      "Celebrating Maharashtra Din with pride and special offers for local shoppers.",
-    cta: "Visit Store Today",
-  },
-  {
-    id: "independence-day",
-    categoryTag: "Important Day",
-    label: "Independence Day (15 Aug)",
-    badge: "INDEPENDENCE SPECIAL",
-    offer: "Independence Day Special Offer & Freedom Deals",
-    headline: "HAPPY INDEPENDENCE DAY!",
-    subtext: "Celebrate freedom with special festive savings at our store.",
-    cta: "Grab Freedom Deal",
-  },
-  {
-    id: "makar-sankranti",
-    categoryTag: "Festival",
-    label: "Makar Sankranti",
-    badge: "TIL-GUL OFFER",
-    offer: "Makar Sankranti Special: Sweet Deals & Festive Greetings",
-    headline: "TIL-GUL GHYA, GOD BOLA!",
-    subtext:
-      "Wishing you sweetness, joy, and special festive offers this Sankranti.",
-    cta: "Visit Store Today",
-  },
-  {
-    id: "gudi-padwa",
-    categoryTag: "Festival",
-    label: "Gudi Padwa",
-    badge: "NAVVARSH OFFER",
-    offer: "Gudi Padwa & Marathi New Year Special Offer",
-    headline: "GUDI PADWYACHA HARDIK SHUBHECHHA!",
-    subtext: "Welcome the new year with auspicious deals and fresh arrivals.",
-    cta: "Celebrate New Year",
-  },
-  {
-    id: "ganeshotsav",
-    categoryTag: "Festival",
-    label: "Ganeshotsav",
-    badge: "GANPATI BAPPA MORYA",
-    offer: "Ganeshotsav Special Festive Collection & Offer",
-    headline: "GANPATI BAPPA MORYA!",
-    subtext: "Bring festive joy home with special Ganeshotsav offers.",
-    cta: "Shop Festive Deals",
-  },
-  {
-    id: "diwali",
-    categoryTag: "Festival",
-    label: "Diwali",
-    badge: "DIWALI DHAMAKA",
-    offer: "Diwali Special Offer: Festive Discounts & Gift Deals",
-    headline: "HAPPY DIWALI!",
-    subtext: "Light up your celebrations with special Diwali offers and new stock.",
-    cta: "Celebrate Diwali With Us",
-  },
-  {
-    id: "eid",
-    categoryTag: "Festival",
-    label: "Eid Mubarak",
-    badge: "EID SPECIAL",
-    offer: "Eid Mubarak Special Greetings & Festive Offer",
-    headline: "EID MUBARAK!",
-    subtext:
-      "Wishing peace, happiness, and special festive offers for you and family.",
-    cta: "Visit Store Today",
-  },
-  {
-    id: "christmas",
-    categoryTag: "Festival",
-    label: "Christmas & New Year",
-    badge: "FESTIVE OFFER",
-    offer: "Christmas & Year-End Special Offer",
-    headline: "MERRY CHRISTMAS!",
-    subtext: "Celebrate the season with special holiday offers and new arrivals.",
-    cta: "Explore Offers",
-  },
-];
-
-const FREE_TRIAL_LIMIT = 3;
-const ADMIN_WHATSAPP_NUMBER = "";
 
 export default function StudioClient() {
-  const [user, setUser] = useState<User>();
+  const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
@@ -293,10 +57,12 @@ export default function StudioClient() {
   const [authMessage, setAuthMessage] = useState("");
 
   const [active, setActive] = useState("Overview");
-  const [businessId, setBusinessId] = useState<string>();
-  const [business, setBusiness] = useState("S S Men’s Collection");
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const [businessId, setBusinessId] = useState<string | undefined>(undefined);
+  const [business, setBusiness] = useState("My Business");
   const [category, setCategory] = useState("Clothing & Fashion");
-  const [city, setCity] = useState("Gargoti");
+  const [city, setCity] = useState("Kolhapur");
   const [phone, setPhone] = useState("+91 98765 43210");
   const [goal, setGoal] = useState("Bring more customers to my shop");
   const [savingProfile, setSavingProfile] = useState(false);
@@ -304,327 +70,37 @@ export default function StudioClient() {
   const [topic, setTopic] = useState("New arrivals for this weekend");
   const [tone, setTone] = useState("Friendly");
   const [language, setLanguage] = useState("Marathi");
-  const [mobileOpen, setMobileOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const [contentCount, setContentCount] = useState(0);
-  const [isPro, setIsPro] = useState(false);
-  const [upgradeOpen, setUpgradeOpen] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<"monthly" | "yearly">("monthly");
-
-  const freeCreditsLeft = Math.max(0, FREE_TRIAL_LIMIT - contentCount);
-  const isTrialLocked = !isPro && contentCount >= FREE_TRIAL_LIMIT;
-
-  function checkTrialAccess(): boolean {
-    if (isPro || contentCount < FREE_TRIAL_LIMIT) {
-      return true;
-    }
-    setUpgradeOpen(true);
-    return false;
-  }
-
-  function handleUpgradeWhatsApp() {
-    const planLabel =
-      selectedPlan === "monthly" ? "Pro Monthly (₹199/month)" : "Pro Yearly (₹999/year)";
-    const msg =
-      `Hello LocalGrow AI! Maine ${planLabel} ke liye payment kiya hai. Kripya mera account activate karein:\n` +
-      `• Email: ${user?.email || "N/A"}\n` +
-      `• Business: ${business} (${city})\n` +
-      `• Business ID: ${businessId || "New User"}`;
-    const base = ADMIN_WHATSAPP_NUMBER
-      ? `https://wa.me/${ADMIN_WHATSAPP_NUMBER}`
-      : "https://wa.me/";
-    window.open(`${base}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-  }
-
-  const [paying, setPaying] = useState(false);
-
-  function loadRazorpayScript(): Promise<boolean> {
-    return new Promise((resolve) => {
-      if (typeof window === "undefined") return resolve(false);
-      if ((window as unknown as { Razorpay?: unknown }).Razorpay) {
-        return resolve(true);
-      }
-      const script = document.createElement("script");
-      script.src = "https://checkout.razorpay.com/v1/checkout.js";
-      script.onload = () => resolve(true);
-      script.onerror = () => resolve(false);
-      document.body.appendChild(script);
-    });
-  }
-
-  async function handleRazorpayCheckout() {
-    setPaying(true);
-    try {
-      const bizId = await ensureBusinessExists();
-      if (!bizId) {
-        alert("Pehle apna business profile save karein.");
-        return;
-      }
-
-      const loaded = await loadRazorpayScript();
-      if (!loaded) {
-        alert("Razorpay SDK load nahi ho paya. Internet check karein.");
-        return;
-      }
-
-      const orderRes = await fetch("/api/razorpay/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan: selectedPlan, businessId: bizId }),
-      });
-      const orderData = await orderRes.json();
-      if (!orderRes.ok) throw new Error(orderData.error || "Order failed");
-
-      const options = {
-        key: orderData.keyId,
-        amount: orderData.amount,
-        currency: orderData.currency,
-        name: "LocalGrow AI",
-        description:
-          selectedPlan === "yearly"
-            ? "Pro Yearly Plan (12 Months Unlimited)"
-            : "Pro Monthly Plan (30 Days Unlimited)",
-        order_id: orderData.orderId,
-        prefill: {
-          name: business,
-          email: user?.email || "",
-          contact: phone.replace(/\s+/g, ""),
-        },
-        theme: { color: "#2563eb" },
-        handler: async function (response: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) {
-          const verifyRes = await fetch("/api/razorpay/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              ...response,
-              businessId: bizId,
-              plan: selectedPlan,
-            }),
-          });
-          const verifyData = await verifyRes.json();
-          if (verifyRes.ok && verifyData.success) {
-            setIsPro(true);
-            setUpgradeOpen(false);
-            alert("Payment successful! Aapka Pro Unlimited Plan active ho gaya hai.");
-          } else {
-            alert(
-              verifyData.error ||
-                "Payment verify hone mein dikkat aayi. WhatsApp par screenshot bhejein."
-            );
-          }
-        },
-      };
-
-      const RazorpayConstructor = (
-        window as unknown as { Razorpay: new (opts: unknown) => { open: () => void } }
-      ).Razorpay;
-      const rzp = new RazorpayConstructor(options);
-      rzp.open();
-    } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : "Payment start nahi ho paya");
-    } finally {
-      setPaying(false);
-    }
-  }
-
   const [output, setOutput] = useState<{
     hook: string;
     script: string;
     caption: string;
     hashtags: string;
-  }>();
+  } | null>(null);
 
-  const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
-  const [posterOffer, setPosterOffer] = useState("");
-  const [posterData, setPosterData] = useState<{
-    badge: string;
-    headline: string;
-    subtext: string;
-    cta: string;
-  }>({
+  const [posterOffer, setPosterOffer] = useState("Flat 20% Off on New Collection");
+  const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
+  const [posterData, setPosterData] = useState({
     badge: "SPECIAL OFFER",
     headline: "FLAT 20% OFF!",
-    subtext: "Fresh trendy collection now available in store.",
+    subtext: "Fresh collection now available in store.",
     cta: "Visit Store Today",
   });
-  const [posterTheme, setPosterTheme] = useState(posterThemes[0]);
-  const [posterLayout, setPosterLayout] =
-    useState<(typeof posterLayouts)[number]["id"]>("classic");
-  const [copiedForIg, setCopiedForIg] = useState(false);
   const [posterLoading, setPosterLoading] = useState(false);
-
-  const [businessLogo, setBusinessLogo] = useState<string>("");
-  const [customBgImage, setCustomBgImage] = useState<string>("");
-  const [selectedOccasionId, setSelectedOccasionId] = useState<string>("");
 
   const [planLoading, setPlanLoading] = useState(false);
   const [marketingPlan, setMarketingPlan] = useState("");
 
   const [savedItems, setSavedItems] = useState<SavedGeneration[]>([]);
-  const [historyLoading, setHistoryLoading] = useState(false);
-  const [historyFilter, setHistoryFilter] = useState<string>("all");
-  const [copiedItemId, setCopiedItemId] = useState<string>();
-
-  const [enquiryOpen, setEnquiryOpen] = useState(false);
-  const [enquiryName, setEnquiryName] = useState("");
-  const [enquiryPhone, setEnquiryPhone] = useState("");
-  const [enquiryService, setEnquiryService] = useState(serviceOptions[0]);
-  const [enquiryNotes, setEnquiryNotes] = useState("");
-  const [enquirySubmitting, setEnquirySubmitting] = useState(false);
-  const [enquirySubmitted, setEnquirySubmitted] = useState(false);
-
-  function openEnquiryModal() {
-    setEnquiryName(user?.email?.split("@")[0] || "");
-    setEnquiryPhone(phone === "+91 98765 43210" ? "" : phone);
-    setEnquirySubmitted(false);
-    setEnquiryOpen(true);
-  }
-
-  async function handleEnquirySubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setEnquirySubmitting(true);
-
-    const cleanName = enquiryName.trim() || business || "Shop Owner";
-    const cleanPhone = enquiryPhone.trim() || "Not provided";
-    const cleanNotes = enquiryNotes.trim() || "Interested in growing local business";
-
-    try {
-      await supabase.from("service_enquiries").insert({
-        user_id: user?.id,
-        business_id: businessId,
-        contact_name: cleanName,
-        phone: cleanPhone,
-        business_name: business,
-        city,
-        service_type: enquiryService,
-        notes: cleanNotes,
-      });
-    } catch {
-      // Optional table
-    }
-
-    const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
-      `• Name: ${cleanName}\n` +
-      `• Business: ${business} (${category}, ${city})\n` +
-      `• Phone: ${cleanPhone}\n` +
-      `• Service: ${enquiryService}\n` +
-      `• Notes: ${cleanNotes}`;
-
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-
-    setEnquirySubmitting(false);
-    setEnquirySubmitted(true);
-  }
-
-  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setBusinessLogo(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function handleCustomBgUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setCustomBgImage(reader.result);
-      }
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function applyPosterOccasion(occ: (typeof posterOccasions)[number]) {
-    setSelectedOccasionId(occ.id);
-    const shop = business || "My Shop";
-    const loc = city || "Gargoti";
-
-    if (language === "Marathi") {
-      const isTribute = occ.id === "punyatithi-tribute";
-      const marathiData = isTribute
-        ? {
-            badge: "विनम्र अभिवादन",
-            headline: "पुण्यतिथी निमित्त विनम्र अभिवादन",
-            subtext: `${shop}, ${loc} तर्फे स्मृतीस विनम्र अभिवादन व आदरांजली.`,
-            cta: "विनम्र अभिवादन",
-          }
-        : {
-            badge: occ.badge,
-            headline: `${occ.label} — हार्दिक शुभेच्छा!`,
-            subtext: `${shop} (${loc}) तर्फे ${occ.label} निमित्त खास शुभेच्छा व ऑफर!`,
-            cta: "आजच भेट द्या",
-          };
-
-      setPosterBadge(marathiData.badge);
-      setPosterOffer(`${occ.label} — ${shop} (${loc})`);
-      setPosterData(marathiData);
-      return;
-    }
-
-    if (language === "Hindi") {
-      const isTribute = occ.id === "punyatithi-tribute";
-      const hindiData = isTribute
-        ? {
-            badge: "विनम्र श्रद्धांजलि",
-            headline: "पुण्यतिथि पर विनम्र श्रद्धांजलि",
-            subtext: `${shop}, ${loc} की ओर से भावपूर्ण श्रद्धांजलि और नमन.`,
-            cta: "विनम्र नमन",
-          }
-        : {
-            badge: occ.badge,
-            headline: `${occ.label} — हार्दिक शुभकामनाएं!`,
-            subtext: `${shop} (${loc}) की ओर से ${occ.label} की शुभकामनाएं और खास ऑफर!`,
-            cta: "आज ही विज़िट करें",
-          };
-
-      setPosterBadge(hindiData.badge);
-      setPosterOffer(`${occ.label} — ${shop} (${loc})`);
-      setPosterData(hindiData);
-      return;
-    }
-
-    setPosterBadge(occ.badge);
-    setPosterOffer(occ.offer);
-    setPosterData({
-      badge: occ.badge,
-      headline: occ.headline,
-      subtext: occ.subtext,
-      cta: occ.cta,
-    });
-  }
-
-  function applyPosterTemplate(tpl: (typeof posterTemplates)[number]) {
-    setPosterBadge(tpl.badge);
-    setPosterOffer(tpl.offer);
-    setPosterData({
-      badge: tpl.badge,
-      headline: tpl.headline,
-      subtext: tpl.subtext,
-      cta: tpl.cta,
-    });
-  }
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setUser(session?.user);
-      if (session?.user) {
-        loadUserData(session.user.id);
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (currentUser) {
+        loadUserData(currentUser.id);
       } else {
         setAuthChecking(false);
       }
@@ -633,9 +109,10 @@ export default function StudioClient() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user);
-      if (session?.user) {
-        loadUserData(session.user.id);
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (currentUser) {
+        loadUserData(currentUser.id);
       } else {
         setAuthChecking(false);
       }
@@ -647,7 +124,6 @@ export default function StudioClient() {
   }, []);
 
   async function fetchSavedHistory(bizId: string) {
-    setHistoryLoading(true);
     try {
       const { data, error } = await supabase
         .from("content_generations")
@@ -658,12 +134,9 @@ export default function StudioClient() {
 
       if (!error && Array.isArray(data)) {
         setSavedItems(data as SavedGeneration[]);
-        setContentCount(data.length);
       }
     } catch {
-      // Ignore fetch error
-    } finally {
-      setHistoryLoading(false);
+      // Ignore error
     }
   }
 
@@ -678,16 +151,14 @@ export default function StudioClient() {
 
       if (biz) {
         setBusinessId(biz.id);
-        setBusiness(biz.name || "My Shop");
-        setCategory(biz.category);
-        setCity(biz.city);
+        setBusiness(biz.name || "My Business");
+        setCategory(biz.category || "Clothing & Fashion");
+        setCity(biz.city || "Kolhapur");
         if (biz.goal) setGoal(biz.goal);
-        if (biz.is_pro === true) setIsPro(true);
-
         await fetchSavedHistory(biz.id);
       }
     } catch {
-      // No business saved yet
+      // Ignore
     } finally {
       setAuthChecking(false);
     }
@@ -710,14 +181,10 @@ export default function StudioClient() {
           password: authPassword,
         });
         if (error) throw error;
-        setAuthMessage(
-          "Account ban gaya! Agar email confirmation on hai toh inbox check karein."
-        );
+        setAuthMessage("Account created. Please check your inbox if verification is enabled.");
       }
     } catch (err: unknown) {
-      setAuthMessage(
-        err instanceof Error ? err.message : "Authentication failed"
-      );
+      setAuthMessage(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setAuthLoading(false);
     }
@@ -726,10 +193,8 @@ export default function StudioClient() {
   async function handleLogout() {
     await supabase.auth.signOut();
     setBusinessId(undefined);
-    setContentCount(0);
-    setIsPro(false);
     setSavedItems([]);
-    setOutput(undefined);
+    setOutput(null);
   }
 
   async function ensureBusinessExists(): Promise<string> {
@@ -772,19 +237,15 @@ export default function StudioClient() {
         if (error) throw error;
         if (data) setBusinessId(data.id);
       }
-      alert("Business profile saved permanently to Supabase!");
+      alert("Business profile saved.");
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : JSON.stringify(err));
+      alert(err instanceof Error ? err.message : "Failed to save profile");
     } finally {
       setSavingProfile(false);
     }
   }
 
-  async function saveGenerationToDB(
-    type: string,
-    promptSummary: string,
-    resultJson: unknown
-  ) {
+  async function saveGenerationToDB(type: string, promptSummary: string, resultJson: unknown) {
     const bizId = await ensureBusinessExists();
     if (!bizId) return;
     await supabase.from("content_generations").insert({
@@ -797,520 +258,130 @@ export default function StudioClient() {
     await fetchSavedHistory(bizId);
   }
 
-  async function handleDeleteHistoryItem(id: string) {
+  async function handleDeleteHistory(id: string) {
     try {
       await supabase.from("content_generations").delete().eq("id", id);
       setSavedItems((prev) => prev.filter((item) => item.id !== id));
-      setContentCount((c) => Math.max(0, c - 1));
     } catch {
       alert("Could not delete item.");
     }
   }
 
-  function formatHistoryText(item: SavedGeneration): string {
-    const r = item.result || {};
-    if (item.content_type === "reel_and_caption") {
-      return [r.hook, r.script, r.caption, r.hashtags]
-        .filter((x) => typeof x === "string" && x.trim())
-        .join("\n\n");
-    }
-    if (item.content_type === "offer_poster") {
-      return [r.badge, r.headline, r.subtext, r.cta]
-        .filter((x) => typeof x === "string" && x.trim())
-        .join("\n\n");
-    }
-    if (item.content_type === "30_day_plan") {
-      return typeof r.plan === "string" ? r.plan : "";
-    }
-    return JSON.stringify(r, undefined, 2);
-  }
+  function buildFallbackContent(itemTopic: string) {
+    const cleanTag = business.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
+    const cityTag = city.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
 
-  function handleReuseHistoryItem(item: SavedGeneration) {
-    const r = item.result || {};
-    if (item.content_type === "reel_and_caption") {
-      setOutput({
-        hook: String(r.hook || ""),
-        script: String(r.script || ""),
-        caption: String(r.caption || ""),
-        hashtags: String(r.hashtags || ""),
-      });
-      setTopic(item.prompt_summary || topic);
-      setActive("AI Content Studio");
-      return;
+    if (language === "Marathi") {
+      return {
+        hook: `${city} मधील ग्राहकांसाठी खास अपडेट: "${itemTopic}" — ${business} येथे नक्की पाहा!`,
+        script: `1. Hook (0–3 sec): "${city} मध्ये असाल तर हा व्हिडिओ शेवटपर्यंत पाहा!"\n2. Main (3–15 sec): "${business} मध्ये '${itemTopic}' उत्तम दर्जा आणि ${tone.toLowerCase()} सेवेसह उपलब्ध आहे."\n3. CTA (15–20 sec): "आजच ${business}, ${city} येथे भेट द्या!"`,
+        caption: `${itemTopic} — ${business} (${city}). आजच भेट द्या!`,
+        hashtags: `#${cleanTag} #${cityTag} #मराठीरील #स्थानिकव्यवसाय #ऑफर`,
+      };
     }
-    if (item.content_type === "offer_poster") {
-      setPosterData({
-        badge: String(r.badge || "SPECIAL OFFER"),
-        headline: String(r.headline || "SPECIAL OFFER"),
-        subtext: String(r.subtext || ""),
-        cta: String(r.cta || "Visit Store Today"),
-      });
-      setPosterBadge(String(r.badge || "SPECIAL OFFER"));
-      setPosterOffer(item.prompt_summary || "");
-      setActive("Poster Studio");
-      return;
+
+    if (language === "Hindi") {
+      return {
+        hook: `${city} वालों के लिए खास अपडेट: "${itemTopic}" — ${business} ज़रूर देखें!`,
+        script: `1. Hook (0–3 sec): "${city} में हैं तो यह रील मिस न करें!"\n2. Main (3–15 sec): "${business} में '${itemTopic}' शानदार क्वालिटी और ${tone.toLowerCase()} अंदाज़ में उपलब्ध है."\n3. CTA (15–20 sec): "आज ही ${business}, ${city} आएं!"`,
+        caption: `${itemTopic} — ${business}, ${city}. आज ही विज़िट करें।`,
+        hashtags: `#${cleanTag} #${cityTag} #हिंदीरील्स #लोकलशॉप #ऑफर`,
+      };
     }
-    if (item.content_type === "30_day_plan") {
-      setMarketingPlan(String(r.plan || ""));
-      setActive("Marketing Planner");
-    }
+
+    return {
+      hook: `In ${city} looking for "${itemTopic}"? Check out ${business}!`,
+      script: `1. Hook (0–3 sec): "In ${city} and looking for '${itemTopic}'? Watch this!"\n2. Main (3–15 sec): "At ${business} in ${city}, we offer '${itemTopic}' with a ${tone.toLowerCase()} local touch."\n3. CTA (15–20 sec): "Visit ${business} in ${city} today!"`,
+      caption: `${itemTopic} at ${business}, ${city}. Visit us today!`,
+      hashtags: `#${cleanTag} #${cityTag} #Reels #LocalBusiness #Offer`,
+    };
   }
 
   async function handleGenerateContent() {
-    if (!checkTrialAccess()) return;
     setLoading(true);
     setErrorMsg("");
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 30000);
-
-    const shop = business.trim() || "आमचे शॉप";
-    const loc = city.trim() || "गारगोटी";
-    const itemTopic = topic.trim() || "नवीन कलेक्शन आणि खास ऑफर";
-
-    function extractTextFromUnknown(val: unknown): string {
-      if (!val) return "";
-      if (typeof val === "string") return val.trim();
-      if (Array.isArray(val)) {
-        return val
-          .map((item) => extractTextFromUnknown(item))
-          .filter(Boolean)
-          .join("\n\n");
-      }
-      if (typeof val === "object") {
-        const obj = val as Record<string, unknown>;
-        return [
-          obj.hook,
-          obj.script,
-          obj.reelScript,
-          obj.reel_script,
-          obj.voiceover,
-          obj.body,
-          obj.text,
-          obj.content,
-        ]
-          .map((x) => (typeof x === "string" ? x.trim() : ""))
-          .filter(Boolean)
-          .join("\n\n");
-      }
-      return "";
-    }
-
-    function tryParseJsonFromText(raw: string): Record<string, unknown> {
-      const trimmed = raw.trim();
-      if (!trimmed) return {};
-      const cleaned = trimmed
-        .replace(/^```json\s*/i, "")
-        .replace(/^```\s*/i, "")
-        .replace(/\s*```$/i, "")
-        .trim();
-
-      try {
-        const parsed = JSON.parse(cleaned);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-          return parsed as Record<string, unknown>;
-        }
-      } catch {
-        const match = cleaned.match(/\{[\s\S]*\}/);
-        if (match) {
-          try {
-            const inner = JSON.parse(match[0]);
-            if (inner && typeof inner === "object" && !Array.isArray(inner)) {
-              return inner as Record<string, unknown>;
-            }
-          } catch {
-            return {};
-          }
-        }
-      }
-      return {};
-    }
-
-    function buildSmartReelPack(apiObj: Record<string, unknown>) {
-      const rawTextBlob =
-        typeof apiObj?.text === "string"
-          ? apiObj.text
-          : typeof apiObj?.content === "string"
-          ? apiObj.content
-          : typeof apiObj?.output === "string"
-          ? apiObj.output
-          : typeof apiObj?.response === "string"
-          ? apiObj.response
-          : "";
-
-      const parsedEmbedded = tryParseJsonFromText(rawTextBlob);
-      const merged = { ...parsedEmbedded, ...apiObj };
-
-      const candidateHook = String(
-        merged?.hook || merged?.reel_hook || merged?.reelHook || merged?.title || ""
-      ).trim();
-
-      let candidateScript = extractTextFromUnknown(
-        merged?.script ??
-          merged?.reelScript ??
-          merged?.reel_script ??
-          merged?.voiceover ??
-          merged?.body ??
-          ""
-      );
-
-      if (!candidateScript && rawTextBlob && !rawTextBlob.trim().startsWith("{")) {
-        candidateScript = rawTextBlob.trim();
-      }
-
-      const candidateCaption = String(merged?.caption || "").trim();
-      const candidateHashtags = String(merged?.hashtags || "").trim();
-
-      const catLower = category.toLowerCase();
-      const isCafe = catLower.includes("cafe") || catLower.includes("restaurant");
-      const isClothing =
-        catLower.includes("clothing") || catLower.includes("fashion");
-
-      const cleanShopTag = shop.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
-      const cleanLocTag = loc.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
-
-      if (language === "Marathi") {
-        const detailLine = isCafe
-          ? `${shop} (${loc}) मध्ये खास "${itemTopic}" तयार आहे — गरमागरम चव, फ्रेश तयारी आणि मित्र-परिवारासोबत बसण्यासाठी छान माहोल.`
-          : isClothing
-          ? `${shop} (${loc}) मध्ये "${itemTopic}" साठी एकदम फ्रेश आणि ट्रेंडी कलेक्शन आलंय — मस्त फिटिंग, दर्जेदार कापड आणि बजेटमध्ये परवडणारे दर.`
-          : `${shop} (${loc}) मध्ये "${itemTopic}" साठी खास ऑफर आणि उत्तम दर्जाची सेवा उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती जपून.`;
-
-        return {
-          hook:
-            candidateHook ||
-            `${loc} मधल्यांसाठी खास अपडेट! "${itemTopic}" साठी ${shop} मध्ये एकदा नक्की पाहा — व्हिडिओ शेवटपर्यंत पहा!`,
-          script:
-            candidateScript ||
-            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-              `१. हुक (०–३ सेकंद):\n"${loc} मध्ये असाल आणि "${itemTopic}" बद्दल खास माहिती हवी असेल, तर हा व्हिडिओ अजिबात स्किप करू नका!"\n\n` +
-              `२. मुख्य माहिती (३–१५ सेकंद):\n"${detailLine}"\n\n` +
-              `३. कॉल टू ॲक्शन (१५–२० सेकंद):\n"आजच ${shop}, ${loc} येथे भेट द्या किंवा अधिक माहितीसाठी लगेच मेसेज करा!"`,
-          caption:
-            candidateCaption ||
-            `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि अनुभव घ्या.`,
-          hashtags:
-            candidateHashtags ||
-            `#${cleanShopTag} #${cleanLocTag} #मराठीरील #स्थानिकव्यवसाय #नवीनकलेक्शन #ऑफर`,
-        };
-      }
-
-      if (language === "Hindi") {
-        return {
-          hook:
-            candidateHook ||
-            `${loc} वालों के लिए खास अपडेट! "${itemTopic}" के लिए ${shop} ज़रूर देखें — वीडियो पूरा देखें!`,
-          script:
-            candidateScript ||
-            `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
-              `1. हुक (0–3 सेकंड):\n"${loc} में हैं और "${itemTopic}" से जुड़ी खास चीज़ देखनी है? यह रील मिस मत कीजिए!"\n\n` +
-              `2. मुख्य बात (3–15 सेकंड):\n"${shop} (${loc}) में "${itemTopic}" शानदार क्वालिटी और ${tone.toLowerCase()} अंदाज़ में उपलब्ध है, परिवार या दोस्तों के साथ आने के लिए बढ़िया विकल्प."\n\n` +
-              `3. कॉल टू एक्शन (15–20 सेकंड):\n"आज ही ${shop}, ${loc} आएं या मैसेज करके जानकारी लें!"`,
-          caption:
-            candidateCaption ||
-            `${itemTopic} — ${shop}, ${loc} में खास मौका! आज ही विज़िट करें।`,
-          hashtags:
-            candidateHashtags ||
-            `#${cleanShopTag} #${cleanLocTag} #हिंदीरील्स #लोकलशॉप #नयाकलेक्शन #ऑफर`,
-        };
-      }
-
-      return {
-        hook:
-          candidateHook ||
-          `In ${loc} looking for "${itemTopic}"? Check out ${shop} before you miss it!`,
-        script:
-          candidateScript ||
-          `🎬 Reel Script (${shop} — ${loc})\n\n` +
-            `1. Hook (0–3 sec):\n"In ${loc} and looking for "${itemTopic}"? Watch this quick reel first!"\n\n` +
-            `2. Main Value (3–15 sec):\n"At ${shop} in ${loc}, we bring you "${itemTopic}" with great quality and a ${tone.toLowerCase()} local experience."\n\n` +
-            `3. Call to Action (15–20 sec):\n"Visit ${shop} in ${loc} today or DM us for details!"`,
-        caption:
-          candidateCaption ||
-          `${itemTopic} at ${shop}, ${loc}. Visit us today!`,
-        hashtags:
-          candidateHashtags ||
-          `#${cleanShopTag} #${cleanLocTag} #ReelsScript #LocalBusiness #NewArrivals`,
-      };
-    }
+    const itemTopic = topic.trim() || "New arrivals";
 
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
         body: JSON.stringify({
           mode: "content",
-          business: shop,
-          businessName: shop,
+          business,
           category,
           topic: itemTopic,
-          prompt: `Write a natural, engaging short Instagram/WhatsApp reel script in ${language} (${tone} tone) for ${shop} (${category}) in ${loc} about: ${itemTopic}. Return valid JSON with keys hook, script, caption, hashtags.`,
-          city: loc,
+          city,
           language,
           tone,
         }),
       });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to generate content");
 
-      const rawText = await res.text();
-      let data: Record<string, unknown> = {};
-      try {
-        data = rawText ? JSON.parse(rawText) : {};
-      } catch {
-        throw new Error("Invalid server response");
-      }
+      const r = data.result || data || {};
+      const fallback = buildFallbackContent(itemTopic);
+      const pack = {
+        hook: String(r.hook || fallback.hook),
+        script: String(r.script || fallback.script),
+        caption: String(r.caption || fallback.caption),
+        hashtags: String(r.hashtags || fallback.hashtags),
+      };
 
-      if (!res.ok) {
-        throw new Error(String(data.error || "Failed to generate content"));
-      }
-
-      const r =
-        (typeof data.result === "object" && data.result
-          ? (data.result as Record<string, unknown>)
-          : typeof data.data === "object" && data.data
-          ? (data.data as Record<string, unknown>)
-          : data) || {};
-
-      const pack = buildSmartReelPack(r);
       setOutput(pack);
-      setContentCount((c) => c + 1);
-
-      try {
-        await saveGenerationToDB("reel_and_caption", itemTopic, pack);
-      } catch {
-        // Ignore cloud save failure
-      }
+      await saveGenerationToDB("reel_and_caption", itemTopic, pack);
     } catch {
-      const pack = buildSmartReelPack({});
+      const pack = buildFallbackContent(itemTopic);
       setOutput(pack);
-      setContentCount((c) => c + 1);
-      try {
-        await saveGenerationToDB("reel_and_caption", itemTopic, pack);
-      } catch {
-        // Ignore
-      }
+      await saveGenerationToDB("reel_and_caption", itemTopic, pack);
     } finally {
-      clearTimeout(timeoutId);
       setLoading(false);
     }
   }
 
-  function getFallback30DayPlan() {
-    const shop = business || "My Shop";
-    const loc = city || "Gargoti";
-    const cat = category || "Business";
-
-    if (language === "Marathi") {
-      return `📅 ${shop} (${cat}, ${loc}) साठी ३० दिवसांचा मार्केटिंग प्लॅन
-
-आठवडा १: ओळख आणि विश्वास
-- दिवस १–३: दुकानाचा व्हिडिओ, नवीन स्टॉक आणि ${loc} मधील ग्राहकांसाठी खास स्वागत संदेश.
-- दिवस ४–७: ग्राहकांचे अनुभव (Reviews), 'तुम्हाला काय आवडते?' पोल आणि व्हॉट्सॲप ब्रॉडकास्ट.
-
-आठवडा २: ऑफर्स आणि नवीन कलेक्शन
-- दिवस ८–११: आठवड्यातील खास ऑफर पोस्टर आणि रील स्क्रिप्ट.
-- दिवस १२–१४: कॉम्बो डील किंवा मर्यादित काळाची सवलत (${goal}).
-
-आठवडा ३: स्थानिक ग्राहक वाढवा
-- दिवस १५–१८: सण/सुट्टीच्या दिवशी पोस्टर शेअरिंग आणि स्थानिक हॅशटॅग्स.
-- दिवस १९–२१: जुन्या ग्राहकांना पुन्हा भेट देण्यासाठी खास आमंत्रण/कूपन.
-
-आठवडा ४: विक्री वाढ आणि आढावा
-- दिवस २२–२६: सर्वाधिक मागणी असलेल्या वस्तूंचे रील व ऑफर पोस्टर.
-- दिवस २७–३०: महिन्याचा आढावा, कोणती पोस्ट चालली ते पाहणे आणि पुढच्या महिन्याची तयारी.`;
-    }
-
-    if (language === "Hindi") {
-      return `📅 ${shop} (${cat}, ${loc}) के लिए 30-दिन का मार्केटिंग प्लान
-
-हफ्ता 1: पहचान और भरोसा
-- दिन 1–3: शॉप का परिचय रील, नया कलेक्शन और ${loc} के ग्राहकों के लिए मैसेज.
-- दिन 4–7: कस्टमर फीडबैक, पोल और WhatsApp स्टेटस/ब्रॉडकास्ट अपडेट.
-
-हफ्ता 2: ऑफर्स और प्रमोशन
-- दिन 8–11: वीकेंड या खास ऑफर का पोस्टर और शॉर्ट रील स्क्रिप्ट.
-- दिन 12–14: कॉम्बो ऑफर या सीमित समय की छूट (${goal}).
-
-हफ्ता 3: लोकल कस्टमर ग्रोथ
-- दिन 15–18: फेस्टिव/मौसमी पोस्टर और लोकल हैशटैग के साथ रील्स.
-- दिन 19–21: पुराने ग्राहकों को दोबारा बुलाने के लिए खास ऑफर.
-
-हफ्ता 4: रिपीट सेल और रिव्यू
-- दिन 22–26: बेस्ट-सेलिंग आइटम्स के रील्स और ऑफर पोस्टर.
-- दिन 27–30: महीने का रिजल्ट देखें, टॉप पोस्ट नोट करें और अगले महीने का प्लान बनाएं.`;
-    }
-
-    return `📅 30-Day Marketing Plan for ${shop} (${cat}, ${loc})
-
-Week 1: Visibility & Local Trust
-- Days 1–3: Introduce ${shop} in ${loc}, showcase best-selling items, and post a welcome reel.
-- Days 4–7: Share customer proof/highlights, run a quick poll, and send a WhatsApp update.
-
-Week 2: Offers & New Arrivals
-- Days 8–11: Launch a weekend/special offer poster + short hook reel.
-- Days 12–14: Push a bundle/combo deal aligned with "${goal}".
-
-Week 3: Local Reach & Engagement
-- Days 15–18: Publish festival/occasion posters and reels with local ${loc} tags.
-- Days 19–21: Re-engage past buyers with a limited-time store reminder.
-
-Week 4: Conversion & Monthly Review
-- Days 22–26: Highlight top-demand products with clear call-to-action posters.
-- Days 27–30: Review which posts got most replies/visits and plan next month's promos.`;
-  }
-
-  async function handleGeneratePlan() {
-    if (!checkTrialAccess()) return;
-    setPlanLoading(true);
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
+  async function handleGeneratePoster() {
+    setPosterLoading(true);
+    const offerText = posterOffer.trim() || "Special Store Offer";
 
     try {
       const res = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
         body: JSON.stringify({
-          mode: "planner",
-          business,
+          mode: "poster",
+          offer: offerText,
           businessName: business,
           category,
           city,
           language,
-          goal,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to generate plan");
-
-      const generatedPlan =
-        data.plan ||
-        data.marketingPlan ||
-        data.output ||
-        data.content ||
-        data.response ||
-        data.result?.plan ||
-        data.result?.marketingPlan ||
-        data.result?.content ||
-        data.result?.text ||
-        (typeof data.result === "string" ? data.result : "") ||
-        (typeof data === "string" ? data : "");
-
-      const finalPlan = generatedPlan || getFallback30DayPlan();
-      setMarketingPlan(finalPlan);
-      setContentCount((c) => c + 1);
-      await saveGenerationToDB("30_day_plan", goal, { plan: finalPlan });
+      const r = data.result || {};
+      const nextPoster = {
+        badge: String(r.badge || "SPECIAL OFFER"),
+        headline: String(r.headline || offerText.toUpperCase()),
+        subtext: String(r.subtext || `${business} • ${category}, ${city}`),
+        cta: String(r.cta || "Visit Store Today"),
+      };
+      setPosterData(nextPoster);
+      await saveGenerationToDB("offer_poster", offerText, nextPoster);
     } catch {
-      const fallbackPlan = getFallback30DayPlan();
-      setMarketingPlan(fallbackPlan);
-      try {
-        await saveGenerationToDB("30_day_plan", goal, { plan: fallbackPlan });
-      } catch {
-        // Ignore
-      }
-    } finally {
-      clearTimeout(timeoutId);
-      setPlanLoading(false);
-    }
-  }
-
-  async function handleGeneratePoster() {
-    if (!checkTrialAccess()) return;
-    setPosterLoading(true);
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-    const lang = language || "English";
-    const offerRaw = posterOffer.trim();
-    const badgeRaw = posterBadge.trim();
-
-    function getLocalizedFallback() {
-      if (lang === "Marathi") {
-        return {
-          badge: badgeRaw || "विशेष ऑफर",
-          headline: offerRaw ? offerRaw.toUpperCase() : "खास ऑफर सुरू!",
-          subtext: `${business} • ${category}, ${city}. आजच दुकानाला भेट द्या आणि खास सवलतीचा लाभ घ्या!`,
-          cta: "आजच भेट द्या",
-        };
-      }
-      if (lang === "Hindi") {
-        return {
-          badge: badgeRaw || "खास ऑफर",
-          headline: offerRaw ? offerRaw.toUpperCase() : "स्पेशल ऑफर जारी!",
-          subtext: `${business} • ${category}, ${city}. आज ही शॉप पर आएं और शानदार छूट का फायदा उठाएं!`,
-          cta: "आज ही विज़िट करें",
-        };
-      }
-      return {
-        badge: badgeRaw || "SPECIAL OFFER",
-        headline: offerRaw ? offerRaw.toUpperCase() : "SPECIAL OFFER AVAILABLE NOW",
-        subtext: `${business} • ${category} in ${city}. Hurry, limited-time store offer!`,
+      const fallbackPoster = {
+        badge: "SPECIAL OFFER",
+        headline: offerText.toUpperCase(),
+        subtext: `${business} • ${category}, ${city}`,
         cta: "Visit Store Today",
       };
-    }
-
-    try {
-      const res = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        signal: controller.signal,
-        body: JSON.stringify({
-          mode: "poster",
-          prompt: offerRaw,
-          offer: offerRaw,
-          badge: badgeRaw,
-          businessName: business,
-          category,
-          city,
-          language: lang,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to generate poster text");
-
-      const fb = getLocalizedFallback();
-      const r = data.result || {};
-      const finalPoster = {
-        badge: r.badge || fb.badge,
-        headline: r.headline || fb.headline,
-        subtext: r.subtext || fb.subtext,
-        cta: r.cta || fb.cta,
-      };
-      setPosterData(finalPoster);
-      setContentCount((c) => c + 1);
-      await saveGenerationToDB(
-        "offer_poster",
-        offerRaw || finalPoster.headline,
-        finalPoster
-      );
-    } catch {
-      const fb = getLocalizedFallback();
-      setPosterData(fb);
-      try {
-        await saveGenerationToDB("offer_poster", offerRaw || fb.headline, fb);
-      } catch {
-        // Ignore
-      }
+      setPosterData(fallbackPoster);
+      await saveGenerationToDB("offer_poster", offerText, fallbackPoster);
     } finally {
-      clearTimeout(timeoutId);
       setPosterLoading(false);
     }
   }
 
-  function loadHtmlImage(src: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      if (!src) {
-        reject(new Error("Empty image source"));
-        return;
-      }
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      img.onload = () => resolve(img);
-      img.onerror = () => reject(new Error("Image load failed"));
-      img.src = src;
-    });
-  }
-
-  async function drawPosterToCanvas(canvas: HTMLCanvasElement) {
+  function downloadPosterPNG() {
+    const canvas = document.createElement("canvas");
     canvas.width = 1080;
     canvas.height = 1080;
     const ctx = canvas.getContext("2d");
@@ -1322,266 +393,130 @@ Week 4: Conversion & Monthly Review
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1080);
 
-    const activeBgSrc = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
-    let hasBg = false;
-    if (activeBgSrc) {
-      try {
-        const bgImg = await loadHtmlImage(activeBgSrc);
-        const scale = Math.max(1080 / bgImg.width, 1080 / bgImg.height);
-        const drawW = bgImg.width * scale;
-        const drawH = bgImg.height * scale;
-        const drawX = (1080 - drawW) / 2;
-        const drawY = (1080 - drawH) / 2;
-        ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
-        ctx.fillRect(0, 0, 1080, 1080);
-        hasBg = true;
-      } catch {
-        hasBg = false;
-      }
-    }
-    void hasBg;
+    ctx.strokeStyle = posterTheme.accent;
+    ctx.lineWidth = 12;
+    ctx.strokeRect(48, 48, 984, 984);
 
-    if (posterLayout === "classic") {
-      ctx.strokeStyle = posterTheme.accent;
-      ctx.lineWidth = 14;
-      ctx.strokeRect(48, 48, 984, 984);
-    } else if (posterLayout === "bold-banner") {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
-      ctx.fillRect(0, 0, 1080, 235);
-      ctx.fillStyle = posterTheme.accent;
-      ctx.fillRect(0, 235, 1080, 10);
-    } else if (posterLayout === "spotlight") {
-      ctx.strokeStyle = posterTheme.accent;
-      ctx.lineWidth = 8;
-      ctx.beginPath();
-      ctx.arc(540, 540, 445, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    let hasLogo = false;
-    if (businessLogo) {
-      try {
-        const logoImg = await loadHtmlImage(businessLogo);
-        const logoSize = 84;
-        const logoX = 540 - logoSize / 2;
-        const logoY = 64;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(540, logoY + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
-        ctx.drawImage(logoImg, logoX, logoY, logoSize, logoSize);
-        ctx.restore();
-        hasLogo = true;
-      } catch {
-        hasLogo = false;
-      }
-    }
-
-    const titleY = hasLogo ? 185 : 145;
-    const subHeaderY = hasLogo ? 228 : 195;
-    const badgeY = hasLogo ? 262 : 248;
-
+    ctx.textAlign = "center";
     ctx.fillStyle = posterTheme.text;
     ctx.font = "bold 42px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText(business.toUpperCase(), 540, titleY);
+    ctx.fillText(business.toUpperCase(), 540, 170);
 
     ctx.font = "28px sans-serif";
-    ctx.fillStyle = "rgba(255,255,255,0.9)";
-    ctx.fillText(`${category} • ${city}, Maharashtra`, 540, subHeaderY);
+    ctx.fillText(`${category} • ${city}`, 540, 220);
 
     ctx.fillStyle = posterTheme.accent;
-    ctx.fillRect(290, badgeY, 500, 58);
+    ctx.fillRect(290, 270, 500, 56);
     ctx.fillStyle = "#111827";
-    ctx.font = "bold 28px sans-serif";
-    ctx.fillText(posterData.badge.toUpperCase(), 540, badgeY + 38);
-
-    const headlineMaxWidth = posterLayout === "spotlight" ? 660 : 860;
-    let headlineFontSize = 64;
-    ctx.font = `900 ${headlineFontSize}px sans-serif`;
-    while (
-      headlineFontSize > 42 &&
-      ctx.measureText(posterData.headline).width > headlineMaxWidth * 1.6
-    ) {
-      headlineFontSize -= 4;
-      ctx.font = `900 ${headlineFontSize}px sans-serif`;
-    }
+    ctx.font = "bold 26px sans-serif";
+    ctx.fillText(posterData.badge, 540, 307);
 
     ctx.fillStyle = posterTheme.accent;
-    ctx.font = `900 ${headlineFontSize}px sans-serif`;
-    const headlineLineHeight = Math.round(headlineFontSize * 1.25);
-    const headlineStartY = badgeY + 135;
-    const headlineEndY = wrapCanvasText(
-      ctx,
-      posterData.headline,
-      540,
-      headlineStartY,
-      headlineMaxWidth,
-      headlineLineHeight
-    );
+    ctx.font = "bold 62px sans-serif";
+    ctx.fillText(posterData.headline, 540, 470);
 
     ctx.fillStyle = posterTheme.text;
     ctx.font = "34px sans-serif";
-    const subtextStartY = Math.max(headlineEndY + 28, 635);
-    const subtextMaxWidth = posterLayout === "spotlight" ? 640 : 820;
-    wrapCanvasText(ctx, posterData.subtext, 540, subtextStartY, subtextMaxWidth, 46);
+    ctx.fillText(posterData.subtext, 540, 580);
 
     ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.fillRect(140, 815, 800, 145);
+    ctx.fillRect(160, 780, 760, 150);
     ctx.fillStyle = posterTheme.accent;
-    ctx.font = "bold 38px sans-serif";
-    ctx.fillText(posterData.cta, 540, 875);
-
+    ctx.font = "bold 36px sans-serif";
+    ctx.fillText(posterData.cta, 540, 845);
     ctx.fillStyle = posterTheme.text;
     ctx.font = "28px sans-serif";
-    ctx.fillText(`${city}   •   ${phone}`, 540, 928);
-  }
-
-  async function createPosterFile(): Promise<File> {
-    const canvas = document.createElement("canvas");
-    await drawPosterToCanvas(canvas);
-
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((b) => {
-        if (b) {
-          resolve(b);
-        } else {
-          reject(new Error("Canvas toBlob failed"));
-        }
-      }, "image/png")
-    );
-
-    const safeName = `${(business || "Poster").replace(/\s+/g, "_")}_Offer_Poster.png`;
-    return new File([blob], safeName, { type: "image/png" });
-  }
-
-  async function drawPosterCanvas() {
-    const canvas = document.createElement("canvas");
-    await drawPosterToCanvas(canvas);
+    ctx.fillText(`${city} • ${phone}`, 540, 895);
 
     const link = document.createElement("a");
-    link.download = `${business.replace(/\s+/g, "_")}_Offer_Poster.png`;
+    link.download = `${business.replace(/\s+/g, "_")}_Poster.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
   }
 
-  async function downloadPosterPNG() {
-    await drawPosterCanvas();
-  }
+  async function handleGeneratePlan() {
+    setPlanLoading(true);
+    const planText = [
+      `30-Day Marketing Plan for ${business} (${city})`,
+      `Goal: ${goal}`,
+      `Week 1: Introduce shop, highlight best-sellers, and share local updates.`,
+      `Week 2: Run an offer poster and short reel on ${language}.`,
+      `Week 3: Share customer highlights and weekend promotions.`,
+      `Week 4: Follow up with regular visitors and plan next month's offers.`,
+    ].join("\n\n");
 
-  function buildPosterShareText() {
-    return `${posterBadge} (${posterTheme.name})\n${city || ""}${
-      phone ? ` • ${phone}` : ""
-    }`.trim();
-  }
-
-  function shareCaption() {
-    return `${posterBadge} — ${posterTheme.name}\n${city || ""}${
-      phone ? ` • ${phone}` : ""
-    }`.trim();
-  }
-
-  function handleShareWhatsAppText() {
-    const text = encodeURIComponent(buildPosterShareText());
-    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
-  }
-
-  async function handleSharePosterImage() {
-    const shareText = buildPosterShareText();
     try {
-      const file = await createPosterFile();
-      if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({
-          title: posterBadge || "Poster",
-          text: shareText,
-          files: [file],
-        });
-        return;
-      }
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mode: "planner",
+          business,
+          category,
+          city,
+          language,
+          goal,
+        }),
+      });
+      const data = await res.json();
+      const generated =
+        data.plan ||
+        data.result?.plan ||
+        (typeof data.result === "string" ? data.result : "") ||
+        planText;
+      setMarketingPlan(String(generated));
+      await saveGenerationToDB("30_day_plan", goal, { plan: String(generated) });
     } catch {
-      // Fallback
+      setMarketingPlan(planText);
+      await saveGenerationToDB("30_day_plan", goal, { plan: planText });
+    } finally {
+      setPlanLoading(false);
     }
-
-    await downloadPosterPNG();
-    handleShareWhatsAppText();
   }
 
-  async function handleCopyForInstagram() {
-    const igText = `${shareCaption()}\n#LocalBusiness #Offer #FestiveDeals #${(
-      city || "India"
-    ).replace(/\s+/g, "")}`;
-    try {
-      await navigator.clipboard.writeText(igText);
-      setCopiedForIg(true);
-      setTimeout(() => setCopiedForIg(false), 2500);
-    } catch {
-      // Ignore clipboard error
+  function formatItemText(item: SavedGeneration): string {
+    const r = item.result || {};
+    if (item.content_type === "reel_and_caption") {
+      return [r.hook, r.script, r.caption, r.hashtags]
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .join("\n\n");
     }
-    await downloadPosterPNG();
+    if (item.content_type === "offer_poster") {
+      return [r.badge, r.headline, r.subtext, r.cta]
+        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .join("\n\n");
+    }
+    if (item.content_type === "30_day_plan" && typeof r.plan === "string") {
+      return r.plan;
+    }
+    return JSON.stringify(r, null, 2);
   }
 
   if (authChecking) {
     return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontFamily: "sans-serif",
-        }}
-      >
-        <Loader2 className="animate-spin" size="{28}"/>
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="animate-spin" size={28} />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div
-        style={{
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#f3f4f6",
-          padding: "20px",
-          fontFamily: "sans-serif",
-        }}
-      >
+      <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
         <form
           onSubmit={handleAuthSubmit}
-          style={{
-            width: "100%",
-            maxWidth: "400px",
-            background: "#ffffff",
-            padding: "28px",
-            borderRadius: "16px",
-            boxShadow: "0 10px 25px rgba(0,0,0,0.08)",
-            display: "grid",
-            gap: "12px",
-          }}
+          className="w-full max-w-sm bg-white p-6 rounded-xl shadow space-y-3"
         >
-          <h2 style={{ margin: 0, fontSize: "22px" }}>
+          <h2 className="text-xl font-bold">
             LocalGrow AI — {authMode === "login" ? "Login" : "Sign Up"}
           </h2>
-          <p style={{ margin: 0, fontSize: "13px", color: "#6b7280" }}>
-            Apne business workspace aur saved content ke liye login karein.
-          </p>
-
           <input
             type="email"
             required
             placeholder="Email address"
             value={authEmail}
             onChange={(e) => setAuthEmail(e.target.value)}
-            style={{
-              padding: "10px 12px",
-              borderRadius: "8px",
-              border: "1px solid #d1d5db",
-            }}
+            className="w-full px-3 py-2 border rounded-lg"
           />
           <input
             type="password"
@@ -1589,72 +524,36 @@ Week 4: Conversion & Monthly Review
             placeholder="Password (min 6 chars)"
             value={authPassword}
             onChange={(e) => setAuthPassword(e.target.value)}
-            style={{
-              padding: "10px 12px",
-              borderRadius: "8px",
-              border: "1px solid #d1d5db",
-            }}
+            className="w-full px-3 py-2 border rounded-lg"
           />
-
           {authMessage && (
-            <div
-              style={{
-                fontSize: "13px",
-                color: "#dc2626",
-                background: "#fef2f2",
-                padding: "8px 10px",
-                borderRadius: "8px",
-              }}
-            >
-              {authMessage}
-            </div>
+            <p className="text-sm text-red-600 bg-red-50 p-2 rounded-lg">{authMessage}</p>
           )}
-
           <button
             type="submit"
             disabled={authLoading}
-            style={{
-              padding: "11px",
-              borderRadius: "8px",
-              border: "none",
-              background: "#2563eb",
-              color: "#fff",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
+            className="w-full py-2 bg-blue-600 text-white rounded-lg font-semibold"
           >
-            {authLoading
-              ? "Please wait..."
-              : authMode === "login"
-              ? "Login"
-              : "Create Account"}
+            {authLoading ? "Please wait..." : authMode === "login" ? "Login" : "Sign Up"}
           </button>
-
           <button
             type="button"
             onClick={() => {
               setAuthMode(authMode === "login" ? "signup" : "login");
               setAuthMessage("");
             }}
-            style={{
-              background: "transparent",
-              border: "none",
-              color: "#2563eb",
-              fontSize: "13px",
-              cursor: "pointer",
-              marginTop: "4px",
-            }}
+            className="w-full text-sm text-blue-600"
           >
             {authMode === "login"
-              ? "Naya account banana hai? Sign Up karein"
-              : "Pehle se account hai? Login karein"}
+              ? "Need an account? Sign Up"
+              : "Already have an account? Login"}
           </button>
         </form>
       </div>
     );
   }
 
-  const nav = [
+  const navItems = [
     { name: "Overview", icon: LayoutDashboard },
     { name: "AI Content Studio", icon: WandSparkles },
     { name: "Poster Studio", icon: FileImage },
@@ -1664,144 +563,69 @@ Week 4: Conversion & Monthly Review
     { name: "Growth Insights", icon: BarChart3 },
   ];
 
-  const previewBg = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
-  const filteredHistory = savedItems.filter((item) =>
-    historyFilter === "all" ? true : item.content_type === historyFilter
-  );
-
-  const reelCount = savedItems.filter(
-    (i) => i.content_type === "reel_and_caption"
-  ).length;
-  const posterCount = savedItems.filter(
-    (i) => i.content_type === "offer_poster"
-  ).length;
-  const planCount = savedItems.filter(
-    (i) => i.content_type === "30_day_plan"
-  ).length;
-  const totalInsightsCount = savedItems.length;
-
-  const marathiCount = savedItems.filter((i) => i.language === "Marathi").length;
-  const hindiCount = savedItems.filter((i) => i.language === "Hindi").length;
-  const englishCount = savedItems.filter((i) => i.language === "English").length;
-
-  const pct = (part: number) =>
-    totalInsightsCount > 0 ? Math.round((part / totalInsightsCount) * 100) : 0;
-
-  const readinessScore = Math.min(
-    (businessId ? 25 : 10) +
-      Math.min(reelCount * 10, 30) +
-      Math.min(posterCount * 10, 30) +
-      (planCount > 0 ? 15 : 0),
-    100
-  );
+  const contentCount = savedItems.length;
+  const growthScore =
+    contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—";
 
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size="{21}"/>
+            <Sparkles size={20} />
           </div>
           <div>
             <b>LocalGrow</b>
             <span> AI</span>
           </div>
         </div>
-        <div className="workspace-label">WORKSPACE</div>
-        <div className="business-switch">
-          <div className="business-avatar">
-            {(business || "LG").slice(0, 2).toUpperCase()}
-          </div>
-          <div>
-            <b>{business || "My Shop"}</b>
-            <small>{city || "Gargoti"}</small>
-          </div>
-        </div>
+
         <nav>
-          {(nav || []).map((item) => {
+          {navItems.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.name}
+                type="button"
                 className={`nav-item ${active === item.name ? "active" : ""}`}
                 onClick={() => {
                   setActive(item.name);
                   setMobileOpen(false);
-                  if (
-                    (item.name === "Saved History" ||
-                      item.name === "Growth Insights") &&
-                    businessId
-                  ) {
+                  if (businessId) {
                     fetchSavedHistory(businessId);
                   }
                 }}
               >
-                <Icon size="{18}"/>
+                <Icon size={18} />
                 <span>{item.name}</span>
               </button>
             );
           })}
         </nav>
+
         <div className="sidebar-bottom">
-          <div className="help-card">
-            <div className="help-icon">
-              <CircleHelp size="{18}"/>
-            </div>
-            <div>
-              <b>Need a hand?</b>
-              <p>Our growth team can help you get started.</p>
-            </div>
-          </div>
-          <button className="nav-item" onClick={handleLogout}>
-            <LogOut size="{18}"/>
+          <button type="button" className="nav-item" onClick={handleLogout}>
+            <LogOut size={18} />
             <span>Logout</span>
           </button>
-          <div className="profile">
-            <div className="profile-avatar">
-              {user?.email?.[0]?.toUpperCase() || "S"}
-            </div>
-            <div>
-              <b>{user?.email?.split("@")[0] || "User"}</b>
-            </div>
-          </div>
         </div>
       </aside>
 
-      {mobileOpen && <div className="scrim" onClick={() => setMobileOpen(false)} />}
+      {mobileOpen && (
+        <div className="scrim" onClick={() => setMobileOpen(false)} />
+      )}
+
       <section className="main-area">
         <header className="topbar">
-          <button className="hamburger" onClick={() => setMobileOpen(true)}>
-            <Menu/>
+          <button
+            type="button"
+            className="hamburger"
+            onClick={() => setMobileOpen(true)}
+          >
+            <Menu size={20} />
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
-          </div>
-          <div className="top-actions">
-            <button
-              type="button"
-              className="trial-pill"
-              onClick={() => !isPro && setUpgradeOpen(true)}
-              style={{
-                cursor: isPro ? "default" : "pointer",
-                border: "none",
-                background: isPro ? "#dcfce7" : undefined,
-                color: isPro ? "#166534" : undefined,
-              }}
-              title={isPro ? "Pro Plan Active" : "Click to unlock Unlimited Pro"}
-            >
-              <Zap size="{14}"/>{" "}
-              {isPro
-                ? "PRO UNLIMITED"
-                : isTrialLocked
-                ? "Trial Ended • Upgrade"
-                : `Free Trial: ${freeCreditsLeft}/${FREE_TRIAL_LIMIT} left`}
-            </button>
-            <button className="icon-btn" title="Logout" onClick={handleLogout}>
-              <LogOut size="{18}"/>
-            </button>
-            <div className="top-avatar">
-              {user?.email?.[0]?.toUpperCase() || "S"}
-            </div>
           </div>
         </header>
 
@@ -1809,138 +633,77 @@ Week 4: Conversion & Monthly Review
           <div className="welcome-row">
             <div>
               <div className="eyebrow">LOCALGROW AI WORKSPACE</div>
-              <h1>{active === "Overview" ? `Welcome, ${business} 👋` : active}</h1>
+              <h1>{active === "Overview" ? `Welcome, ${business}` : active}</h1>
               <p className="subhead">
-                Let’s make your business the first choice in {city}.
+                Grow your local business in {city}.
               </p>
             </div>
             <button
+              type="button"
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size="{17}"/> Create with AI
+              <Plus size={17} /> Create with AI
             </button>
           </div>
 
           {active === "Overview" && (
             <>
-              <div className="notice">
-                <div className="notice-icon">
-                  <Lightbulb size="{19}"/>
-                </div>
-                <div>
-                  <b>
-                    {businessId
-                      ? "Your business is connected to Cloud"
-                      : "Save your business profile"}
-                  </b>
-                  <p>
-                    {businessId
-                      ? "All your AI reel scripts, posters, and 30-day plans are saved in Saved History."
-                      : "Complete your shop profile so your campaigns stay saved."}
-                  </p>
-                </div>
-                <button
-                  onClick={() => {
-                    if (businessId) {
-                      fetchSavedHistory(businessId);
-                      setActive("Saved History");
-                    } else {
-                      setActive("My Business");
-                    }
-                  }}
-                >
-                  {businessId ? "View saved history" : "Set up business"} <span>→</span>
-                </button>
-              </div>
               <div className="stats-grid">
                 <Stat
                   title="Content created"
                   value={String(contentCount)}
-                  note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText/>}
+                  note="Saved in cloud"
+                  icon={<WandSparkles size={18} />}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
-                  note="Ready to publish"
-                  icon={<Zap/>}
+                <Stat
+                  title="Campaigns"
+                  value={contentCount > 0 ? "Active" : "0"}
+                  note="Ready to share"
+                  icon={<Sparkles size={18} />}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store/>}
+                  icon={<Store size={18} />}
                 />
                 <Stat
                   title="Growth score"
-                  value={
-                    contentCount > 0
-                      ? `${Math.min(60 + contentCount * 5, 98)}/100`
-                      : "—"
-                  }
+                  value={growthScore}
                   note="Updates as you create"
-                      icon={<BarChart3 />}
-                    />
+                  icon={<BarChart3 size={18} />}
+                />
               </div>
+
               <div className="section-heading">
                 <div>
                   <h2>Quick actions</h2>
                   <p>Get your next marketing task done in minutes.</p>
                 </div>
               </div>
+
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles/>}
+                  icon={<WandSparkles size={18} />}
                   title="Write a reel script"
-                  desc="Create a scroll-stopping short video"
+                  desc="Create a short video hook & caption"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage/>}
+                  icon={<FileImage size={18} />}
                   title="Make an offer poster"
-                  desc="Prepare a promotion for your store"
+                  desc="Create and download a PNG poster"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History/>}
+                  icon={<History size={18} />}
                   title="Open saved history"
-                  desc="View, copy & reuse past scripts and posters"
-                  onClick={() => {
-                    if (businessId) fetchSavedHistory(businessId);
-                    setActive("Saved History");
-                  }}
+                  desc="View and copy past generations"
+                  onClick={() => setActive("Saved History")}
                 />
-              </div>
-              <div className="lower-grid">
-                <div className="panel">
-                  <div className="panel-head">
-                    <div>
-                      <h3>Recommended next steps</h3>
-                      <p>A simple checklist to get moving</p>
-                    </div>
-                    <ClipboardList size="{20}"/>
-                  </div>
-                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
-                  />
-                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
-                  />
-                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
-                  />
-                </div>
-                <div className="panel service-panel">
-                  <div className="service-icon">
-                    <Sparkles/>
-                  </div>
-                  <h3>Want us to do the marketing?</h3>
-                  <p>
-                    Get help with reels, posters, social media management and local
-                    campaigns from the LocalGrow team.
-                  </p>
-                  <button className="outline-btn" onClick={openEnquiryModal}>
-                    Explore marketing services →
-                  </button>
-                </div>
               </div>
             </>
           )}
@@ -1948,20 +711,13 @@ Week 4: Conversion & Monthly Review
           {active === "AI Content Studio" && (
             <div className="studio-layout">
               <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">AI CONTENT STUDIO</span>
-                    <h2>Create Reels, Hooks & Captions</h2>
-                  </div>
-                  <span className="badge">AI STUDIO</span>
-                </div>
+                <h2>Create Reels, Hooks & Captions</h2>
                 <label className="field">
                   <span>Business Name</span>
                   <input
                     type="text"
                     value={business}
                     onChange={(e) => setBusiness(e.target.value)}
-                    placeholder="e.g. S S Men's Collection"
                   />
                 </label>
                 <label className="field">
@@ -1983,7 +739,6 @@ Week 4: Conversion & Monthly Review
                     rows={3}
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    placeholder="What are you promoting today?"
                   />
                 </label>
                 <div className="two-col">
@@ -1993,26 +748,27 @@ Week 4: Conversion & Monthly Review
                       value={language}
                       onChange={(e) => setLanguage(e.target.value)}
                     >
-                      {["Marathi", "Hindi", "English"].map((l) => (
-                        <option key={l} value={l}>
-                          {l}
-                        </option>
-                      ))}
+                      <option>Marathi</option>
+                      <option>Hindi</option>
+                      <option>English</option>
                     </select>
                   </label>
                   <label className="field">
                     <span>Tone</span>
-                    <select value={tone} onChange={(e) => setTone(e.target.value)}>
-                      {["Friendly", "Professional", "Bold", "Festive"].map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
+                    <select
+                      value={tone}
+                      onChange={(e) => setTone(e.target.value)}
+                    >
+                      <option>Friendly</option>
+                      <option>Professional</option>
+                      <option>Bold</option>
+                      <option>Festive</option>
                     </select>
                   </label>
                 </div>
                 {errorMsg && <div className="error-box">{errorMsg}</div>}
                 <button
+                  type="button"
                   className="primary-btn"
                   onClick={handleGenerateContent}
                   disabled={loading}
@@ -2020,40 +776,33 @@ Week 4: Conversion & Monthly Review
                   {loading ? "Generating..." : "Generate with AI"}
                 </button>
               </div>
+
               <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">LIVE AI</span>
-                    <h2>Your AI content</h2>
-                    <p className="muted">Automatically saved to your account.</p>
-                  </div>
-                  <span className="badge">AI STUDIO</span>
-                </div>
+                <h2>Your AI Content</h2>
                 {output ? (
                   <div className="generated">
                     <div className="content-piece">
                       <small>REEL HOOK</small>
-                      <h3>{output?.hook}</h3>
+                      <h3>{output.hook}</h3>
                     </div>
                     <div className="content-piece">
                       <small>SHORT REEL SCRIPT</small>
-                      <p style={{ whiteSpace: "pre-line" }}>{output?.script || ""}</p>
+                      <p style={{ whiteSpace: "pre-line" }}>{output.script}</p>
                     </div>
                     <div className="content-piece">
                       <small>CAPTION</small>
-                      <p style={{ whiteSpace: "pre-line" }}>{output?.caption}</p>
+                      <p style={{ whiteSpace: "pre-line" }}>{output.caption}</p>
                     </div>
                     <div className="content-piece">
                       <small>HASHTAGS</small>
-                      <p>{output?.hashtags}</p>
+                      <p>{output.hashtags}</p>
                     </div>
                     <button
+                      type="button"
                       className="secondary-btn"
                       onClick={() =>
                         navigator.clipboard?.writeText(
-                          `${output?.hook}\n\n${output?.script || ""}\n\n${
-                            output?.caption
-                          }\n\n${output?.hashtags}`
+                          `${output.hook}\n\n${output.script}\n\n${output.caption}\n\n${output.hashtags}`
                         )
                       }
                     >
@@ -2062,7 +811,7 @@ Week 4: Conversion & Monthly Review
                   </div>
                 ) : (
                   <div className="empty-state">
-                    Fill in your details and click Generate with AI.
+                    Enter your topic and click Generate with AI.
                   </div>
                 )}
               </div>
@@ -2072,363 +821,13 @@ Week 4: Conversion & Monthly Review
           {active === "Poster Studio" && (
             <div className="studio-layout">
               <div className="panel form-panel">
-                <div className="panel-head">
-                  <div>
-                    <h3>
-                      <FileImage size="{19}"/> AI Poster Studio
-                    </h3>
-                    <p>Generate ready-to-share offer posters.</p>
-                  </div>
-                  <span className="beta-pill">LIVE AI</span>
-                </div>
-                <label>Calendar Occasion (Festivals, Jayanti, Punyatithi, Days)</label>
-                <select
-                  defaultValue=""
-                  onChange={(e) => {
-                    const selected = posterOccasions.find(
-                      (item) => item.id === e.target.value
-                    );
-                    if (selected) applyPosterOccasion(selected);
-                  }}
-                  style={{ marginBottom: "10px" }}
-                >
-                  <option value="" disabled>
-                    -- Select Festival / Jayanti / Punyatithi / Important Day --
-                  </option>
-                  {posterOccasions.map((occ) => (
-                    <option key={occ.id} value={occ.id}>
-                      [{occ.categoryTag}] {occ.label}
-                    </option>
-                  ))}
-                </select>
-                <label>Quick Templates</label>
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: "8px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  {posterTemplates.map((tpl) => (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => applyPosterTemplate(tpl)}
-                    >
-                      {tpl.label}
-                    </button>
-                  ))}
-                </div>
-                <label>Business Logo (Optional)</label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginBottom: "10px",
-                  }}
-                >
-                  <input type="file" accept="image/*" onChange={handleLogoUpload} />
-                  {businessLogo && (
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setBusinessLogo("")}
-                    >
-                      Remove Logo
-                    </button>
-                  )}
-                </div>
-                <label>Background Photo (Festival / Jayanti / Custom)</label>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    marginBottom: "12px",
-                  }}
-                >
-                  <input type="file" accept="image/*" onChange={handleCustomBgUpload} />
-                  {customBgImage && (
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setCustomBgImage("")}
-                    >
-                      Reset BG
-                    </button>
-                  )}
-                </div>
-                <label>Shop / Business Name</label>
-                <input
-                  value={business}
-                  onChange={(e) => setBusiness(e.target.value)}
-                />
-                <label>Offer or Festival Occasion</label>
-                <textarea
-                  value={posterOffer}
-                  onChange={(e) => setPosterOffer(e.target.value)}
-                  rows={2}
-                  placeholder="e.g. Diwali 25% Discount on Kids Wear"
-                />
-                <label>Poster Language</label>
-                <select
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                >
-                  <option>Marathi</option>
-                  <option>Hindi</option>
-                  <option>English</option>
-                </select>
-                <label>Contact Number (shown on poster)</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} />
-                <label>Poster Design Style</label>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                    marginBottom: "14px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {posterLayouts.map((layout) => (
-                    <button
-                      key={layout.id}
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setPosterLayout(layout.id)}
-                      style={{
-                        border:
-                          posterLayout === layout.id
-                            ? "2px solid #2563eb"
-                            : undefined,
-                        fontWeight: posterLayout === layout.id ? 700 : 500,
-                      }}
-                    >
-                      {layout.label}
-                    </button>
-                  ))}
-                </div>
-                <label>Poster Color Theme</label>
-                <div
-                  style={{
-                    display: "flex",
-                    gap: "8px",
-                    marginBottom: "16px",
-                    flexWrap: "wrap",
-                  }}
-                >
-                  {posterThemes.map((t) => (
-                    <button
-                      key={t.name}
-                      type="button"
-                      onClick={() => setPosterTheme(t)}
-                      style={{
-                        padding: "6px 12px",
-                        borderRadius: "8px",
-                        border:
-                          posterTheme.name === t.name
-                            ? "2px solid #2563eb"
-                            : "1px solid #d1d5db",
-                        background: t.bg1,
-                        color: "#fff",
-                        fontSize: "12px",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      {t.name}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  className="primary-btn full"
-                  onClick={handleGeneratePoster}
-                  disabled={posterLoading}
-                >
-                  {posterLoading
-                    ? "Designing Poster Text..."
-                    : "Generate Poster with AI"}
-                </button>
-              </div>
-
-              <div className="panel output-panel">
-                <div className="panel-head">
-                  <div>
-                    <h3>Live Poster Preview</h3>
-                    <p>Square 1080×1080 format for WhatsApp & Instagram.</p>
-                  </div>
-                </div>
-                <div
-                  style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    background: previewBg
-                      ? `linear-gradient(rgba(0,0,0,0.52), rgba(0,0,0,0.52)), url(${previewBg}) center/cover no-repeat`
-                      : `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
-                    border:
-                      posterLayout === "classic"
-                        ? `4px solid ${posterTheme.accent}`
-                        : posterLayout === "bold-banner"
-                        ? "2px solid rgba(255,255,255,0.35)"
-                        : `3px dashed ${posterTheme.accent}`,
-                    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
-                    padding: "28px 20px",
-                    textAlign: "center",
-                    color: posterTheme.text,
-                    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-                    marginBottom: "16px",
-                  }}
-                >
-                  {businessLogo && (
-                    <img
-                      src={businessLogo}
-                      alt="Business Logo"
-                      style={{
-                        width: "52px",
-                        height: "52px",
-                        borderRadius: "999px",
-                        objectFit: "cover",
-                        margin: "0 auto 10px",
-                        display: "block",
-                        border: `2px solid ${posterTheme.accent}`,
-                      }}
-                    />
-                  )}
-                  <div
-                    style={{
-                      fontWeight: 800,
-                      fontSize: "18px",
-                      letterSpacing: "1px",
-                    }}
-                  >
-                    {business.toUpperCase()}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      opacity: 0.88,
-                      marginBottom: "16px",
-                    }}
-                  >
-                    {category} • {city}
-                  </div>
-                  <span
-                    style={{
-                      background: posterTheme.accent,
-                      color: "#111827",
-                      fontWeight: 800,
-                      fontSize: "12px",
-                      padding: "5px 14px",
-                      borderRadius: "999px",
-                      display: "inline-block",
-                      marginBottom: "14px",
-                    }}
-                  >
-                    {posterData.badge}
-                  </span>
-                  <h2
-                    style={{
-                      color: posterTheme.accent,
-                      fontSize: "30px",
-                      fontWeight: 900,
-                      margin: "8px 0 12px",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {posterData.headline}
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: "15px",
-                      opacity: 0.95,
-                      maxWidth: "340px",
-                      margin: "0 auto 20px",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {posterData.subtext}
-                  </p>
-                  <div
-                    style={{
-                      background: "rgba(0,0,0,0.32)",
-                      borderRadius: "10px",
-                      padding: "12px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        color: posterTheme.accent,
-                        fontWeight: 700,
-                        fontSize: "15px",
-                      }}
-                    >
-                      {posterData.cta}
-                    </div>
-                    <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                      {city} • {phone}
-                    </div>
-                  </div>
-                </div>
-                <div style={{ display: "grid", gap: "8px" }}>
-                  <button className="primary-btn full" onClick={downloadPosterPNG}>
-                    <Download size="{17}"/> Download Poster (PNG)
-                  </button>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: "8px",
-                    }}
-                  >
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={handleSharePosterImage}
-                    >
-                      WA Status / Share
-                    </button>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={handleCopyForInstagram}
-                    >
-                      {copiedForIg
-                        ? "IG Text Copied + PNG!"
-                        : "Instagram Post / Story"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {active === "Marketing Planner" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">30-DAY PLANNER</span>
-                    <h2>Monthly Marketing Calendar</h2>
-                  </div>
-                  <span className="badge">AI PLANNER</span>
-                </div>
+                <h2>Offer Poster Studio</h2>
                 <label className="field">
-                  <span>Business Name</span>
-                  <input
-                    type="text"
-                    value={business}
-                    onChange={(e) => setBusiness(e.target.value)}
-                  />
-                </label>
-                <label className="field">
-                  <span>City / Area</span>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
+                  <span>Offer / Occasion</span>
+                  <textarea
+                    rows={2}
+                    value={posterOffer}
+                    onChange={(e) => setPosterOffer(e.target.value)}
                   />
                 </label>
                 <label className="field">
@@ -2443,6 +842,103 @@ Week 4: Conversion & Monthly Review
                   </select>
                 </label>
                 <label className="field">
+                  <span>Color Theme</span>
+                  <div className="flex gap-2 flex-wrap">
+                    {posterThemes.map((t) => (
+                      <button
+                        key={t.name}
+                        type="button"
+                        onClick={() => setPosterTheme(t)}
+                        style={{
+                          padding: "6px 12px",
+                          borderRadius: "8px",
+                          background: t.bg1,
+                          color: "#fff",
+                          fontSize: "12px",
+                          fontWeight: 600,
+                        }}
+                      >
+                        {t.name}
+                      </button>
+                    ))}
+                  </div>
+                </label>
+                <button
+                  type="button"
+                  className="primary-btn full"
+                  onClick={handleGeneratePoster}
+                  disabled={posterLoading}
+                >
+                  {posterLoading ? "Generating..." : "Generate Poster Text"}
+                </button>
+              </div>
+
+              <div className="panel output-panel">
+                <div
+                  style={{
+                    background: `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
+                    border: `4px solid ${posterTheme.accent}`,
+                    borderRadius: "16px",
+                    padding: "24px",
+                    textAlign: "center",
+                    color: posterTheme.text,
+                    marginBottom: "14px",
+                  }}
+                >
+                  <div className="font-bold text-lg">{business.toUpperCase()}</div>
+                  <div className="text-xs opacity-85 mb-3">
+                    {category} • {city}
+                  </div>
+                  <span
+                    style={{
+                      background: posterTheme.accent,
+                      color: "#111827",
+                      fontWeight: 800,
+                      fontSize: "12px",
+                      padding: "4px 12px",
+                      borderRadius: "999px",
+                      display: "inline-block",
+                    }}
+                  >
+                    {posterData.badge}
+                  </span>
+                  <h3
+                    style={{
+                      color: posterTheme.accent,
+                      fontSize: "26px",
+                      fontWeight: 900,
+                      margin: "12px 0",
+                    }}
+                  >
+                    {posterData.headline}
+                  </h3>
+                  <p className="text-sm mb-4">{posterData.subtext}</p>
+                  <div className="bg-black/30 rounded-lg p-3">
+                    <div style={{ color: posterTheme.accent, fontWeight: 700 }}>
+                      {posterData.cta}
+                    </div>
+                    <div className="text-xs mt-1">
+                      {city} • {phone}
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  className="primary-btn full"
+                  onClick={downloadPosterPNG}
+                >
+                  <Download size={17} /> Download Poster (PNG)
+                </button>
+              </div>
+            </div>
+          )}
+
+          {active === "Marketing Planner" && (
+            <div className="studio-layout">
+              <div className="panel form-panel">
+                <h2>30-Day Marketing Planner</h2>
+                <label className="field">
                   <span>Main Goal</span>
                   <input
                     type="text"
@@ -2451,40 +947,24 @@ Week 4: Conversion & Monthly Review
                   />
                 </label>
                 <button
+                  type="button"
                   className="primary-btn full"
                   onClick={handleGeneratePlan}
                   disabled={planLoading}
                 >
-                  {planLoading
-                    ? "Creating 30-Day Plan..."
-                    : "Generate 30-Day Plan"}
+                  {planLoading ? "Generating..." : "Generate 30-Day Plan"}
                 </button>
               </div>
 
               <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">ACTION SCHEDULE</span>
-                    <h2>Your 30-Day Plan</h2>
-                  </div>
-                </div>
+                <h2>Your 30-Day Plan</h2>
                 {marketingPlan ? (
-                  <div className="generated">
-                    <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>
-                      {marketingPlan}
-                    </p>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={() => navigator.clipboard?.writeText(marketingPlan)}
-                    >
-                      Copy 30-Day Plan
-                    </button>
-                  </div>
+                  <p style={{ whiteSpace: "pre-line", lineHeight: 1.6 }}>
+                    {marketingPlan}
+                  </p>
                 ) : (
                   <div className="empty-state">
-                    Details check karke <b>Generate 30-Day Plan</b> dabao—poora 30
-                    din ka schedule yahan aa jayega.
+                    Click Generate 30-Day Plan to create a schedule.
                   </div>
                 )}
               </div>
@@ -2492,689 +972,127 @@ Week 4: Conversion & Monthly Review
           )}
 
           {active === "Saved History" && (
-            <div className="panel">
-              <div
-                className="panel-head"
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: "12px",
-                  marginBottom: "16px",
-                }}
-              >
-                <div>
-                  <h3>
-                    <History size="{19}"/> Saved History ({filteredHistory.length})
-                  </h3>
-                  <p>
-                    Aapke sabhi purane reel scripts, posters, aur 30-day plans yahan safe
-                    hain.
-                  </p>
-                </div>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  {[
-                    { id: "all", label: "All" },
-                    { id: "reel_and_caption", label: "Reels & Captions" },
-                    { id: "offer_poster", label: "Posters" },
-                    { id: "30_day_plan", label: "30-Day Plans" },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => setHistoryFilter(tab.id)}
-                      style={{
-                        border:
-                          historyFilter === tab.id ? "2px solid #2563eb" : undefined,
-                        fontWeight: historyFilter === tab.id ? 700 : 500,
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                  {businessId && (
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      onClick={() => fetchSavedHistory(businessId)}
-                      title="Refresh history"
-                    >
-                      <RefreshCw size="{14}"/> Refresh
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {historyLoading ? (
-                <div className="empty-state">Loading saved items...</div>
-              ) : filteredHistory.length === 0 ? (
-                <div className="empty-state">
-                  Abhi is category mein koi saved item nahi hai. AI Content Studio, Poster
-                  Studio, ya Marketing Planner mein kuch banayein—woh apne aap yahan save ho
-                  jayega!
-                </div>
+            <div className="panel space-y-3">
+              <h2>Saved History ({savedItems.length})</h2>
+              {savedItems.length === 0 ? (
+                <div className="empty-state">No saved items yet.</div>
               ) : (
-                <div style={{ display: "grid", gap: "14px" }}>
-                  {filteredHistory.map((item) => {
-                    const typeBadge =
-                      item.content_type === "reel_and_caption"
-                        ? "REEL & CAPTION"
-                        : item.content_type === "offer_poster"
-                        ? "POSTER"
-                        : item.content_type === "30_day_plan"
-                        ? "30-DAY PLAN"
-                        : item.content_type.toUpperCase();
-
-                    const formatted = formatHistoryText(item);
-                    const dateStr = item.created_at
-                      ? new Date(item.created_at).toLocaleDateString("en-IN", {
-                          day: "2-digit",
-                          month: "short",
-                          year: "numeric",
-                        })
-                      : "";
-
-                    return (
-                      <div
-                        key={item.id}
-                        style={{
-                          border: "1px solid #e5e7eb",
-                          borderRadius: "12px",
-                          padding: "16px",
-                          background: "#fafafa",
-                          display: "grid",
-                          gap: "10px",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            flexWrap: "wrap",
-                            gap: "8px",
-                          }}
-                        >
-                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                            <span className="badge">{typeBadge}</span>
-                            <span style={{ fontSize: "12px", color: "#6b7280" }}>
-                              {item.language} • {dateStr}
-                            </span>
-                          </div>
-                          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                            <button
-                              type="button"
-                              className="chip-btn"
-                              onClick={() => handleReuseHistoryItem(item)}
-                            >
-                              Open in Studio
-                            </button>
-                            <button
-                              type="button"
-                              className="chip-btn"
-                              onClick={() => {
-                                navigator.clipboard?.writeText(formatted);
-                                setCopiedItemId(item.id);
-                                setTimeout(() => setCopiedItemId(undefined), 2000);
-                              }}
-                            >
-                              <Copy size="{13}"/>{" "}
-                              {copiedItemId === item.id ? "Copied!" : "Copy"}
-                            </button>
-                            <button
-                              type="button"
-                              className="chip-btn"
-                              onClick={() => handleDeleteHistoryItem(item.id)}
-                              style={{ color: "#dc2626" }}
-                            >
-                              <Trash2 size="{13}"/> Delete
-                            </button>
-                          </div>
+                savedItems.map((item) => {
+                  const text = formatItemText(item);
+                  return (
+                    <div
+                      key={item.id}
+                      className="border rounded-xl p-4 bg-gray-50 space-y-2"
+                    >
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="badge">{item.content_type}</span>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            className="chip-btn"
+                            onClick={() => {
+                              navigator.clipboard?.writeText(text);
+                              setCopiedId(item.id);
+                              setTimeout(() => setCopiedId(null), 2000);
+                            }}
+                          >
+                            <Copy size={13} />{" "}
+                            {copiedId === item.id ? "Copied" : "Copy"}
+                          </button>
+                          <button
+                            type="button"
+                            className="chip-btn"
+                            onClick={() => handleDeleteHistory(item.id)}
+                          >
+                            <Trash2 size={13} /> Delete
+                          </button>
                         </div>
-
-                        {item.prompt_summary && (
-                          <div style={{ fontWeight: 700, fontSize: "15px" }}>
-                            {item.prompt_summary}
-                          </div>
-                        )}
-
-                        <p
-                          style={{
-                            margin: 0,
-                            whiteSpace: "pre-line",
-                            fontSize: "14px",
-                            lineHeight: 1.55,
-                            color: "#374151",
-                            maxHeight: "180px",
-                            overflowY: "auto",
-                          }}
-                        >
-                          {formatted}
-                        </p>
                       </div>
-                    );
-                  })}
-                </div>
+                      <div className="font-semibold">{item.prompt_summary}</div>
+                      <p
+                        className="text-sm text-gray-700"
+                        style={{ whiteSpace: "pre-line" }}
+                      >
+                        {text}
+                      </p>
+                    </div>
+                  );
+                })
               )}
             </div>
           )}
 
           {active === "My Business" && (
             <div className="panel form-panel profile-form">
-              <div className="panel-head">
-                <div>
-                  <h3>
-                    <Store size="{19}"/> Business profile
-                  </h3>
-                  <p>Saved permanently in your Supabase cloud database.</p>
-                </div>
-              </div>
-              <label>Business name</label>
-              <input
-                value={business}
-                onChange={(e) => setBusiness(e.target.value)}
-              />
-              <label>Business category</label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-              >
-                {businessTypes.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-              <label>City / area</label>
-              <input value={city} onChange={(e) => setCity(e.target.value)} />
-              <label>Contact phone</label>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} />
-              <label>Main business goal</label>
-              <select value={goal} onChange={(e) => setGoal(e.target.value)}>
-                <option>Bring more customers to my shop</option>
-                <option>Increase online enquiries</option>
-                <option>Promote new products</option>
-                <option>Build social media followers</option>
-              </select>
+              <h2>Business Profile</h2>
+              <label className="field">
+                <span>Business name</span>
+                <input
+                  type="text"
+                  value={business}
+                  onChange={(e) => setBusiness(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span>Category</span>
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                >
+                  {businessTypes.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>City</span>
+                <input
+                  type="text"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                <span>Phone</span>
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              </label>
               <button
+                type="button"
                 className="primary-btn"
                 onClick={handleSaveProfile}
                 disabled={savingProfile}
               >
-                {savingProfile ? "Saving..." : "Save profile to Cloud"}
+                {savingProfile ? "Saving..." : "Save Profile"}
               </button>
             </div>
           )}
 
           {active === "Growth Insights" && (
-            <div style={{ display: "grid", gap: "18px" }}>
-              <div className="stats-grid">
-                <Stat
-                  title="Marketing Readiness"
-                  value={`${readinessScore}/100`}
-                  note={`${business} (${city})`}
-                  icon={<TrendingUp/>}
-                />
-                <Stat
-                  title="Reels & Scripts"
-                  value={String(reelCount)}
-                  note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles/>}
-                />
-                <Stat
-                  title="Offer Posters"
-                  value={String(posterCount)}
-                  note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage/>}
-                />
-                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays/>}
-                />
-              </div>
-
-              <div className="lower-grid">
-                <div className="panel" style={{ display: "grid", gap: "14px" }}>
-                  <div className="panel-head">
-                    <div>
-                      <h3>Content & Language Mix</h3>
-                      <p>Breakdown of your saved marketing assets</p>
-                    </div>
-                    <BarChart3 size="{20}"/>
-                  </div>
-
-                  {[
-                    { label: "Reels & Captions", count: reelCount, color: "#2563eb" },
-                    { label: "Offer Posters", count: posterCount, color: "#059669" },
-                    { label: "30-Day Plans", count: planCount, color: "#d97706" },
-                  ].map((row) => (
-                    <div key={row.label} style={{ display: "grid", gap: "5px" }}>
-                      <div
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          fontSize: "13px",
-                          fontWeight: 600,
-                        }}
-                      >
-                        <span>{row.label}</span>
-                        <span>
-                          {row.count} ({pct(row.count)}%)
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          height: "8px",
-                          background: "#e5e7eb",
-                          borderRadius: "999px",
-                          overflow: "hidden",
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${pct(row.count)}%`,
-                            height: "100%",
-                            background: row.color,
-                            borderRadius: "999px",
-                            transition: "width 0.3s ease",
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-
-                  <div
-                    style={{
-                      borderTop: "1px solid #e5e7eb",
-                      paddingTop: "12px",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      flexWrap: "wrap",
-                      gap: "8px",
-                      fontSize: "13px",
-                    }}
-                  >
-                    <span>
-                      <b>Marathi:</b> {marathiCount}
-                    </span>
-                    <span>
-                      <b>Hindi:</b> {hindiCount}
-                    </span>
-                    <span>
-                      <b>English:</b> {englishCount}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="panel" style={{ display: "grid", gap: "12px" }}>
-                  <div className="panel-head">
-                    <div>
-                      <h3>Smart Growth Recommendations</h3>
-                      <p>
-                        Tailored for {category} in {city}
-                      </p>
-                    </div>
-                    <Lightbulb size="{20}"/>
-                  </div>
-
-                  <Checklist
-                    text={
-                      reelCount < 3
-                        ? `Create ${3 - reelCount} more local ${language} reels to boost reach in ${city}`
-                        : "Great consistency! Keep posting 2–3 reels every week"
-                    }
-                    onClick={() => setActive("AI Content Studio")}
-                  />
-                  <Checklist
-                    text={
-                      posterCount < 2
-                        ? "Design an upcoming festival or weekend offer poster for WhatsApp Status"
-                        : "Share your latest offer poster on WhatsApp Status & Instagram"
-                    }
-                    onClick={() => setActive("Poster Studio")}
-                  />
-                  <Checklist "${goal}"` "Review 0 30-day : ? `Generate a and calendar execute for marketing onClick="{()" planCount="==" roadmap tasks" text="{" this week's }> setActive("Marketing Planner")}
-                  />
-
-                  <button
-                    type="button"
-                    className="secondary-btn"
-                    onClick={openEnquiryModal}
-                  >
-                    Get 1-on-1 Growth Help from LocalGrow Team →
-                  </button>
-                </div>
-              </div>
+            <div className="stats-grid">
+              <Stat
+                title="Total Saved Items"
+                value={String(contentCount)}
+                note="All generated assets"
+                icon={<BarChart3 size={18} />}
+              />
+              <Stat
+                title="Growth Score"
+                value={growthScore}
+                note={`${business} · ${city}`}
+                icon={<Sparkles size={18} />}
+              />
             </div>
           )}
-
-          <footer>
-            © 2026 LocalGrow AI{" "}
-            <span>Built for local business growth in Maharashtra</span>
-          </footer>
         </div>
       </section>
-
-      {enquiryOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.55)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-            zIndex: 60,
-          }}
-          onClick={() => setEnquiryOpen(false)}
-        >
-          <div
-            className="panel"
-            style={{
-              width: "100%",
-              maxWidth: "460px",
-              padding: "24px",
-              borderRadius: "16px",
-              background: "#ffffff",
-              boxShadow: "0 20px 40px rgba(0,0,0,0.2)",
-              display: "grid",
-              gap: "12px",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <span className="eyebrow">LOCALGROW SERVICES</span>
-                <h3 style={{ margin: "2px 0 0" }}>Marketing Service Enquiry</h3>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setEnquiryOpen(false)}
-                aria-label="Close modal"
-              >
-                <X size="{18}"/>
-              </button>
-            </div>
-
-            {enquirySubmitted ? (
-              <div style={{ display: "grid", gap: "12px", padding: "8px 0" }}>
-                <div
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "8px",
-                    color: "#059669",
-                    fontWeight: 700,
-                  }}
-                >
-                  <CheckCircle2 size="{20}"/>
-                  <span>Enquiry Ready & Sent!</span>
-                </div>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: "14px",
-                    color: "#4b5563",
-                    lineHeight: 1.5,
-                  }}
-                >
-                  Aapki details <b>{business} ({city})</b> ke liye tayar kar di gayi
-                  hain aur WhatsApp compose window khul gayi hai.
-                </p>
-                <button
-                  type="button"
-                  className="primary-btn full"
-                  onClick={() => setEnquiryOpen(false)}
-                >
-                  Done
-                </button>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleEnquirySubmit}
-                style={{ display: "grid", gap: "10px" }}
-              >
-                <label className="field">
-                  <span>Your Name</span>
-                  <input
-                    type="text"
-                    required
-                    value={enquiryName}
-                    onChange={(e) => setEnquiryName(e.target.value)}
-                    placeholder="Enter your name"
-                  />
-                </label>
-                <label className="field">
-                  <span>Phone / WhatsApp Number</span>
-                  <input
-                    type="tel"
-                    required
-                    value={enquiryPhone}
-                    onChange={(e) => setEnquiryPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
-                  />
-                </label>
-                <label className="field">
-                  <span>Service Needed</span>
-                  <select
-                    value={enquiryService}
-                    onChange={(e) => setEnquiryService(e.target.value)}
-                  >
-                    {serviceOptions.map((srv) => (
-                      <option key={srv} value={srv}>
-                        {srv}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="field">
-                  <span>Campaign Details / Notes</span>
-                  <textarea
-                    rows={3}
-                    value={enquiryNotes}
-                    onChange={(e) => setEnquiryNotes(e.target.value)}
-                    placeholder="Tell us about your upcoming festival, offer, or goal..."
-                  />
-                </label>
-                <button
-                  type="submit"
-                  className="primary-btn full"
-                  disabled={enquirySubmitting}
-                >
-                  <Send size="{15}"/>{" "}
-                  {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
-      {upgradeOpen && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(0, 0, 0, 0.6)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-            zIndex: 70,
-          }}
-          onClick={() => setUpgradeOpen(false)}
-        >
-          <div
-            className="panel"
-            style={{
-              width: "100%",
-              maxWidth: "460px",
-              padding: "24px",
-              borderRadius: "18px",
-              background: "#ffffff",
-              boxShadow: "0 20px 45px rgba(0,0,0,0.22)",
-              display: "grid",
-              gap: "14px",
-              position: "relative",
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div>
-                <span className="eyebrow">LOCALGROW AI PRO</span>
-                <h3 style={{ margin: "2px 0 0", fontSize: "20px" }}>
-                  {isTrialLocked
-                    ? "Aapke 3 Free Credits Poore Ho Gaye! 🚀"
-                    : "Unlimited Posters & Reels Unlock Karein"}
-                </h3>
-              </div>
-              <button
-                type="button"
-                className="icon-btn"
-                onClick={() => setUpgradeOpen(false)}
-                aria-label="Close upgrade modal"
-              >
-                <X size="{18}"/>
-              </button>
-            </div>
-
-            <p style={{ margin: 0, fontSize: "13.5px", color: "#4b5563", lineHeight: 1.5 }}>
-              Apne business <b>{business}</b> ke liye unlimited Marathi, Hindi & English
-              offer posters, festival designs, reel scripts aur 30-day marketing plans
-              banayein.
-            </p>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("monthly")}
-                style={{
-                  padding: "12px",
-                  borderRadius: "12px",
-                  border:
-                    selectedPlan === "monthly"
-                      ? "2px solid #2563eb"
-                      : "1px solid #d1d5db",
-                  background: selectedPlan === "monthly" ? "#eff6ff" : "#ffffff",
-                  textAlign: "left",
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#2563eb" }}>
-                  MONTHLY PLAN
-                </div>
-                <div style={{ fontSize: "22px", fontWeight: 800, margin: "4px 0" }}>
-                  ₹199<span style={{ fontSize: "12px", fontWeight: 500 }}>/mo</span>
-                </div>
-                <div style={{ fontSize: "11.5px", color: "#6b7280" }}>
-                  Unlimited Posters & Reels
-                </div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedPlan("yearly")}
-                style={{
-                  padding: "12px",
-                  borderRadius: "12px",
-                  border:
-                    selectedPlan === "yearly"
-                      ? "2px solid #059669"
-                      : "1px solid #d1d5db",
-                  background: selectedPlan === "yearly" ? "#ecfdf5" : "#ffffff",
-                  textAlign: "left",
-                  cursor: "pointer",
-                }}
-              >
-                <div style={{ fontSize: "12px", fontWeight: 700, color: "#059669" }}>
-                  YEARLY • BEST VALUE
-                </div>
-                <div style={{ fontSize: "22px", fontWeight: 800, margin: "4px 0" }}>
-                  ₹999<span style={{ fontSize: "12px", fontWeight: 500 }}>/yr</span>
-                </div>
-                <div style={{ fontSize: "11.5px", color: "#6b7280" }}>
-                  12 Months Full Access
-                </div>
-              </button>
-            </div>
-
-            <div style={{ display: "grid", gap: "8px", marginTop: "4px" }}>
-              <button
-                type="button"
-                className="primary-btn full"
-                onClick={handleRazorpayCheckout}
-                disabled={paying}
-              >
-                {paying
-                  ? "Opening Razorpay..."
-                  : `Pay ${selectedPlan === "monthly" ? "₹199" : "₹999"} via UPI / Card →`}
-              </button>
-
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={handleUpgradeWhatsApp}
-              >
-                Payment Done? Send Screenshot on WhatsApp to Activate
-              </button>
-            </div>
-
-            <div
-              style={{
-                fontSize: "11.5px",
-                color: "#6b7280",
-                textAlign: "center",
-              }}
-            >
-              UPI, GPay, PhonePe, Paytm & Cards accepted • Instant activation
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
-}
-
-function wrapCanvasText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number
-): number {
-  const words = text.split(" ");
-  let line = "";
-  let currentY = y;
-  for (let n = 0; n < words.length; n++) {
-    const testLine = line + words[n] + " ";
-    const metrics = ctx.measureText(testLine);
-    if (metrics.width > maxWidth && n > 0) {
-      ctx.fillText(line.trim(), x, currentY);
-      line = words[n] + " ";
-      currentY += lineHeight;
-    } else {
-      line = testLine;
-    }
-  }
-  if (line.trim()) {
-    ctx.fillText(line.trim(), x, currentY);
-  }
-  return currentY;
 }
 
 function Stat({
@@ -3214,7 +1132,7 @@ function Action({
   onClick: () => void;
 }) {
   return (
-    <button className="action-card" onClick={onClick}>
+    <button type="button" className="action-card" onClick={onClick}>
       <div className="action-icon">{icon}</div>
       <div>
         <div className="action-title">
@@ -3223,16 +1141,6 @@ function Action({
         </div>
         <p>{desc}</p>
       </div>
-    </button>
-  );
-}
-
-function Checklist({ text, onClick }: { text: string; onClick: () => void }) {
-  return (
-    <button className="check-row" onClick={onClick}>
-      <span className="check-circle" />
-      {text}
-      <span className="check-arrow">→</span>
     </button>
   );
 }
