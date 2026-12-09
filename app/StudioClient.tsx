@@ -1876,7 +1876,7 @@ Week 4: Conversion & Monthly Review
                   }
                   note="Updates as you create"
                   icon={<BarChart3/>}
-                    />
+                />
               </div>
               <div className="section-heading">
                 <div>
