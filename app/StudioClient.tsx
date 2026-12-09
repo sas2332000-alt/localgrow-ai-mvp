@@ -1854,28 +1854,34 @@ Week 4: Conversion & Monthly Review
                 </button>
               </div>
               <div className="stats-grid">
+                <div className="stats-grid">
                 <Stat
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText/>}
+                  icon={<MessageSquareText />}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
+                <Stat
+                  title="Campaigns"
+                  value={contentCount > 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap/>}
+                  icon={<Zap />}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store/>}
+                  icon={<Store />}
                 />
-                <Stat contentCount title="Growth score" value="{"> 0
+                <Stat
+                  title="Growth score"
+                  value={
+                    contentCount > 0
                       ? `${Math.min(60 + contentCount * 5, 98)}/100`
                       : "—"
                   }
                   note="Updates as you create"
-                  icon={<BarChart3/>}
+                  icon={<BarChart3 />}
                 />
               </div>
               <div className="section-heading">
@@ -1886,7 +1892,7 @@ Week 4: Conversion & Monthly Review
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles/>}
+                  icon={<WandSparkles />}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
