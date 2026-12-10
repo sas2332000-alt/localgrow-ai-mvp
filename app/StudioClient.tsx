@@ -1731,7 +1731,7 @@ Week 4: Conversion & Monthly Review
                   note="Saved in Supabase Cloud"
                   icon={<MessageSquareText size={18}/>}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value={contentCount> 0 ? "Active" : "0"}
                   note="Ready to publish"
                   icon={<Zap size={18}/>}
                 />
