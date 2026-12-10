@@ -356,6 +356,88 @@ const [followUpStage, setFollowUpStage] = useState<"First Reminder" | "Offer Upd
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
+  const festivalPresets = [
+  {
+    id: "gudi-padwa",
+    label: "Gudi Padwa / New Year",
+    offer: "Gudi Padwa Special Festive Collection & Offer",
+    hookMr: "गुढीपाडव्याच्या सणात तुमच्या स्टाईलला द्या नवा लूक! ✨",
+    hookEn: "Upgrade your festive look this Gudi Padwa! ✨",
+    captionMr: "नव्या वर्षाची सुरुवात खास कलेक्शनसोबत! आजच भेट द्या आणि सणाच्या ऑफर्सचा लाभ घ्या.",
+    captionEn: "Start the new season in style! Visit us today for exclusive festive picks and offers.",
+  },
+  {
+    id: "shiv-jayanti",
+    label: "Shiv Jayanti",
+    offer: "Shiv Jayanti Special Traditional & Festive Range",
+    hookMr: "शिवजयंती निमित्त खास पारंपारिक व सणासुदीचे कलेक्शन! 🚩",
+    hookEn: "Special festive & traditional picks for Shiv Jayanti! 🚩",
+    captionMr: "शिवजयंतीच्या हार्दिक शुभेच्छा! खास कलेक्शन आणि माहितीसाठी आजच संपर्क साधा.",
+    captionEn: "Celebrating Shiv Jayanti with fresh arrivals—visit our store or message us today.",
+  },
+  {
+    id: "ganeshotsav",
+    label: "Ganeshotsav",
+    offer: "Ganeshotsav Festive Dhamaka & Combo Offer",
+    hookMr: "गणपती बाप्पाच्या आगमनासाठी खास सणासुदीचा बेत! 🙏",
+    hookEn: "Festive ready for Ganeshotsav with special picks! 🙏",
+    captionMr: "बाप्पाच्या स्वागतासाठी नवीन कलेक्शन आणि खास ऑफर्स सुरू. लवकर भेट द्या!",
+    captionEn: "Fresh festive arrivals and special offers are live—drop by early for the best choices!",
+  },
+  {
+    id: "diwali",
+    label: "Diwali",
+    offer: "Diwali Grand Festive Sale & Gift Picks",
+    hookMr: "दिवाळीच्या सणात घरभर आणि स्टाईलमध्ये उजळण! 🪔",
+    hookEn: "Brighten up your celebrations with Diwali specials! 🪔",
+    captionMr: "दिवाळीच्या खास ऑफर्स आणि नवीन कलेक्शनसाठी आजच भेट द्या.",
+    captionEn: "Shop our Diwali specials and festive range—visit us today for great deals.",
+  },
+  {
+    id: "weekend-sale",
+    label: "Weekend Special Offer",
+    offer: "Weekend Special Offer — Limited Time Picks",
+    hookMr: "या वीकेंडला चुकवू नका — खास मर्यादित ऑफर! 🔥",
+    hookEn: "Don't miss this weekend's special offer! 🔥",
+    captionMr: "फक्त या वीकेंडपुरते खास पर्याय आणि ऑफर. आजच भेट द्या किंवा मेसेज करा.",
+    captionEn: "Special weekend picks and offers available for a limited time—visit or message us today.",
+  },
+];
+
+const [selectedFestivalId, setSelectedFestivalId] = useState<string>(festivalPresets[0].id);
+
+const activeFestival =
+  festivalPresets.find((item) => item.id === selectedFestivalId) || festivalPresets[0];
+
+const applyFestivalToContentStudio = () => {
+  const isMr = language === "Marathi";
+  const hook = isMr ? activeFestival.hookMr : activeFestival.hookEn;
+  const caption = isMr ? activeFestival.captionMr : activeFestival.captionEn;
+  const shop = business || "our store";
+  const loc = city ? ` (${city})` : "";
+
+  setTopic(activeFestival.offer);
+  setOutput({
+    hook,
+    script: isMr
+      ? `${hook}\n\n${shop}${loc} मध्ये ${activeFestival.label} निमित्त खास कलेक्शन आलं आहे. आजच भेट द्या!`
+      : `${hook}\n\nCheck out our ${activeFestival.label} specials at ${shop}${loc}. Visit us today!`,
+    caption: `${caption} #${shop.replace(/\s+/g, "")} ${city ? `#${city.replace(/\s+/g, "")}` : ""}`.trim(),
+    hashtags: `#LocalBusiness #FestiveOffer #${activeFestival.label.replace(/[^a-zA-Z0-9]/g, "")}`,
+  });
+  setActive("AI Content Studio");
+};
+
+const applyFestivalToPosterStudio = () => {
+  const isMr = language === "Marathi";
+  setPosterOffer(activeFestival.offer);
+  setPosterData((prev) => ({
+    ...prev,
+    headline: activeFestival.label.toUpperCase(),
+    subtext: isMr ? activeFestival.captionMr : activeFestival.captionEn,
+  }));
+  setActive("Poster Studio");
+};
 
   const [output, setOutput] = useState<{
     hook: string;
