@@ -2732,8 +2732,6 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Marketing Planner")}
                   />
-                    onClick={() => setActive("Marketing Planner")}
-                  />
 
                   <button
                     type="button"
