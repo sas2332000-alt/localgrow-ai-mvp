@@ -1527,6 +1527,7 @@ Week 4: Conversion & Monthly Review
     { name: "Overview", icon: LayoutDashboard },
     { name: "AI Content Studio", icon: WandSparkles },
     { name: "Poster Studio", icon: FileImage },
+    { name: "WhatsApp & Google Hub", icon: Send }, // Naya Tab
     { name: "Marketing Planner", icon: CalendarDays },
     { name: "Saved History", icon: History },
     { name: "My Business", icon: Store },
@@ -1939,6 +1940,34 @@ Week 4: Conversion & Monthly Review
                     >
                       Copy content
                     </button>
+                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                      <button
+                        type="button"
+                        className="secondary-btn"
+                        onClick={() =>
+                          navigator.clipboard?.writeText(
+                            `${output.hook}\n\n${output.script}\n\n${output.caption}\n\n${output.hashtags}`
+                          )
+                        }
+                      >
+                        Copy content
+                      </button>
+                      <button
+                        type="button"
+                        className="primary-btn"
+                        onClick={() => {
+                          setPosterOffer(topic);
+                          setPosterData((prev) => ({
+                            ...prev,
+                            headline: topic.toUpperCase(),
+                            subtext: output.caption.slice(0, 110),
+                          }));
+                          setActive("Poster Studio");
+                        }}
+                      >
+                        <FileImage size={16} /> Turn into Poster →
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div className="empty-state">
