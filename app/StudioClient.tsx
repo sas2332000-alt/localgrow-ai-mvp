@@ -282,6 +282,9 @@ const posterOccasions = [
 ];
 
 export default function StudioClient() {
+  const [leadName, setLeadName] = useState("");
+const [leadItem, setLeadItem] = useState("");
+const [followUpStage, setFollowUpStage] = useState<"First Reminder" | "Offer Update" | "Final Check-in">("First Reminder");
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
@@ -359,6 +362,31 @@ export default function StudioClient() {
     setEnquirySubmitted(false);
     setEnquiryOpen(true);
   }
+  const buildFollowUpMessage = () => {
+  const customer = leadName.trim() || (language === "Marathi" ? "मित्र" : "there");
+  const item = leadItem.trim() || (language === "Marathi" ? "तुम्ही विचारलेली माहिती" : "the item you enquired about");
+  const shop = business || "our store";
+  const loc = city ? ` (${city})` : "";
+  const contact = phone ? `\n📞 ${phone}` : "";
+
+  if (language === "Marathi") {
+    if (followUpStage === "Offer Update") {
+      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* कडून खास अपडेट — *${item}* साठी आजच खास ऑफर / नवीन पर्याय उपलब्ध आहेत.\n\nतुम्हाला आवडल्यास आज भेट द्या किंवा या मेसेजला रिप्लाय करा.${contact}`;
+    }
+    if (followUpStage === "Final Check-in") {
+      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून एक शेवटची विचारपूस — *${item}* बाबत काही प्रश्न किंवा मदत हवी असल्यास नक्की कळवा. आम्ही नेहमी सेवेत आहोत!${contact}`;
+    }
+    return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून बोलत आहोत. तुम्ही *${item}* बद्दल विचारणा केली होती—तुम्हाला काही अधिक माहिती किंवा पर्याय पाहायचे असतील तर नक्की कळवा.${contact}`;
+  }
+
+  if (followUpStage === "Offer Update") {
+    return `Hi ${customer} 🙏\nQuick update from *${shop}${loc}* — we have a special offer / fresh options ready for *${item}*.\n\nFeel free to drop by or reply here if you'd like to check it out.${contact}`;
+  }
+  if (followUpStage === "Final Check-in") {
+    return `Hi ${customer} 🙏\nJust a quick final check-in from *${shop}${loc}* regarding *${item}*. Let us know if you have any questions or need help—happy to assist anytime!${contact}`;
+  }
+  return `Hi ${customer} 🙏\nFollowing up from *${shop}${loc}* regarding *${item}*. Let me know if you'd like more details, pricing, or options!${contact}`;
+};
 
   async function handleEnquirySubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -2449,6 +2477,89 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
+          <div className="panel form-panel" style={{ marginTop: "16px" }}>
+  <div className="panel-header">
+    <div>
+      <span className="eyebrow">LEAD CONVERSION</span>
+      <h2>Customer Follow-Up Message Generator</h2>
+      <p className="muted">
+        Purani enquiries ke liye polite WhatsApp reminder aur quick share.
+      </p>
+    </div>
+    <span className="badge">SALES</span>
+  </div>
+
+  <div className="two-col">
+    <label className="field">
+      Customer Name
+      <input
+        type="text"
+        placeholder="e.g. Rahul / Priya"
+        value={leadName}
+        onChange={(e) => setLeadName(e.target.value)}
+      />
+    </label>
+
+    <label className="field">
+      Enquired Item / Service
+      <input
+        type="text"
+        placeholder="e.g. Wedding Suit, Festive Combo"
+        value={leadItem}
+        onChange={(e) => setLeadItem(e.target.value)}
+      />
+    </label>
+  </div>
+
+  <label className="field">
+    Follow-Up Stage
+    <select
+      value={followUpStage}
+      onChange={(e) =>
+        setFollowUpStage(
+          e.target.value as "First Reminder" | "Offer Update" | "Final Check-in"
+        )
+      }
+    >
+      <option value="First Reminder">First Reminder</option>
+      <option value="Offer Update">Offer Update</option>
+      <option value="Final Check-in">Final Check-in</option>
+    </select>
+  </label>
+
+  <div className="content-piece">
+    <small>READY FOLLOW-UP MESSAGE ({language.toUpperCase()})</small>
+    <p style={{ whiteSpace: "pre-line", fontSize: "13px" }}>
+      {buildFollowUpMessage()}
+    </p>
+  </div>
+
+  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+    <button
+      type="button"
+      className="secondary-btn"
+      onClick={() => navigator.clipboard?.writeText(buildFollowUpMessage())}
+    >
+      <Copy size={14} /> Copy Message
+    </button>
+
+    <button
+      type="button"
+      className="primary-btn"
+      onClick={() => {
+        const cleanPhone = phone.replace(/\D/g, "");
+        const whatsappUrl = cleanPhone
+          ? `https://wa.me/91${cleanPhone.slice(-10)}?text=${encodeURIComponent(
+              buildFollowUpMessage()
+            )}`
+          : `https://wa.me/?text=${encodeURIComponent(buildFollowUpMessage())}`;
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      }}
+    >
+      <Send size={14} /> Open in WhatsApp
+    </button>
+  </div>
+</div>
 
           {active === "Marketing Planner" && (
             <div className="studio-layout">
