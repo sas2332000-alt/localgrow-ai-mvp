@@ -1788,13 +1788,23 @@ Week 4: Conversion & Monthly Review
                     </div>
                     <ClipboardList size="{20}"/>
                   </div>
-                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
+                  <Checklist
+                    text="Save your business details to cloud"
+                    onClick={() => setActive("My Business")}
                   />
-                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
+                  <Checklist
+                    text="Generate your first reel script"
+                    onClick={() => setActive("AI Content Studio")}
                   />
-                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
+                  <Checklist
+                    text="Create a downloadable offer poster"
+                    onClick={() => setActive("Poster Studio")}
                   />
                 </div>
+                <div className="panel service-panel">
+                  <div className="service-icon">
+                    <Sparkles size={20} />
+                  </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
                     <Sparkles size="{20}"/>
