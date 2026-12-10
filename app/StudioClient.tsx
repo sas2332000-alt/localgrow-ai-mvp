@@ -3451,6 +3451,111 @@ Week 4: Conversion & Monthly Review
           </div>
         </div>
       )}
+      {showUpgradeModal && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(15, 23, 42, 0.65)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+            zIndex: 9999,
+          }}
+        >
+          <div
+            className="panel"
+            style={{
+              width: "100%",
+              maxWidth: "420px",
+              backgroundColor: "#ffffff",
+              padding: "20px",
+              borderRadius: "16px",
+            }}
+          >
+            <div className="panel-header">
+              <div>
+                <span className="eyebrow">PRO SUBSCRIPTION</span>
+                <h2>Unlock Unlimited LocalGrow AI</h2>
+                <p className="muted">
+                  3 free generations complete ho gaye hain. Unlimited access ke liye ₹{PRO_PRICE}/mahina UPI se pay karein.
+                </p>
+              </div>
+            </div>
+
+            <div style={{ textAlign: "center", margin: "12px 0" }}>
+              <img
+                src={upiQrImageUrl}
+                alt="UPI QR Code"
+                style={{ width: "180px", height: "180px", margin: "0 auto", borderRadius: "10px" }}
+              />
+              <p style={{ fontSize: "13px", fontWeight: 700, marginTop: "8px" }}>
+                UPI ID: {UPI_ID}
+              </p>
+              <p style={{ fontSize: "12px", color: "#64748b" }}>
+                Amount: ₹{PRO_PRICE} / month
+              </p>
+            </div>
+
+            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
+              <a
+                href={upiIntentUrl}
+                className="primary-btn"
+                style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
+              >
+                Pay ₹{PRO_PRICE} via UPI App
+              </a>
+
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => {
+                  const proofMsg = `Namaste! Maine LocalGrow AI Pro (₹${PRO_PRICE}/mo) ke liye UPI payment kar diya hai. Mera business: ${
+                    business || ""
+                  } (${city || ""}). Kripya Pro code bhej dein.`;
+                  window.open(
+                    `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(proofMsg)}`,
+                    "_blank",
+                    "noopener,noreferrer"
+                  );
+                }}
+              >
+                Send Payment Proof on WhatsApp
+              </button>
+            </div>
+
+            <label className="field">
+              Enter Pro Unlock Code (after payment)
+              <input
+                type="text"
+                placeholder="e.g. LOCALGROWPRO"
+                value={unlockCodeInput}
+                onChange={(e) => setUnlockCodeInput(e.target.value)}
+              />
+            </label>
+
+            {unlockError && (
+              <p style={{ color: "#dc2626", fontSize: "12px", marginTop: "6px" }}>
+                {unlockError}
+              </p>
+            )}
+
+            <div style={{ display: "flex", gap: "8px", marginTop: "12px", justifyContent: "space-between" }}>
+              <button type="button" className="primary-btn" onClick={handleUnlockPro}>
+                Activate Pro
+              </button>
+              <button
+                type="button"
+                className="chip-btn"
+                onClick={() => setShowUpgradeModal(false)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
