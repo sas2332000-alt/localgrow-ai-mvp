@@ -1745,13 +1745,13 @@ Week 4: Conversion & Monthly Review
                   title="Growth score"
                   value={growthScoreValue}
                   note="Updates as you create"
-                  icon={<BarChart3 size="{18}"/>}
-                />
-              </div>
-              <div className="section-heading">
-                <div>
-                  <h2>Quick actions</h2>
-                  <p>Get your next marketing task done in minutes.</p>
+                      icon={<BarChart3 size={18} />}
+                    />
+                  </div>
+                  <div className="section-heading">
+                    <div>
+                      <h2>Quick actions</h2>
+                      <p>Get your next marketing task done in minutes.</p>
                 </div>
               </div>
               <div className="actions-grid">
