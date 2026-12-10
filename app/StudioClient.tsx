@@ -2616,8 +2616,11 @@ Week 4: Conversion & Monthly Review
                   note={`${pct(posterCount)}% of total content`}
                   icon={<FileImage size="{18}"/>}
                 />
-                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays size="{18}"/>}
+                <Stat
+                  title="30-Day Plans"
+                  value={String(planCount)}
+                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays size={18} />}
                 />
               </div>
 
