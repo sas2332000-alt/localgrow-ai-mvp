@@ -2320,6 +2320,135 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
+          {active === "WhatsApp & Google Hub" && (
+            <div className="studio-layout">
+              <div className="panel form-panel">
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">GOOGLE MAPS & WHATSAPP</span>
+                    <h2>Direct Chat Link & Broadcast</h2>
+                    <p className="muted">
+                      Google Business Profile aur WhatsApp Status ke liye instant tools.
+                    </p>
+                  </div>
+                  <span className="badge">2026 GROWTH</span>
+                </div>
+
+                <div className="content-piece">
+                  <small>YOUR GOOGLE MAPS WHATSAPP LINK</small>
+                  <p style={{ fontWeight: 700, wordBreak: "break-all" }}>
+                    {`https://wa.me/91${phone.replace(/\D/g, "").slice(-10)}`}
+                  </p>
+                  <p style={{ fontSize: "12px", color: "#64748b", marginTop: "6px" }}>
+                    Is link ko apne Google Business Profile → Edit Profile → Contact → Chat (WhatsApp) mein paste karein taaki Maps par seedha Message button dikhe.
+                  </p>
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    style={{ marginTop: "10px" }}
+                    onClick={() =>
+                      navigator.clipboard?.writeText(
+                        `https://wa.me/91${phone.replace(/\D/g, "").slice(-10)}`
+                      )
+                    }
+                  >
+                    <Copy size={14} /> Copy WhatsApp Link
+                  </button>
+                </div>
+
+                <div className="content-piece">
+                  <small>QUICK WHATSAPP BROADCAST TEMPLATE</small>
+                  <p style={{ whiteSpace: "pre-line", fontSize: "13px" }}>
+                    {language === "Marathi"
+                      ? `नमस्कार! 🙏 *${business} (${city})* मध्ये नवीन कलेक्शन आणि खास ऑफर्स सुरू झाल्या आहेत!\n\n📍 पत्ता: ${city}\n📞 संपर्क: ${phone}\n\nआजच भेट द्या किंवा या मेसेजला रिप्लाय करा!`
+                      : `Hello! 🙏 New arrivals & special offers are live at *${business} (${city})*!\n\n📍 Location: ${city}\n📞 Call/WhatsApp: ${phone}\n\nVisit us today or reply here for details!`}
+                  </p>
+                  <button
+                    type="button"
+                    className="primary-btn"
+                    style={{ marginTop: "10px" }}
+                    onClick={() => {
+                      const msg =
+                        language === "Marathi"
+                          ? `नमस्कार! 🙏 *${business} (${city})* मध्ये नवीन कलेक्शन आणि खास ऑफर्स सुरू झाल्या आहेत!\n\n📍 पत्ता: ${city}\n📞 संपर्क: ${phone}\n\nआजच भेट द्या किंवा या मेसेजला रिप्लाय करा!`
+                          : `Hello! 🙏 New arrivals & special offers are live at *${business} (${city})*!\n\n📍 Location: ${city}\n📞 Call/WhatsApp: ${phone}\n\nVisit us today or reply here for details!`;
+                      window.open(
+                        `https://wa.me/?text=${encodeURIComponent(msg)}`,
+                        "_blank",
+                        "noopener,noreferrer"
+                      );
+                    }}
+                  >
+                    <Send size={15} /> Share on WhatsApp
+                  </button>
+                </div>
+              </div>
+
+              <div className="panel output-panel">
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">GOOGLE REVIEWS</span>
+                    <h2>Ready-to-Use Review Replies</h2>
+                    <p className="muted">
+                      Customers ke Google reviews par fast reply karke local ranking badhayein.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="generated">
+                  <div className="content-piece">
+                    <small>5-STAR REVIEW REPLY ({language.toUpperCase()})</small>
+                    <p style={{ fontSize: "13px" }}>
+                      {language === "Marathi"
+                        ? `खूप खूप धन्यवाद! 🙏 ${business} (${city}) ला भेट दिल्याबद्दल आणि ५-स्टार रिव्ह्यू दिल्याबद्दल आम्ही आभारी आहोत. लवकरच पुन्हा भेट द्या!`
+                        : `Thank you so much for your 5-star review! 🙏 We are glad you loved your experience at ${business} (${city}). Looking forward to serving you again soon!`}
+                    </p>
+                    <button
+                      type="button"
+                      className="chip-btn"
+                      style={{ marginTop: "8px" }}
+                      onClick={() =>
+                        navigator.clipboard?.writeText(
+                          language === "Marathi"
+                            ? `खूप खूप धन्यवाद! 🙏 ${business} (${city}) ला भेट दिल्याबद्दल आणि ५-स्टार रिव्ह्यू दिल्याबद्दल आम्ही आभारी आहोत. लवकरच पुन्हा भेट द्या!`
+                            : `Thank you so much for your 5-star review! 🙏 We are glad you loved your experience at ${business} (${city}). Looking forward to serving you again soon!`
+                        )
+                      }
+                    >
+                      <Copy size={13} /> Copy Reply
+                    </button>
+                  </div>
+
+                  <div className="content-piece">
+                    <small>ASK CUSTOMER FOR GOOGLE REVIEW (WHATSAPP)</small>
+                    <p style={{ fontSize: "13px" }}>
+                      {language === "Marathi"
+                        ? `नमस्कार! *${business}, ${city}* मधून खरेदी केल्याबद्दल धन्यवाद. तुमचा अनुभव कसा होता हे आम्हाला Google वर रिव्ह्यू देऊन नक्की कळवा! 🙏`
+                        : `Hi! Thank you for visiting *${business}, ${city}*. We would love your feedback—please leave us a quick rating on Google! 🙏`}
+                    </p>
+                    <button
+                      type="button"
+                      className="secondary-btn"
+                      style={{ marginTop: "8px" }}
+                      onClick={() => {
+                        const revText =
+                          language === "Marathi"
+                            ? `नमस्कार! *${business}, ${city}* मधून खरेदी केल्याबद्दल धन्यवाद. तुमचा अनुभव कसा होता हे आम्हाला Google वर रिव्ह्यू देऊन नक्की कळवा! 🙏`
+                            : `Hi! Thank you for visiting *${business}, ${city}*. We would love your feedback—please leave us a quick rating on Google! 🙏`;
+                        window.open(
+                          `https://wa.me/?text=${encodeURIComponent(revText)}`,
+                          "_blank",
+                          "noopener,noreferrer"
+                        );
+                      }}
+                    >
+                      <Send size={14} /> Send Review Request
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {active === "Marketing Planner" && (
             <div className="studio-layout">
