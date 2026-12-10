@@ -1729,7 +1729,7 @@ Week 4: Conversion & Monthly Review
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText size="{18}"/>}
+                  icon={<MessageSquareText size={18}/>}
                 />
                 <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
                   note="Ready to publish"
@@ -1739,7 +1739,7 @@ Week 4: Conversion & Monthly Review
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store size="{18}"/>}
+                  icon={<Store size={18}/>}
                 />
                 <Stat
                   title="Growth score"
