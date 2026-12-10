@@ -824,3 +824,52 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+body {
+  font-family: var(--font-jakarta), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+
+.trial-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .topbar {
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 8px 12px;
+  }
+
+  .breadcrumb {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .trial-pill {
+    font-size: 11px;
+    padding: 5px 9px;
+  }
+
+  .top-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  h1 {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .subhead {
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  .stat-card strong {
+    font-size: 23px;
+  }
+}
