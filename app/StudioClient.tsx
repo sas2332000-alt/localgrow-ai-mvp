@@ -1786,7 +1786,7 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size="{20}"/>
+                    <ClipboardList size={20}/>
                   </div>
                   <Checklist
                     text="Save your business details to cloud"
@@ -1804,10 +1804,6 @@ Week 4: Conversion & Monthly Review
                 <div className="panel service-panel">
                   <div className="service-icon">
                     <Sparkles size={20} />
-                  </div>
-                <div className="panel service-panel">
-                  <div className="service-icon">
-                    <Sparkles size="{20}"/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
