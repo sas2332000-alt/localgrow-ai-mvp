@@ -427,6 +427,69 @@ const applyFestivalToContentStudio = () => {
   });
   setActive("AI Content Studio");
 };
+  const FREE_GENERATION_LIMIT = 3;
+const UPI_ID = "sas2332000-1@okaxis";
+const PRO_PRICE = 299;
+const SUPPORT_WHATSAPP = "7219471213";
+
+const [usedGenerations, setUsedGenerations] = useState<number>(0);
+const [isProUnlocked, setIsProUnlocked] = useState<boolean>(false);
+const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
+const [unlockCodeInput, setUnlockCodeInput] = useState<string>("");
+const [unlockError, setUnlockError] = useState<string>("");
+
+useEffect(() => {
+  try {
+    const savedCount = Number(localStorage.getItem("localgrow_used_gens") || "0");
+    const savedPro = localStorage.getItem("localgrow_is_pro") === "true";
+    if (!Number.isNaN(savedCount)) setUsedGenerations(savedCount);
+    setIsProUnlocked(savedPro);
+  } catch {
+    // ignore storage errors
+  }
+}, []);
+
+const canRunGeneration = () => {
+  if (isProUnlocked) return true;
+  if (usedGenerations < FREE_GENERATION_LIMIT) return true;
+  setShowUpgradeModal(true);
+  return false;
+};
+
+const recordGenerationUse = () => {
+  if (isProUnlocked) return;
+  const nextCount = usedGenerations + 1;
+  setUsedGenerations(nextCount);
+  try {
+    localStorage.setItem("localgrow_used_gens", String(nextCount));
+  } catch {
+    // ignore storage errors
+  }
+};
+
+const handleUnlockPro = () => {
+  const cleanCode = unlockCodeInput.trim().toUpperCase();
+  if (cleanCode === "LOCALGROWPRO" || cleanCode === "PRO299") {
+    setIsProUnlocked(true);
+    setShowUpgradeModal(false);
+    setUnlockError("");
+    try {
+      localStorage.setItem("localgrow_is_pro", "true");
+    } catch {
+      // ignore storage errors
+    }
+  } else {
+    setUnlockError("Galat code hai. Payment ke baad WhatsApp par apna Pro code lein.");
+  }
+};
+
+const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
+  business || "LocalGrow AI"
+)}&am=${PRO_PRICE}&cu=INR&tn=${encodeURIComponent("LocalGrow AI Pro Monthly")}`;
+
+const upiQrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+  upiIntentUrl
+)}`;
 
 const applyFestivalToPosterStudio = () => {
   const isMr = language === "Marathi";
@@ -923,6 +986,7 @@ const applyFestivalToPosterStudio = () => {
   }
 
   async function handleGenerateContent() {
+    if (!canRunGeneration()) return;
     setLoading(true);
     setErrorMsg("");
     const controller = new AbortController();
@@ -1138,6 +1202,7 @@ const applyFestivalToPosterStudio = () => {
       const pack = buildSmartReelPack(r);
       setOutput(pack);
       setContentCount((c) => c + 1);
+      recordGenerationUse();
 
       try {
         await saveGenerationToDB("reel_and_caption", itemTopic, pack);
@@ -1148,6 +1213,7 @@ const applyFestivalToPosterStudio = () => {
       const pack = buildSmartReelPack({});
       setOutput(pack);
       setContentCount((c) => c + 1);
+      recordGenerationUse();
       try {
         await saveGenerationToDB("reel_and_caption", itemTopic, pack);
       } catch {
