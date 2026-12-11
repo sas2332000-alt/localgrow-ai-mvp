@@ -3849,11 +3849,13 @@ Week 4: Conversion & Monthly Review
 
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
               <a
-                href={upiIntentUrl}
-                className="primary-btn"
-                style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
-              >
-                Pay ₹{PRO_PRICE} via UPI App
+  href="https://rzp.io/rzp/https://rzp.io/rzp/qR2fxGkG"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="btn-primary"
+  style={{ display: "block", textAlign: "center", textDecoration: "none" }}
+>
+  Pay ₹299 with Razorpay
               </a>
 
               <button
