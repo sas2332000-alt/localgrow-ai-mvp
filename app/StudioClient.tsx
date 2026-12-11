@@ -489,8 +489,12 @@ const googleReviewUrl = !rawReview
     ? rawReview
     : `https://search.google.com/local/writereview?placeid=${encodeURIComponent(rawReview)}`;
 
-const googleReviewQrUrl = googleReviewUrl
-  ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(googleReviewUrl)}`
+const helperReviewPageUrl = googleReviewUrl
+  ? `${typeof window !== "undefined" ? window.location.origin : "https://localgrowai.in"}/review?shop=${encodeURIComponent(business || "Our Business")}&city=${encodeURIComponent(city || "")}&url=${encodeURIComponent(googleReviewUrl)}`
+  : "";
+
+const googleReviewQrUrl = helperReviewPageUrl
+  ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(helperReviewPageUrl)}`
   : "";
 // 3. AI / Smart Review Reply Generator
 const handleGenerateReviewReply = () => {
@@ -525,7 +529,7 @@ const handleGenerateReviewReply = () => {
 };
 
 const handleShareReviewQr = async () => {
-  if (!googleReviewUrl) return;
+  if (!helperReviewUrl) return;
   if (navigator.share) {
     try {
       await navigator.share({
