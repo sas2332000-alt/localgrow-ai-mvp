@@ -2791,6 +2791,204 @@ Week 4: Conversion & Monthly Review
   </div>
 </div>
       )}
+          // 1. State variables (StudioClient component ke andar add karein)
+const [reviewInput, setReviewInput] = useState("");
+const [customerRating, setCustomerRating] = useState<number>(5);
+const [customerReviewText, setCustomerReviewText] = useState("");
+const [replyLanguage, setReplyLanguage] = useState<"Hinglish" | "Marathi" | "English">("Hinglish");
+const [generatedReply, setGeneratedReply] = useState("");
+const [qrCopied, setQrCopied] = useState(false);
+const [replyCopied, setReplyCopied] = useState(false);
+
+// 2. Google Review URL & QR image builder
+const googleReviewUrl = useMemo(() => {
+  const raw = reviewInput.trim();
+  if (!raw) return "";
+  if (raw.startsWith("http://") || raw.startsWith("https://")) {
+    return raw;
+  }
+  return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(raw)}`;
+}, [reviewInput]);
+
+const googleReviewQrUrl = useMemo(() => {
+  if (!googleReviewUrl) return "";
+  return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(googleReviewUrl)}`;
+}, [googleReviewUrl]);
+
+// 3. AI / Smart Review Reply Generator
+const handleGenerateReviewReply = () => {
+  if (!canRunGeneration()) return;
+
+  const shopName = business || "LocalGrow AI";
+  const areaText = city ? ` (${city})` : "";
+  const cleanReview = customerReviewText.trim();
+
+  let draft = "";
+  if (replyLanguage === "Marathi") {
+    draft =
+      customerRating >= 4
+        ? `नमस्कार! ${shopName}${areaText} ला ${customerRating} स्टार रेटिंग आणि छान अभिप्राय दिल्याबद्दल खूप खूप धन्यवाद. ${cleanReview ? `"${cleanReview}" या शब्दांबद्दल मनःपूर्वक आभार. ` : ""}पुन्हा नक्की भेट द्या!`
+        : `नमस्कार! ${shopName}${areaText} ला ${customerRating} स्टार रेटिंग दिल्याबद्दल धन्यवाद. तुमच्या अनुभवाबद्दल आम्ही दिलगीर आहोत आणि आम्ही नक्की सुधारणा करू. कृपया आम्हाला संपर्क करा जेणेकरून आम्ही तुमचा अनुभव सुधारू शकू.`;
+  } else if (replyLanguage === "English") {
+    draft =
+      customerRating >= 4
+        ? `Thank you for the ${customerRating}-star rating for ${shopName}${areaText}! ${cleanReview ? `We appreciate your feedback: "${cleanReview}". ` : ""}We look forward to serving you again soon.`
+        : `Thank you for sharing your ${customerRating}-star feedback for ${shopName}${areaText}. We're sorry your experience fell short and are working to improve. Please reach out to us so we can make it right.`;
+  } else {
+    draft =
+      customerRating >= 4
+        ? `Namaste! ${shopName}${areaText} ko ${customerRating}-star rating aur pyare feedback ke liye bahut-bahut dhanyawad. ${cleanReview ? `Aapke review ("${cleanReview}") se humein bahut motivation mila. ` : ""}Aage bhi aise hi seva ka mauka dein!`
+        : `Namaste! ${shopName}${areaText} par ${customerRating}-star feedback dene ke liye dhanyawad. Aapko jo kami mehsoos hui uske liye khed hai, hum zaroor sudhar karenge. Kripya humein sampark karein taaki hum aapka anubhav behtar bana sakein.`;
+  }
+
+  setGeneratedReply(draft);
+  if (typeof recordGeneration === "function") {
+    recordGeneration();
+  }
+};
+
+const handleShareReviewQr = async () => {
+  if (!googleReviewUrl) return;
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: `${business || "Our Business"} - Google Review`,
+        text: `Apna review aur rating yahan share karein:`,
+        url: googleReviewUrl,
+      });
+      return;
+    } catch {
+      // Share cancel hone par copy fallback chalega
+    }
+  }
+  await navigator.clipboard.writeText(googleReviewUrl);
+  setQrCopied(true);
+  setTimeout(() => setQrCopied(false), 2000);
+};
+  // 4. UI JSX Block (apne desired tab ke andar active === "..." condition ke saath rakhein)
+<div className="panel form-panel" style={{ marginTop: "16px" }}>
+  <div className="panel-header">
+    <div>
+      <span className="eyebrow">GOOGLE BUSINESS & REVIEWS</span>
+      <h2>Review QR & AI Reply Assistant</h2>
+    </div>
+    <span className="badge">GROWTH</span>
+  </div>
+
+  <div className="two-col">
+    {/* Left: Review QR Generator & Share */}
+    <div>
+      <label className="field">
+        <span>Google Place ID ya Review Link</span>
+        <input
+          type="text"
+          value={reviewInput}
+          onChange={(e) => setReviewInput(e.target.value)}
+          placeholder="e.g. ChIJ... ya https://g.page/r/..."
+        />
+      </label>
+
+      {googleReviewUrl && (
+        <div style={{ marginTop: "12px" }}>
+          <img
+            src={googleReviewQrUrl}
+            alt="Google Review QR Code"
+            width={180}
+            height={180}
+          />
+          <p style={{ wordBreak: "break-all", fontSize: "12px" }}>
+            {googleReviewUrl}
+          </p>
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={handleShareReviewQr}
+            >
+              {qrCopied ? "Link Copied!" : "Share / Copy QR Link"}
+            </button>
+            <a
+              href={googleReviewQrUrl}
+              download="google-review-qr.png"
+              className="btn-secondary"
+            >
+              Download QR
+            </a>
+          </div>
+        </div>
+      )}
+    </div>
+
+    {/* Right: AI Review Reply Generator */}
+    <div>
+      <div className="two-col">
+        <label className="field">
+          <span>Customer Rating (1 - 5)</span>
+          <select
+            value={customerRating}
+            onChange={(e) => setCustomerRating(Number(e.target.value))}
+          >
+            <option value={5}>5 Stars</option>
+            <option value={4}>4 Stars</option>
+            <option value={3}>3 Stars</option>
+            <option value={2}>2 Stars</option>
+            <option value={1}>1 Star</option>
+          </select>
+        </label>
+
+        <label className="field">
+          <span>Reply Language</span>
+          <select
+            value={replyLanguage}
+            onChange={(e) =>
+              setReplyLanguage(e.target.value as "Hinglish" | "Marathi" | "English")
+            }
+          >
+            <option value="Hinglish">Hinglish</option>
+            <option value="Marathi">Marathi</option>
+            <option value="English">English</option>
+          </select>
+        </label>
+      </div>
+
+      <label className="field" style={{ marginTop: "8px" }}>
+        <span>Customer Review Text</span>
+        <textarea
+          rows={3}
+          value={customerReviewText}
+          onChange={(e) => setCustomerReviewText(e.target.value)}
+          placeholder="Customer ne kya likha hai yahan paste karein..."
+        />
+      </label>
+
+      <button
+        type="button"
+        className="btn-primary"
+        style={{ marginTop: "8px" }}
+        onClick={handleGenerateReviewReply}
+      >
+        Generate AI Reply
+      </button>
+
+      {generatedReply && (
+        <div style={{ marginTop: "12px" }}>
+          <p>{generatedReply}</p>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={async () => {
+              await navigator.clipboard.writeText(generatedReply);
+              setReplyCopied(true);
+              setTimeout(() => setReplyCopied(false), 2000);
+            }}
+          >
+            {replyCopied ? "Reply Copied!" : "Copy Reply"}
+          </button>
+        </div>
+      )}
+    </div>
+  </div>
+</div>
 
           {active === "Marketing Planner" && (
             <div className="studio-layout">
