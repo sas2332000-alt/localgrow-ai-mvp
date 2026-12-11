@@ -3849,7 +3849,7 @@ Week 4: Conversion & Monthly Review
 
             <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
               <a
-  href="https:"https://rzp.io/rzp/qR2fxGkG"
+  href="https://rzp.io/rzp/qR2fxGkG"
   target="_blank"
   rel="noopener noreferrer"
   className="btn-primary"
