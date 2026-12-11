@@ -450,6 +450,30 @@ useEffect(() => {
 }, []);
   // 1. State variables (StudioClient component ke andar add karein)
 const [reviewInput, setReviewInput] = useState("");
+  // Page load / refresh par saved link ya Place ID wapas laane ke liye
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem("localgrow_review_input");
+    if (saved) {
+      setReviewInput(saved);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}, []);
+
+// Jab bhi user link ya Place ID likhe/badle, turant localStorage mein save karein
+useEffect(() => {
+  try {
+    if (reviewInput.trim()) {
+      localStorage.setItem("localgrow_review_input", reviewInput);
+    } else {
+      localStorage.removeItem("localgrow_review_input");
+    }
+  } catch {
+    // ignore storage errors
+  }
+}, [reviewInput]);
 const [customerRating, setCustomerRating] = useState<number>(5);
 const [customerReviewText, setCustomerReviewText] = useState("");
 const [replyLanguage, setReplyLanguage] = useState<"Hinglish" | "Marathi" | "English">("Hinglish");
