@@ -428,7 +428,7 @@ const applyFestivalToContentStudio = () => {
   setActive("AI Content Studio");
 };
   const FREE_GENERATION_LIMIT = 3;
-const UPI_ID = "sas2332000-1@okaxis";
+const UPI_ID = "sas2332000-3@okaxis";
 const PRO_PRICE = 299;
 const SUPPORT_WHATSAPP = "7219471213";
 
