@@ -2706,6 +2706,7 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
+          {active === "whatsApp & Google Hub" &&
           <div className="panel form-panel" style={{ marginTop: "16px" }}>
   <div className="panel-header">
     <div>
@@ -2717,6 +2718,7 @@ Week 4: Conversion & Monthly Review
     </div>
     <span className="badge">SALES</span>
   </div>
+            )}
 
   <div className="two-col">
     <label className="field">
