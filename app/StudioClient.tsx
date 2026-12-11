@@ -529,7 +529,7 @@ const handleGenerateReviewReply = () => {
 };
 
 const handleShareReviewQr = async () => {
-  if (!helperReviewUrl) return;
+  if (!helperReviewpageUrl) return;
   if (navigator.share) {
     try {
       await navigator.share({
