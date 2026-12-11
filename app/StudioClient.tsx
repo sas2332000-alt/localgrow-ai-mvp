@@ -458,20 +458,16 @@ const [qrCopied, setQrCopied] = useState(false);
 const [replyCopied, setReplyCopied] = useState(false);
 
 // 2. Google Review URL & QR image builder
-const googleReviewUrl = useMemo(() => {
-  const raw = reviewInput.trim();
-  if (!raw) return "";
-  if (raw.startsWith("http://") || raw.startsWith("https://")) {
-    return raw;
-  }
-  return `https://search.google.com/local/writereview?placeid=${encodeURIComponent(raw)}`;
-}, [reviewInput]);
+const rawReview = reviewInput.trim();
+const googleReviewUrl = !rawReview
+  ? ""
+  : rawReview.startsWith("http://") || rawReview.startsWith("https://")
+    ? rawReview
+    : `https://search.google.com/local/writereview?placeid=${encodeURIComponent(rawReview)}`;
 
-const googleReviewQrUrl = useMemo(() => {
-  if (!googleReviewUrl) return "";
-  return `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(googleReviewUrl)}`;
-}, [googleReviewUrl]);
-
+const googleReviewQrUrl = googleReviewUrl
+  ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(googleReviewUrl)}`
+  : "";
 // 3. AI / Smart Review Reply Generator
 const handleGenerateReviewReply = () => {
   if (!canRunGeneration()) return;
