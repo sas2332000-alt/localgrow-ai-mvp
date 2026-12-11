@@ -495,9 +495,9 @@ const handleGenerateReviewReply = () => {
   }
 
   setGeneratedReply(draft);
-  if (typeof recordGeneration === "function") {
-    recordGeneration();
-  }
+  if (typeof recordGenerationUse === "function") {
+  recordGenerationUse();
+}
 };
 
 const handleShareReviewQr = async () => {
