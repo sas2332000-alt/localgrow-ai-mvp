@@ -452,7 +452,7 @@ useEffect(() => {
 const canRunGeneration = () => {
   if (isProUnlocked) return true;
   if (usedGenerations < FREE_GENERATION_LIMIT) return true;
-  setShowUpgradeModal(true);
+  // setShowUpgradeModal(true);
   return false;
 };
 
