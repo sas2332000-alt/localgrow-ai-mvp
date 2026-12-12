@@ -1335,6 +1335,7 @@ const applyFestivalToPosterStudio = () => {
   ];
   const detailLine = detailLines[angleIndex];
   const hook = hooks[angleIndex];
+  return ({      
         hook,
           script:
             candidateScript ||
