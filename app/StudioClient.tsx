@@ -1348,7 +1348,7 @@ const applyFestivalToPosterStudio = () => {
             `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि अनुभव घ्या.`,
           hashtags:
             candidateHashtags ||
-            `#${cleanShop || "LocalBusiness"} #${cleanLoc || "Offers"} #ShopLocal`,
+            `#${cleanShopTag || "LocalBusiness"} #${cleanLoc || "Offers"} #ShopLocal`,
         });
       }
 
