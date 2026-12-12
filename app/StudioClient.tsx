@@ -3022,7 +3022,6 @@ Week 4: Conversion & Monthly Review
     </div>
     <span className="badge">GROWTH</span>
   </div>
-  )}
 
   <div className="two-col">
     {/* Left: Review QR Generator & Share */}
@@ -3138,6 +3137,7 @@ Week 4: Conversion & Monthly Review
     </div>
   </div>
 </div>
+      )}
 
           {active === "Marketing Planner" && (
             <div className="studio-layout">
