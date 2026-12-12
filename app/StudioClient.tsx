@@ -1335,6 +1335,7 @@ const applyFestivalToPosterStudio = () => {
   ];
   const detailLine = detailLines[angleIndex];
   const hook = hooks[angleIndex];
+        hook,
           script:
             candidateScript ||
             `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
@@ -1346,8 +1347,8 @@ const applyFestivalToPosterStudio = () => {
             `${itemTopic} — ${shop} (${loc}) येथे खास संधी! आजच भेट द्या आणि अनुभव घ्या.`,
           hashtags:
             candidateHashtags ||
-            `#${cleanShopTag} #${cleanLocTag} #मराठीरील #स्थानिकव्यवसाय #नवीनकलेक्शन #ऑफर`,
-        };
+            `#${cleanShop || "LocalBusiness"} #${cleanLoc || "Offers"} #ShopLocal`,
+        });
       }
 
       if (language === "Hindi") {
