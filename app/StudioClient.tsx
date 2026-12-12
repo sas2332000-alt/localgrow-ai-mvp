@@ -3014,7 +3014,6 @@ Week 4: Conversion & Monthly Review
 </div>
       )}
           
-  // 4. UI JSX Block (apne desired tab ke andar active === "..." condition ke saath rakhein)
 <div className="panel form-panel" style={{ marginTop: "16px" }}>
   <div className="panel-header">
     <div>
