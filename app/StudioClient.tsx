@@ -1322,16 +1322,19 @@ const applyFestivalToPosterStudio = () => {
       const cleanLocTag = loc.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
 
       if (language === "Marathi") {
-        const detailLine = isCafe
-          ? `${shop} (${loc}) मध्ये खास "${itemTopic}" तयार आहे — गरमागरम चव, फ्रेश तयारी आणि मित्र-परिवारासोबत बसण्यासाठी छान माहोल.`
-          : isClothing
-          ? `${shop} (${loc}) मध्ये "${itemTopic}" साठी एकदम फ्रेश आणि ट्रेंडी कलेक्शन आलंय — मस्त फिटिंग, दर्जेदार कापड आणि बजेटमध्ये परवडणारे दर.`
-          : `${shop} (${loc}) मध्ये "${itemTopic}" साठी खास ऑफर आणि उत्तम दर्जाची सेवा उपलब्ध आहे — ${tone.toLowerCase()} पद्धतीने ग्राहकांची पसंती जपून.`;
-
-        return {
-          hook:
-            candidateHook ||
-            `${loc} मधल्यांसाठी खास अपडेट! "${itemTopic}" साठी ${shop} मध्ये एकदा नक्की पाहा — व्हिडिओ शेवटपर्यंत पहा!`,
+  const angleIndex = Math.floor(Math.random() * 3);
+  const detailLines = [
+    `${shop} (${loc}) मध्ये "${itemTopic}" वर आज खास संधी — थेट दुकानात येऊन खात्री करा आणि निवडक पर्याय पहा.`,
+    `${loc} मधील ग्राहकांसाठी ${shop} कडून "${itemTopic}" साठी मर्यादित कालावधीचा खास फायदा — आजच भेट द्या.`,
+    `${tone} अंदाजात ${shop} (${loc}) घेऊन आले आहे "${itemTopic}" — गुणवत्ता, योग्य दर आणि थेट मार्गदर्शन एकाच ठिकाणी.`
+  ];
+  const hooks = [
+    candidateHook || `${loc} मध्ये "${itemTopic}" शोधताय? मग ही खास माहिती चुकवू नका!`,
+    `${shop} (${loc}) कडून "${itemTopic}" साठी आजची खास अपडेट — शेवटपर्यंत नक्की पाहा.`,
+    `${itemTopic} बाबत ${loc} मधील खरे ग्राहक काय निवडतात? ${shop} ची ही झलक पाहा.`
+  ];
+  const detailLine = detailLines[angleIndex];
+  const hook = hooks[angleIndex];
           script:
             candidateScript ||
             `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
