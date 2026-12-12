@@ -3012,7 +3012,7 @@ Week 4: Conversion & Monthly Review
     </button>
   </div>
 </div>
-      )}
+)}
           {active === "whatsApp & Google Hub" && (          
 <div className="panel form-panel" style={{ marginTop: "16px" }}>
   <div className="panel-header">
