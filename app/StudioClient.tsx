@@ -1111,18 +1111,20 @@ const applyFestivalToPosterStudio = () => {
       if (businessId) {
         const { error } = await supabase
           .from("businesses")
-          .update({ name: business, category, city, goal })
+          .update({ name: business, category, city, goal, phone })
           .eq("id", businessId);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
           .from("businesses")
-          .insert({ owner_id: user.id, name: business, category, city, goal })
+          .insert({ owner_id: user.id, name: business, category, city, goal, phone })
           .select()
           .single();
         if (error) throw error;
         if (data) setBusinessId(data.id);
       }
+    localStorage.setItem("localgrow_phone", phone);
+    alert("Business profile saved permanently to Supabase!");
       alert("Business profile saved permanently to Supabase!");
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : JSON.stringify(err));
