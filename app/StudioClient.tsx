@@ -3225,64 +3225,6 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
-          <div className="panel form-panel" style={{ marginTop: "16px" }}>
-  <div className="panel-header">
-    <div>
-      <span className="eyebrow">FESTIVAL ONE-CLICK PLAN</span>
-      <h2>Festival & Occasion Ready Pack</h2>
-      <p className="muted">
-        Ek click mein festival ka hook, caption, aur poster/reel plan taiyar karein.
-      </p>
-    </div>
-    <span className="badge">1-CLICK</span>
-  </div>
-
-  <label className="field">
-    Choose Festival / Occasion
-    <select
-      value={selectedFestivalId}
-      onChange={(e) => setSelectedFestivalId(e.target.value)}
-    >
-      {festivalPresets.map((item) => (
-        <option key={item.id} value={item.id}>
-          {item.label}
-        </option>
-      ))}
-    </select>
-  </label>
-
-  <div className="content-piece">
-    <small>SUGGESTED OFFER / TOPIC</small>
-    <p style={{ fontWeight: 700, fontSize: "13px" }}>{activeFestival.offer}</p>
-
-    <small style={{ display: "block", marginTop: "10px" }}>
-      HOOK & CAPTION ({language.toUpperCase()})
-    </small>
-    <p style={{ fontSize: "13px" }}>
-      {language === "Marathi" ? activeFestival.hookMr : activeFestival.hookEn}
-    </p>
-    <p style={{ fontSize: "13px", color: "#475569", marginTop: "4px" }}>
-      {language === "Marathi" ? activeFestival.captionMr : activeFestival.captionEn}
-    </p>
-  </div>
-
-  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-    <button
-      type="button"
-      className="primary-btn"
-      onClick={applyFestivalToContentStudio}
-    >
-      Send to Content Studio →
-    </button>
-    <button
-      type="button"
-      className="secondary-btn"
-      onClick={applyFestivalToPosterStudio}
-    >
-      Send to Poster Studio →
-    </button>
-  </div>
-</div>
 
           {active === "Saved History" && (
             <div className="panel">
