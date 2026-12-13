@@ -2051,21 +2051,21 @@ Week 4: Conversion & Monthly Review
                   note="Saved in Supabase Cloud"
                   icon={<MessageSquareText size="{18}"/>}
                 />
-                <Stat title="Campaigns" value={contentCount> 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap size={18}/>}
+                  icon={<Zap size="{18}"/>}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store size={18}/>}
+                  icon={<Store size="{18}"/>}
                 />
                 <Stat
                   title="Growth score"
                   value={growthScoreValue}
                   note="Updates as you create"
-                  icon={<BarChart3 size={18}/>}
+                  icon={<BarChart3 size="{18}"/>}
                 />
               </div>
               <div className="section-heading">
@@ -2076,21 +2076,21 @@ Week 4: Conversion & Monthly Review
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles size={18}/>}
+                  icon={<WandSparkles size="{18}"/>}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage size={18}/>}
+                  icon={<FileImage size="{18}"/>}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History size={18}/>}
+                  icon={<History size="{18}"/>}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -2106,7 +2106,7 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size={20}/>
+                    <ClipboardList size="{20}"/>
                   </div>
                   <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
                   />
@@ -2117,7 +2117,7 @@ Week 4: Conversion & Monthly Review
                 </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles size={20}/>
+                    <Sparkles size="{20}"/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
