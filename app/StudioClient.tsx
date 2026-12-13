@@ -2699,8 +2699,8 @@ Week 4: Conversion & Monthly Review
     boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
     marginBottom: "16px",
   }}
-                >
-                  <div
+>
+<div
     style={
       customBgImage
         ? {
