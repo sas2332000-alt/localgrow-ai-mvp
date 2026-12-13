@@ -280,6 +280,7 @@ const posterOccasions = [
     cta: "Explore Offers",
   },
 ];
+
 const festivalPresets = [
   {
     id: "gudi-padwa",
@@ -330,8 +331,10 @@ const festivalPresets = [
 
 export default function StudioClient() {
   const [leadName, setLeadName] = useState("");
-const [leadItem, setLeadItem] = useState("");
-const [followUpStage, setFollowUpStage] = useState<"First Reminder" | "Offer Update" | "Final Check-in">("First Reminder");
+  const [leadItem, setLeadItem] = useState("");
+  const [followUpStage, setFollowUpStage] = useState<
+    "First Reminder" | "Offer Update" | "Final Check-in"
+  >("First Reminder");
   const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [authEmail, setAuthEmail] = useState("");
@@ -356,267 +359,199 @@ const [followUpStage, setFollowUpStage] = useState<"First Reminder" | "Offer Upd
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
-  const festivalPresets = [
-  {
-    id: "gudi-padwa",
-    label: "Gudi Padwa / New Year",
-    offer: "Gudi Padwa Special Festive Collection & Offer",
-    hookMr: "गुढीपाडव्याच्या सणात तुमच्या स्टाईलला द्या नवा लूक! ✨",
-    hookEn: "Upgrade your festive look this Gudi Padwa! ✨",
-    captionMr: "नव्या वर्षाची सुरुवात खास कलेक्शनसोबत! आजच भेट द्या आणि सणाच्या ऑफर्सचा लाभ घ्या.",
-    captionEn: "Start the new season in style! Visit us today for exclusive festive picks and offers.",
-  },
-  {
-    id: "shiv-jayanti",
-    label: "Shiv Jayanti",
-    offer: "Shiv Jayanti Special Traditional & Festive Range",
-    hookMr: "शिवजयंती निमित्त खास पारंपारिक व सणासुदीचे कलेक्शन! 🚩",
-    hookEn: "Special festive & traditional picks for Shiv Jayanti! 🚩",
-    captionMr: "शिवजयंतीच्या हार्दिक शुभेच्छा! खास कलेक्शन आणि माहितीसाठी आजच संपर्क साधा.",
-    captionEn: "Celebrating Shiv Jayanti with fresh arrivals—visit our store or message us today.",
-  },
-  {
-    id: "ganeshotsav",
-    label: "Ganeshotsav",
-    offer: "Ganeshotsav Festive Dhamaka & Combo Offer",
-    hookMr: "गणपती बाप्पाच्या आगमनासाठी खास सणासुदीचा बेत! 🙏",
-    hookEn: "Festive ready for Ganeshotsav with special picks! 🙏",
-    captionMr: "बाप्पाच्या स्वागतासाठी नवीन कलेक्शन आणि खास ऑफर्स सुरू. लवकर भेट द्या!",
-    captionEn: "Fresh festive arrivals and special offers are live—drop by early for the best choices!",
-  },
-  {
-    id: "diwali",
-    label: "Diwali",
-    offer: "Diwali Grand Festive Sale & Gift Picks",
-    hookMr: "दिवाळीच्या सणात घरभर आणि स्टाईलमध्ये उजळण! 🪔",
-    hookEn: "Brighten up your celebrations with Diwali specials! 🪔",
-    captionMr: "दिवाळीच्या खास ऑफर्स आणि नवीन कलेक्शनसाठी आजच भेट द्या.",
-    captionEn: "Shop our Diwali specials and festive range—visit us today for great deals.",
-  },
-  {
-    id: "weekend-sale",
-    label: "Weekend Special Offer",
-    offer: "Weekend Special Offer — Limited Time Picks",
-    hookMr: "या वीकेंडला चुकवू नका — खास मर्यादित ऑफर! 🔥",
-    hookEn: "Don't miss this weekend's special offer! 🔥",
-    captionMr: "फक्त या वीकेंडपुरते खास पर्याय आणि ऑफर. आजच भेट द्या किंवा मेसेज करा.",
-    captionEn: "Special weekend picks and offers available for a limited time—visit or message us today.",
-  },
-];
 
-const [selectedFestivalId, setSelectedFestivalId] = useState<string>(festivalPresets[0].id);
+  const [selectedFestivalId, setSelectedFestivalId] = useState<string>(
+    festivalPresets[0].id
+  );
 
-const activeFestival =
-  festivalPresets.find((item) => item.id === selectedFestivalId) || festivalPresets[0];
+  const activeFestival =
+    festivalPresets.find((item) => item.id === selectedFestivalId) ||
+    festivalPresets[0];
 
-const applyFestivalToContentStudio = () => {
-  const isMr = language === "Marathi";
-  const hook = isMr ? activeFestival.hookMr : activeFestival.hookEn;
-  const caption = isMr ? activeFestival.captionMr : activeFestival.captionEn;
-  const shop = business || "our store";
-  const loc = city ? ` (${city})` : "";
-
-  setTopic(activeFestival.offer);
-  setOutput({
-    hook,
-    script: isMr
-      ? `${hook}\n\n${shop}${loc} मध्ये ${activeFestival.label} निमित्त खास कलेक्शन आलं आहे. आजच भेट द्या!`
-      : `${hook}\n\nCheck out our ${activeFestival.label} specials at ${shop}${loc}. Visit us today!`,
-    caption: `${caption} #${shop.replace(/\s+/g, "")} ${city ? `#${city.replace(/\s+/g, "")}` : ""}`.trim(),
-    hashtags: `#LocalBusiness #FestiveOffer #${activeFestival.label.replace(/[^a-zA-Z0-9]/g, "")}`,
-  });
-  setActive("AI Content Studio");
-};
   const FREE_GENERATION_LIMIT = 3;
-const UPI_ID = "https://rzp.io/rzp/qR2fxGkG";
-const PRO_PRICE = 299;
-const SUPPORT_WHATSAPP = "7219471213";
+  const UPI_ID = "https://rzp.io/rzp/qR2fxGkG";
+  const PRO_PRICE = 299;
+  const SUPPORT_WHATSAPP = "7219471213";
 
-const [usedGenerations, setUsedGenerations] = useState<number>(0);
-const [isProUnlocked, setIsProUnlocked] = useState<boolean>(false);
-const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
-const [unlockCodeInput, setUnlockCodeInput] = useState<string>("");
-const [unlockError, setUnlockError] = useState<string>("");
+  const [usedGenerations, setUsedGenerations] = useState<number>(0);
+  const [isProUnlocked, setIsProUnlocked] = useState<boolean>(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
+  const [unlockCodeInput, setUnlockCodeInput] = useState<string>("");
+  const [unlockError, setUnlockError] = useState<string>("");
 
-useEffect(() => {
-  try {
-    const savedCount = Number(localStorage.getItem("localgrow_used_gens") || "0");
-    const savedPro = localStorage.getItem("localgrow_is_pro") === "true";
-    if (!Number.isNaN(savedCount)) setUsedGenerations(savedCount);
-    setIsProUnlocked(savedPro);
-  } catch {
-    // ignore storage errors
-  }
-}, []);
-  // 1. State variables (StudioClient component ke andar add karein)
-const [reviewInput, setReviewInput] = useState("");
-  // Page load / refresh par saved link ya Place ID wapas laane ke liye
-useEffect(() => {
-  try {
-    const saved = localStorage.getItem("localgrow_review_input");
-    if (saved) {
-      setReviewInput(saved);
-    }
-  } catch {
-    // ignore storage errors
-  }
-}, []);
-
-// Jab bhi user link ya Place ID likhe/badle, turant localStorage mein save karein
-useEffect(() => {
-  try {
-    if (reviewInput.trim()) {
-      localStorage.setItem("localgrow_review_input", reviewInput);
-    } else {
-      localStorage.removeItem("localgrow_review_input");
-    }
-  } catch {
-    // ignore storage errors
-  }
-}, [reviewInput]);
-const [customerRating, setCustomerRating] = useState<number>(5);
-const [customerReviewText, setCustomerReviewText] = useState("");
-const [replyLanguage, setReplyLanguage] = useState<"Hinglish" | "Marathi" | "English">("Hinglish");
-const [generatedReply, setGeneratedReply] = useState("");
-const [qrCopied, setQrCopied] = useState(false);
-const [replyCopied, setReplyCopied] = useState(false);
-
-// 2. Google Review URL & QR image builder
-const rawReview = reviewInput.trim();
-const googleReviewUrl = !rawReview
-  ? ""
-  : rawReview.startsWith("http://") || rawReview.startsWith("https://")
-    ? rawReview
-    : `https://search.google.com/local/writereview?placeid=${encodeURIComponent(rawReview)}`;
-
-const helperReviewPageUrl = googleReviewUrl
-  ? `${typeof window !== "undefined" ? window.location.origin : "https://localgrowai.in"}/review?shop=${encodeURIComponent(business || "Our Business")}&city=${encodeURIComponent(city || "")}&url=${encodeURIComponent(googleReviewUrl)}`
-  : "";
-
-const googleReviewQrUrl = helperReviewPageUrl
-  ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(helperReviewPageUrl)}`
-  : "";
-// 3. AI / Smart Review Reply Generator
-const handleGenerateReviewReply = () => {
-  if (!canRunGeneration()) return;
-
-  const shopName = business || "LocalGrow AI";
-  const areaText = city ? ` (${city})` : "";
-  const cleanReview = customerReviewText.trim();
-
-  let draft = "";
-  if (replyLanguage === "Marathi") {
-    draft =
-      customerRating >= 4
-        ? `नमस्कार! ${shopName}${areaText} ला ${customerRating} स्टार रेटिंग आणि छान अभिप्राय दिल्याबद्दल खूप खूप धन्यवाद. ${cleanReview ? `"${cleanReview}" या शब्दांबद्दल मनःपूर्वक आभार. ` : ""}पुन्हा नक्की भेट द्या!`
-        : `नमस्कार! ${shopName}${areaText} ला ${customerRating} स्टार रेटिंग दिल्याबद्दल धन्यवाद. तुमच्या अनुभवाबद्दल आम्ही दिलगीर आहोत आणि आम्ही नक्की सुधारणा करू. कृपया आम्हाला संपर्क करा जेणेकरून आम्ही तुमचा अनुभव सुधारू शकू.`;
-  } else if (replyLanguage === "English") {
-    draft =
-      customerRating >= 4
-        ? `Thank you for the ${customerRating}-star rating for ${shopName}${areaText}! ${cleanReview ? `We appreciate your feedback: "${cleanReview}". ` : ""}We look forward to serving you again soon.`
-        : `Thank you for sharing your ${customerRating}-star feedback for ${shopName}${areaText}. We're sorry your experience fell short and are working to improve. Please reach out to us so we can make it right.`;
-  } else {
-    draft =
-      customerRating >= 4
-        ? `Namaste! ${shopName}${areaText} ko ${customerRating}-star rating aur pyare feedback ke liye bahut-bahut dhanyawad. ${cleanReview ? `Aapke review ("${cleanReview}") se humein bahut motivation mila. ` : ""}Aage bhi aise hi seva ka mauka dein!`
-        : `Namaste! ${shopName}${areaText} par ${customerRating}-star feedback dene ke liye dhanyawad. Aapko jo kami mehsoos hui uske liye khed hai, hum zaroor sudhar karenge. Kripya humein sampark karein taaki hum aapka anubhav behtar bana sakein.`;
-  }
-
-  setGeneratedReply(draft);
-  if (typeof recordGenerationUse === "function") {
-  recordGenerationUse();
-}
-};
-
-const handleShareReviewQr = async () => {
-  if (!helperReviewPageUrl) return;
-  if (navigator.share) {
+  useEffect(() => {
     try {
-      await navigator.share({
-        title: `${business || "Our Business"} - Google Review`,
-        text: `Apna review aur rating yahan share karein:`,
-        url: googleReviewUrl,
-      });
-      return;
-    } catch {
-      // Share cancel hone par copy fallback chalega
-    }
-  }
-  await navigator.clipboard.writeText(googleReviewUrl);
-  setQrCopied(true);
-  setTimeout(() => setQrCopied(false), 2000);
-};
-
-const canRunGeneration = () => {
-  if (isProUnlocked) return true;
-  if (usedGenerations < FREE_GENERATION_LIMIT) return true;
-  setShowUpgradeModal(true);
-  return false;
-};
-
-const recordGenerationUse = () => {
-  if (isProUnlocked) return;
-  const nextCount = usedGenerations + 1;
-  setUsedGenerations(nextCount);
-  try {
-    localStorage.setItem("localgrow_used_gens", String(nextCount));
-  } catch {
-    // ignore storage errors
-  }
-};
-
-  const handleUnlockPro = async () => {
-  const cleanCode = unlockCodeInput.trim().toUpperCase();
-  if (!cleanCode) {
-    setUnlockError("Kripya apna Pro code daalein.");
-    return;
-  }
-
-  try {
-    setUnlockError("");
-    const res = await fetch("/api/unlock-pro", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: cleanCode }),
-    });
-    const data = await res.json();
-
-    if (!res.ok || !data?.valid) {
-      setUnlockError(data?.message || "Galat ya pehle se use kiya hua code hai.");
-      return;
-    }
-
-    setIsProUnlocked(true);
-    setShowUpgradeModal(false);
-    setUnlockError("");
-    try {
-      localStorage.setItem("localgrow_is_pro", "true");
+      const savedCount = Number(
+        localStorage.getItem("localgrow_used_gens") || "0"
+      );
+      const savedPro = localStorage.getItem("localgrow_is_pro") === "true";
+      if (!Number.isNaN(savedCount)) setUsedGenerations(savedCount);
+      setIsProUnlocked(savedPro);
     } catch {
       // ignore storage errors
     }
-  } catch {
-    setUnlockError("Code verify karne mein dikkat aayi. Dobara try karein.");
-  }
-};
+  }, []);
 
-const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
-  business || "LocalGrow AI"
-)}&am=${PRO_PRICE}&cu=INR&tn=${encodeURIComponent("LocalGrow AI Pro Monthly")}`;
+  const [reviewInput, setReviewInput] = useState("");
 
-const upiQrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
-  upiIntentUrl
-)}`;
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("localgrow_review_input");
+      if (saved) {
+        setReviewInput(saved);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
-const applyFestivalToPosterStudio = () => {
-  const isMr = language === "Marathi";
-  setPosterOffer(activeFestival.offer);
-  setPosterData((prev) => ({
-    ...prev,
-    headline: activeFestival.label.toUpperCase(),
-    subtext: isMr ? activeFestival.captionMr : activeFestival.captionEn,
-  }));
-  setActive("Poster Studio");
-};
+  useEffect(() => {
+    try {
+      if (reviewInput.trim()) {
+        localStorage.setItem("localgrow_review_input", reviewInput);
+      } else {
+        localStorage.removeItem("localgrow_review_input");
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [reviewInput]);
+
+  const [customerRating, setCustomerRating] = useState<number>(5);
+  const [customerReviewText, setCustomerReviewText] = useState("");
+  const [replyLanguage, setReplyLanguage] = useState<
+    "Hinglish" | "Marathi" | "English"
+  >("Hinglish");
+  const [generatedReply, setGeneratedReply] = useState("");
+  const [qrCopied, setQrCopied] = useState(false);
+  const [replyCopied, setReplyCopied] = useState(false);
+
+  const rawReview = reviewInput.trim();
+  const googleReviewUrl = !rawReview
+    ? ""
+    : rawReview.startsWith("http://") || rawReview.startsWith("https://")
+      ? rawReview
+      : `https://search.google.com/local/writereview?placeid=${encodeURIComponent(rawReview)}`;
+
+  const helperReviewPageUrl = googleReviewUrl
+    ? `${typeof window !== "undefined" ? window.location.origin : "https://localgrowai.in"}/review?shop=${encodeURIComponent(business || "Our Business")}&city=${encodeURIComponent(city || "")}&url=${encodeURIComponent(googleReviewUrl)}`
+    : "";
+
+  const googleReviewQrUrl = helperReviewPageUrl
+    ? `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(helperReviewPageUrl)}`
+    : "";
+
+  const canRunGeneration = () => {
+    if (isProUnlocked) return true;
+    if (usedGenerations < FREE_GENERATION_LIMIT) return true;
+    setShowUpgradeModal(true);
+    return false;
+  };
+
+  const recordGenerationUse = () => {
+    if (isProUnlocked) return;
+    const nextCount = usedGenerations + 1;
+    setUsedGenerations(nextCount);
+    try {
+      localStorage.setItem("localgrow_used_gens", String(nextCount));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const handleGenerateReviewReply = () => {
+    if (!canRunGeneration()) return;
+
+    const shopName = business || "LocalGrow AI";
+    const areaText = city ? ` (${city})` : "";
+    const cleanReview = customerReviewText.trim();
+
+    let draft = "";
+    if (replyLanguage === "Marathi") {
+      draft =
+        customerRating >= 4
+          ? `नमस्कार! ${shopName}${areaText} ला ${customerRating} स्टार रेटिंग आणि छान अभिप्राय दिल्याबद्दल खूप खूप धन्यवाद. ${cleanReview ? `"${cleanReview}" या शब्दांबद्दल मनःपूर्वक आभार. ` : ""}पुन्हा नक्की भेट द्या!`
+          : `नमस्कार! ${shopName}${areaText} ला ${customerRating} स्टार रेटिंग दिल्याबद्दल धन्यवाद. तुमच्या अनुभवाबद्दल आम्ही दिलगीर आहोत आणि आम्ही नक्की सुधारणा करू. कृपया आम्हाला संपर्क करा जेणेकरून आम्ही तुमचा अनुभव सुधारू शकू.`;
+    } else if (replyLanguage === "English") {
+      draft =
+        customerRating >= 4
+          ? `Thank you for the ${customerRating}-star rating for ${shopName}${areaText}! ${cleanReview ? `We appreciate your feedback: "${cleanReview}". ` : ""}We look forward to serving you again soon.`
+          : `Thank you for sharing your ${customerRating}-star feedback for ${shopName}${areaText}. We're sorry your experience fell short and are working to improve. Please reach out to us so we can make it right.`;
+    } else {
+      draft =
+        customerRating >= 4
+          ? `Namaste! ${shopName}${areaText} ko ${customerRating}-star rating aur pyare feedback ke liye bahut-bahut dhanyawad. ${cleanReview ? `Aapke review ("${cleanReview}") se humein bahut motivation mila. ` : ""}Aage bhi aise hi seva ka mauka dein!`
+          : `Namaste! ${shopName}${areaText} par ${customerRating}-star feedback dene ke liye dhanyawad. Aapko jo kami mehsoos hui uske liye khed hai, hum zaroor sudhar karenge. Kripya humein sampark karein taaki hum aapka anubhav behtar bana sakein.`;
+    }
+
+    setGeneratedReply(draft);
+    if (typeof recordGenerationUse === "function") {
+      recordGenerationUse();
+    }
+  };
+
+  const handleShareReviewQr = async () => {
+    if (!helperReviewPageUrl) return;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: `${business || "Our Business"} - Google Review`,
+          text: `Apna review aur rating yahan share karein:`,
+          url: googleReviewUrl,
+        });
+        return;
+      } catch {
+        // Share cancel hone par copy fallback chalega
+      }
+    }
+    await navigator.clipboard.writeText(googleReviewUrl);
+    setQrCopied(true);
+    setTimeout(() => setQrCopied(false), 2000);
+  };
+
+  const handleUnlockPro = async () => {
+    const cleanCode = unlockCodeInput.trim().toUpperCase();
+    if (!cleanCode) {
+      setUnlockError("Kripya apna Pro code daalein.");
+      return;
+    }
+
+    try {
+      setUnlockError("");
+      const res = await fetch("/api/unlock-pro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: cleanCode }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data?.valid) {
+        setUnlockError(
+          data?.message || "Galat ya pehle se use kiya hua code hai."
+        );
+        return;
+      }
+
+      setIsProUnlocked(true);
+      setShowUpgradeModal(false);
+      setUnlockError("");
+      try {
+        localStorage.setItem("localgrow_is_pro", "true");
+      } catch {
+        // ignore storage errors
+      }
+    } catch {
+      setUnlockError("Code verify karne mein dikkat aayi. Dobara try karein.");
+    }
+  };
+
+  const upiIntentUrl = `upi://pay?pa=${encodeURIComponent(UPI_ID)}&pn=${encodeURIComponent(
+    business || "LocalGrow AI"
+  )}&am=${PRO_PRICE}&cu=INR&tn=${encodeURIComponent("LocalGrow AI Pro Monthly")}`;
+
+  const upiQrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(
+    upiIntentUrl
+  )}`;
 
   const [output, setOutput] = useState<{
     hook: string;
@@ -626,7 +561,9 @@ const applyFestivalToPosterStudio = () => {
   } | null>(null);
 
   const [posterBadge, setPosterBadge] = useState("SPECIAL OFFER");
-  const [posterOffer, setPosterOffer] = useState("Flat 20% Off on New Collection");
+  const [posterOffer, setPosterOffer] = useState(
+    "Flat 20% Off on New Collection"
+  );
   const [posterData, setPosterData] = useState<{
     badge: string;
     headline: string;
@@ -670,31 +607,37 @@ const applyFestivalToPosterStudio = () => {
     setEnquirySubmitted(false);
     setEnquiryOpen(true);
   }
-  const buildFollowUpMessage = () => {
-  const customer = leadName.trim() || (language === "Marathi" ? "मित्र" : "there");
-  const item = leadItem.trim() || (language === "Marathi" ? "तुम्ही विचारलेली माहिती" : "the item you enquired about");
-  const shop = business || "our store";
-  const loc = city ? ` (${city})` : "";
-  const contact = phone ? `\n📞 ${phone}` : "";
 
-  if (language === "Marathi") {
+  const buildFollowUpMessage = () => {
+    const customer =
+      leadName.trim() || (language === "Marathi" ? "मित्र" : "there");
+    const item =
+      leadItem.trim() ||
+      (language === "Marathi"
+        ? "तुम्ही विचारलेली माहिती"
+        : "the item you enquired about");
+    const shop = business || "our store";
+    const loc = city ? ` (${city})` : "";
+    const contact = phone ? `\n📞 ${phone}` : "";
+
+    if (language === "Marathi") {
+      if (followUpStage === "Offer Update") {
+        return `नमस्कार ${customer} 🙏\n*${shop}${loc}* कडून खास अपडेट — *${item}* साठी आजच खास ऑफर / नवीन पर्याय उपलब्ध आहेत.\n\nतुम्हाला आवडल्यास आज भेट द्या किंवा या मेसेजला रिप्लाय करा.${contact}`;
+      }
+      if (followUpStage === "Final Check-in") {
+        return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून एक शेवटची विचारपूस — *${item}* बाबत काही प्रश्न किंवा मदत हवी असल्यास नक्की कळवा. आम्ही नेहमी सेवेत आहोत!${contact}`;
+      }
+      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून बोलत आहोत. तुम्ही *${item}* बद्दल विचारणा केली होती—तुम्हाला काही अधिक माहिती किंवा पर्याय पाहायचे असतील तर नक्की कळवा.${contact}`;
+    }
+
     if (followUpStage === "Offer Update") {
-      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* कडून खास अपडेट — *${item}* साठी आजच खास ऑफर / नवीन पर्याय उपलब्ध आहेत.\n\nतुम्हाला आवडल्यास आज भेट द्या किंवा या मेसेजला रिप्लाय करा.${contact}`;
+      return `Hi ${customer} 🙏\nQuick update from *${shop}${loc}* — we have a special offer / fresh options ready for *${item}*.\n\nFeel free to drop by or reply here if you'd like to check it out.${contact}`;
     }
     if (followUpStage === "Final Check-in") {
-      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून एक शेवटची विचारपूस — *${item}* बाबत काही प्रश्न किंवा मदत हवी असल्यास नक्की कळवा. आम्ही नेहमी सेवेत आहोत!${contact}`;
+      return `Hi ${customer} 🙏\nJust a quick final check-in from *${shop}${loc}* regarding *${item}*. Let us know if you have any questions or need help—happy to assist anytime!${contact}`;
     }
-    return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून बोलत आहोत. तुम्ही *${item}* बद्दल विचारणा केली होती—तुम्हाला काही अधिक माहिती किंवा पर्याय पाहायचे असतील तर नक्की कळवा.${contact}`;
-  }
-
-  if (followUpStage === "Offer Update") {
-    return `Hi ${customer} 🙏\nQuick update from *${shop}${loc}* — we have a special offer / fresh options ready for *${item}*.\n\nFeel free to drop by or reply here if you'd like to check it out.${contact}`;
-  }
-  if (followUpStage === "Final Check-in") {
-    return `Hi ${customer} 🙏\nJust a quick final check-in from *${shop}${loc}* regarding *${item}*. Let us know if you have any questions or need help—happy to assist anytime!${contact}`;
-  }
-  return `Hi ${customer} 🙏\nFollowing up from *${shop}${loc}* regarding *${item}*. Let me know if you'd like more details, pricing, or options!${contact}`;
-};
+    return `Hi ${customer} 🙏\nFollowing up from *${shop}${loc}* regarding *${item}*. Let me know if you'd like more details, pricing, or options!${contact}`;
+  };
 
   async function handleEnquirySubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -702,7 +645,8 @@ const applyFestivalToPosterStudio = () => {
 
     const cleanName = enquiryName.trim() || business || "Shop Owner";
     const cleanPhone = enquiryPhone.trim() || "Not provided";
-    const cleanNotes = enquiryNotes.trim() || "Interested in growing local business";
+    const cleanNotes =
+      enquiryNotes.trim() || "Interested in growing local business";
 
     try {
       await supabase.from("service_enquiries").insert({
@@ -977,14 +921,20 @@ const applyFestivalToPosterStudio = () => {
       } else {
         const { data, error } = await supabase
           .from("businesses")
-          .insert({ owner_id: user.id, name: business, category, city, goal, phone })
+          .insert({
+            owner_id: user.id,
+            name: business,
+            category,
+            city,
+            goal,
+            phone,
+          })
           .select()
           .single();
         if (error) throw error;
         if (data) setBusinessId(data.id);
       }
-    localStorage.setItem("localgrow_phone", phone);
-    alert("Business profile saved permanently to Supabase!");
+      localStorage.setItem("localgrow_phone", phone);
       alert("Business profile saved permanently to Supabase!");
     } catch (err: unknown) {
       alert(err instanceof Error ? err.message : JSON.stringify(err));
@@ -1024,12 +974,16 @@ const applyFestivalToPosterStudio = () => {
     const r = item.result || {};
     if (item.content_type === "reel_and_caption") {
       return [r.hook, r.script, r.caption, r.hashtags]
-        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .filter(
+          (x): x is string => typeof x === "string" && x.trim().length > 0
+        )
         .join("\n\n");
     }
     if (item.content_type === "offer_poster") {
       return [r.badge, r.headline, r.subtext, r.cta]
-        .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+        .filter(
+          (x): x is string => typeof x === "string" && x.trim().length > 0
+        )
         .join("\n\n");
     }
     if (item.content_type === "30_day_plan") {
@@ -1127,7 +1081,11 @@ const applyFestivalToPosterStudio = () => {
         if (match) {
           try {
             const inner = JSON.parse(match[0]);
-            if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+            if (
+              inner &&
+              typeof inner === "object" &&
+              !Array.isArray(inner)
+            ) {
               return inner as Record<string, unknown>;
             }
           } catch {
@@ -1143,18 +1101,22 @@ const applyFestivalToPosterStudio = () => {
         typeof apiObj?.text === "string"
           ? apiObj.text
           : typeof apiObj?.content === "string"
-          ? apiObj.content
-          : typeof apiObj?.output === "string"
-          ? apiObj.output
-          : typeof apiObj?.response === "string"
-          ? apiObj.response
-          : "";
+            ? apiObj.content
+            : typeof apiObj?.output === "string"
+              ? apiObj.output
+              : typeof apiObj?.response === "string"
+                ? apiObj.response
+                : "";
 
       const parsedEmbedded = tryParseJsonFromText(rawTextBlob);
       const merged = { ...parsedEmbedded, ...apiObj };
 
       const candidateHook = String(
-        merged?.hook || merged?.reel_hook || merged?.reelHook || merged?.title || ""
+        merged?.hook ||
+          merged?.reel_hook ||
+          merged?.reelHook ||
+          merged?.title ||
+          ""
       ).trim();
 
       let candidateScript = extractTextFromUnknown(
@@ -1173,30 +1135,26 @@ const applyFestivalToPosterStudio = () => {
       const candidateCaption = String(merged?.caption || "").trim();
       const candidateHashtags = String(merged?.hashtags || "").trim();
 
-      const catLower = category.toLowerCase();
-      const isCafe = catLower.includes("cafe") || catLower.includes("restaurant");
-      const isClothing =
-        catLower.includes("clothing") || catLower.includes("fashion");
-
       const cleanShopTag = shop.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
       const cleanLocTag = loc.replace(/[^a-zA-Z0-9\u0900-\u097F]/g, "");
 
       if (language === "Marathi") {
-  const angleIndex = Math.floor(Math.random() * 3);
-  const detailLines = [
-    `${shop} (${loc}) मध्ये "${itemTopic}" वर आज खास संधी — थेट दुकानात येऊन खात्री करा आणि निवडक पर्याय पहा.`,
-    `${loc} मधील ग्राहकांसाठी ${shop} कडून "${itemTopic}" साठी मर्यादित कालावधीचा खास फायदा — आजच भेट द्या.`,
-    `${tone} अंदाजात ${shop} (${loc}) घेऊन आले आहे "${itemTopic}" — गुणवत्ता, योग्य दर आणि थेट मार्गदर्शन एकाच ठिकाणी.`
-  ];
-  const hooks = [
-    candidateHook || `${loc} मध्ये "${itemTopic}" शोधताय? मग ही खास माहिती चुकवू नका!`,
-    `${shop} (${loc}) कडून "${itemTopic}" साठी आजची खास अपडेट — शेवटपर्यंत नक्की पाहा.`,
-    `${itemTopic} बाबत ${loc} मधील खरे ग्राहक काय निवडतात? ${shop} ची ही झलक पाहा.`
-  ];
-  const detailLine = detailLines[angleIndex];
-  const hook = hooks[angleIndex];
-  return ({      
-        hook,
+        const angleIndex = Math.floor(Math.random() * 3);
+        const detailLines = [
+          `${shop} (${loc}) मध्ये "${itemTopic}" वर आज खास संधी — थेट दुकानात येऊन खात्री करा आणि निवडक पर्याय पहा.`,
+          `${loc} मधील ग्राहकांसाठी ${shop} कडून "${itemTopic}" साठी मर्यादित कालावधीचा खास फायदा — आजच भेट द्या.`,
+          `${tone} अंदाजात ${shop} (${loc}) घेऊन आले आहे "${itemTopic}" — गुणवत्ता, योग्य दर आणि थेट मार्गदर्शन एकाच ठिकाणी.`,
+        ];
+        const hooks = [
+          candidateHook ||
+            `${loc} मध्ये "${itemTopic}" शोधताय? मग ही खास माहिती चुकवू नका!`,
+          `${shop} (${loc}) कडून "${itemTopic}" साठी आजची खास अपडेट — शेवटपर्यंत नक्की पाहा.`,
+          `${itemTopic} बाबत ${loc} मधील खरे ग्राहक काय निवडतात? ${shop} ची ही झलक पाहा.`,
+        ];
+        const detailLine = detailLines[angleIndex];
+        const hook = hooks[angleIndex];
+        return {
+          hook,
           script:
             candidateScript ||
             `🎬 रील स्क्रिप्ट (${shop} — ${loc})\n\n` +
@@ -1209,7 +1167,7 @@ const applyFestivalToPosterStudio = () => {
           hashtags:
             candidateHashtags ||
             `#${cleanShopTag || "LocalBusiness"} #${cleanLocTag || "Offers"} #ShopLocal`,
-        });
+        };
       }
 
       if (language === "Hindi") {
@@ -1285,8 +1243,8 @@ const applyFestivalToPosterStudio = () => {
         (typeof data.result === "object" && data.result
           ? (data.result as Record<string, unknown>)
           : typeof data.data === "object" && data.data
-          ? (data.data as Record<string, unknown>)
-          : data) || {};
+            ? (data.data as Record<string, unknown>)
+            : data) || {};
 
       const pack = buildSmartReelPack(r);
       setOutput(pack);
@@ -1483,7 +1441,8 @@ Week 4: Conversion & Monthly Review
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to generate poster text");
+      if (!res.ok)
+        throw new Error(data.error || "Failed to generate poster text");
 
       const fb = getLocalizedFallback();
       const r = data.result || {};
@@ -1540,7 +1499,8 @@ Week 4: Conversion & Monthly Review
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 1080, 1080);
 
-    const activeBgSrc = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
+    const activeBgSrc =
+      customBgImage || occasionBackgrounds[selectedOccasionId] || "";
     if (activeBgSrc) {
       try {
         const bgImg = await loadHtmlImage(activeBgSrc);
@@ -1641,7 +1601,14 @@ Week 4: Conversion & Monthly Review
     ctx.font = "34px sans-serif";
     const subtextStartY = Math.max(headlineEndY + 28, 635);
     const subtextMaxWidth = posterLayout === "spotlight" ? 640 : 820;
-    wrapCanvasText(ctx, posterData.subtext, 540, subtextStartY, subtextMaxWidth, 46);
+    wrapCanvasText(
+      ctx,
+      posterData.subtext,
+      540,
+      subtextStartY,
+      subtextMaxWidth,
+      46
+    );
 
     ctx.fillStyle = "rgba(0,0,0,0.35)";
     ctx.fillRect(140, 815, 800, 145);
@@ -1700,7 +1667,7 @@ Week 4: Conversion & Monthly Review
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
+    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -1841,8 +1808,8 @@ Week 4: Conversion & Monthly Review
             {authLoading
               ? "Please wait..."
               : authMode === "login"
-              ? "Login"
-              : "Create Account"}
+                ? "Login"
+                : "Create Account"}
           </button>
 
           <button
@@ -1873,14 +1840,15 @@ Week 4: Conversion & Monthly Review
     { name: "Overview", icon: LayoutDashboard },
     { name: "AI Content Studio", icon: WandSparkles },
     { name: "Poster Studio", icon: FileImage },
-    { name: "WhatsApp & Google Hub", icon: Send }, // Naya Tab
+    { name: "WhatsApp & Google Hub", icon: Send },
     { name: "Marketing Planner", icon: CalendarDays },
     { name: "Saved History", icon: History },
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
   ];
 
-  const previewBg = customBgImage || occasionBackgrounds[selectedOccasionId] || "";
+  const previewBg =
+    customBgImage || occasionBackgrounds[selectedOccasionId] || "";
   const filteredHistory = savedItems.filter((item) =>
     historyFilter === "all" ? true : item.content_type === historyFilter
   );
@@ -1896,9 +1864,13 @@ Week 4: Conversion & Monthly Review
   ).length;
   const totalInsightsCount = savedItems.length;
 
-  const marathiCount = savedItems.filter((i) => i.language === "Marathi").length;
+  const marathiCount = savedItems.filter(
+    (i) => i.language === "Marathi"
+  ).length;
   const hindiCount = savedItems.filter((i) => i.language === "Hindi").length;
-  const englishCount = savedItems.filter((i) => i.language === "English").length;
+  const englishCount = savedItems.filter(
+    (i) => i.language === "English"
+  ).length;
 
   const pct = (part: number) =>
     totalInsightsCount > 0 ? Math.round((part / totalInsightsCount) * 100) : 0;
@@ -2068,7 +2040,8 @@ Week 4: Conversion & Monthly Review
                     }
                   }}
                 >
-                  {businessId ? "View saved history" : "Set up business"} <span>→</span>
+                  {businessId ? "View saved history" : "Set up business"}{" "}
+                  <span>→</span>
                 </button>
               </div>
               <div className="stats-grid">
@@ -2076,29 +2049,29 @@ Week 4: Conversion & Monthly Review
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText size={18}/>}
+                  icon={<MessageSquareText size="{18}"/>}
                 />
-                <Stat title="Campaigns" value={contentCount> 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap size={18}/>}
+                  icon={<Zap size="{18}"/>}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store size={18}/>}
+                  icon={<Store size="{18}"/>}
                 />
                 <Stat
                   title="Growth score"
                   value={growthScoreValue}
                   note="Updates as you create"
-                      icon={<BarChart3 size={18} />}
-                    />
-                  </div>
-                  <div className="section-heading">
-                    <div>
-                      <h2>Quick actions</h2>
-                      <p>Get your next marketing task done in minutes.</p>
+                  icon={<BarChart3 size="{18}"/>}
+                />
+              </div>
+              <div className="section-heading">
+                <div>
+                  <h2>Quick actions</h2>
+                  <p>Get your next marketing task done in minutes.</p>
                 </div>
               </div>
               <div className="actions-grid">
@@ -2133,24 +2106,18 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size={20}/>
+                    <ClipboardList size="{20}"/>
                   </div>
-                  <Checklist
-                    text="Save your business details to cloud"
-                    onClick={() => setActive("My Business")}
+                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
                   />
-                  <Checklist
-                    text="Generate your first reel script"
-                    onClick={() => setActive("AI Content Studio")}
+                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
                   />
-                  <Checklist
-                    text="Create a downloadable offer poster"
-                    onClick={() => setActive("Poster Studio")}
+                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
                   />
                 </div>
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles size={20} />
+                    <Sparkles size="{20}"/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -2230,11 +2197,13 @@ Week 4: Conversion & Monthly Review
                       value={tone}
                       onChange={(e) => setTone(e.target.value)}
                     >
-                      {["Friendly", "Professional", "Bold", "Festive"].map((t) => (
-                        <option key={t} value={t}>
-                          {t}
-                        </option>
-                      ))}
+                      {["Friendly", "Professional", "Bold", "Festive"].map(
+                        (t) => (
+                          <option key={t} value={t}>
+                            {t}
+                          </option>
+                        )
+                      )}
                     </select>
                   </label>
                 </div>
@@ -2275,17 +2244,6 @@ Week 4: Conversion & Monthly Review
                       <small>HASHTAGS</small>
                       <p>{output.hashtags}</p>
                     </div>
-                    <button
-                      type="button"
-                      className="secondary-btn"
-                      onClick={() =>
-                        navigator.clipboard?.writeText(
-                          `${output.hook}\n\n${output.script}\n\n${output.caption}\n\n${output.hashtags}`
-                        )
-                      }
-                    >
-                      Copy content
-                    </button>
                     <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
                       <button
                         type="button"
@@ -2311,7 +2269,7 @@ Week 4: Conversion & Monthly Review
                           setActive("Poster Studio");
                         }}
                       >
-                        <FileImage size={16} /> Turn into Poster →
+                        <FileImage size="{16}"/> Turn into Poster →
                       </button>
                     </div>
                   </div>
@@ -2336,7 +2294,9 @@ Week 4: Conversion & Monthly Review
                   </div>
                   <span className="beta-pill">LIVE AI</span>
                 </div>
-                <label>Calendar Occasion (Festivals, Jayanti, Punyatithi, Days)</label>
+                <label>
+                  Calendar Occasion (Festivals, Jayanti, Punyatithi, Days)
+                </label>
                 <select
                   defaultValue=""
                   onChange={(e) => {
@@ -2386,7 +2346,11 @@ Week 4: Conversion & Monthly Review
                     flexWrap: "wrap",
                   }}
                 >
-                  <input type="file" accept="image/*" onChange={handleLogoUpload} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleLogoUpload}
+                  />
                   {businessLogo && (
                     <button
                       type="button"
@@ -2407,7 +2371,11 @@ Week 4: Conversion & Monthly Review
                     flexWrap: "wrap",
                   }}
                 >
-                  <input type="file" accept="image/*" onChange={handleCustomBgUpload} />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCustomBgUpload}
+                  />
                   {customBgImage && (
                     <button
                       type="button"
@@ -2440,7 +2408,10 @@ Week 4: Conversion & Monthly Review
                   <option>English</option>
                 </select>
                 <label>Contact Number (shown on poster)</label>
-                <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <input
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
                 <label>Poster Design Style</label>
                 <div
                   style={{
@@ -2520,129 +2491,130 @@ Week 4: Conversion & Monthly Review
                   </div>
                 </div>
                 <div
-  style={{
-    position: "relative",
-    overflow: "hidden",
-    display: customBgImage ? "flex" : "block",
-    flexDirection: customBgImage ? "column" : undefined,
-    justifyContent: customBgImage ? "flex-end" : undefined,
-    minHeight: customBgImage ? "360px" : undefined,
-    background: previewBg,
-    border:
-      posterLayout === "classic"
-        ? `4px solid ${posterTheme.accent}`
-        : posterLayout === "bold-banner"
-          ? "2px solid rgba(255,255,255,0.35)"
-          : `3px dashed ${posterTheme.accent}`,
-    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
-    padding: customBgImage ? "0px" : "28px 20px",
-    textAlign: "center",
-    color: posterTheme.text,
-    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-    marginBottom: "16px",
-  }}
->
-<div
-    style={
-      customBgImage
-        ? {
-            marginTop: "auto",
-            background: "rgba(10, 15, 28, 0.78)",
-            color: "#ffffff",
-            padding: "10px 14px",
-            borderRadius: "10px",
-            textAlign: "center",
-          }
-        : undefined
-    }
-  >
-                  {businessLogo && (
-                    <img
-                      src={businessLogo}
-                      alt="Business Logo"
-                      style={{
-                        width: "52px",
-                        height: "52px",
-                        borderRadius: "999px",
-                        objectFit: "cover",
-                        margin: "0 auto 10px",
-                        display: "block",
-                        border: `2px solid ${posterTheme.accent}`,
-                      }}
-                    />
-                  )}
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    display: customBgImage ? "flex" : "block",
+                    flexDirection: customBgImage ? "column" : undefined,
+                    justifyContent: customBgImage ? "flex-end" : undefined,
+                    minHeight: customBgImage ? "360px" : undefined,
+                    background: previewBg,
+                    border:
+                      posterLayout === "classic"
+                        ? `4px solid ${posterTheme.accent}`
+                        : posterLayout === "bold-banner"
+                          ? "2px solid rgba(255,255,255,0.35)"
+                          : `3px dashed ${posterTheme.accent}`,
+                    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
+                    padding: customBgImage ? "0px" : "28px 20px",
+                    textAlign: "center",
+                    color: posterTheme.text,
+                    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
+                    marginBottom: "16px",
+                  }}
+                >
                   <div
-                    style={{
-                      fontWeight: 800,
-                      fontSize: "18px",
-                      letterSpacing: "1px",
-                    }}
+                    style={
+                      customBgImage
+                        ? {
+                            marginTop: "auto",
+                            background: "rgba(10, 15, 28, 0.78)",
+                            color: "#ffffff",
+                            padding: "10px 14px",
+                            borderRadius: "10px",
+                            textAlign: "center",
+                          }
+                        : undefined
+                    }
                   >
-                    {business.toUpperCase()}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "12px",
-                      opacity: 0.88,
-                      marginBottom: "16px",
-                    }}
-                  >
-                    {category} • {city}
-                  </div>
-                  <span
-                    style={{
-                      background: posterTheme.accent,
-                      color: "#111827",
-                      fontWeight: 800,
-                      fontSize: "12px",
-                      padding: "5px 14px",
-                      borderRadius: "999px",
-                      display: "inline-block",
-                      marginBottom: "14px",
-                    }}
-                  >
-                    {posterData.badge}
-                  </span>
-                  <h2
-                    style={{
-                      color: posterTheme.accent,
-                      fontSize: "30px",
-                      fontWeight: 900,
-                      margin: "8px 0 12px",
-                      lineHeight: 1.2,
-                    }}
-                  >
-                    {posterData.headline}
-                  </h2>
-                  <p
-                    style={{
-                      fontSize: "15px",
-                      opacity: 0.95,
-                      maxWidth: "340px",
-                      margin: "0 auto 20px",
-                      lineHeight: 1.5,
-                    }}
-                  >
-                    {posterData.subtext}
-                  </p>
-                  <div
-                    style={{
-                      background: "rgba(0,0,0,0.32)",
-                      borderRadius: "10px",
-                      padding: "12px",
-                    }}
-                  >
+                    {businessLogo && (
+                      <img
+                        src={businessLogo}
+                        alt="Business Logo"
+                        style={{
+                          width: "52px",
+                          height: "52px",
+                          borderRadius: "999px",
+                          objectFit: "cover",
+                          margin: "0 auto 10px",
+                          display: "block",
+                          border: `2px solid ${posterTheme.accent}`,
+                        }}
+                      />
+                    )}
                     <div
                       style={{
-                        color: posterTheme.accent,
-                        fontWeight: 700,
-                        fontSize: "15px",
+                        fontWeight: 800,
+                        fontSize: "18px",
+                        letterSpacing: "1px",
                       }}
                     >
-                      {posterData.cta}
+                      {business.toUpperCase()}
                     </div>
-                    <div style={{ fontSize: "12px", marginTop: "4px" }}>
-                      {city} • {phone}
+                    <div
+                      style={{
+                        fontSize: "12px",
+                        opacity: 0.88,
+                        marginBottom: "16px",
+                      }}
+                    >
+                      {category} • {city}
+                    </div>
+                    <span
+                      style={{
+                        background: posterTheme.accent,
+                        color: "#111827",
+                        fontWeight: 800,
+                        fontSize: "12px",
+                        padding: "5px 14px",
+                        borderRadius: "999px",
+                        display: "inline-block",
+                        marginBottom: "14px",
+                      }}
+                    >
+                      {posterData.badge}
+                    </span>
+                    <h2
+                      style={{
+                        color: posterTheme.accent,
+                        fontSize: "30px",
+                        fontWeight: 900,
+                        margin: "8px 0 12px",
+                        lineHeight: 1.2,
+                      }}
+                    >
+                      {posterData.headline}
+                    </h2>
+                    <p
+                      style={{
+                        fontSize: "15px",
+                        opacity: 0.95,
+                        maxWidth: "340px",
+                        margin: "0 auto 20px",
+                        lineHeight: 1.5,
+                      }}
+                    >
+                      {posterData.subtext}
+                    </p>
+                    <div
+                      style={{
+                        background: "rgba(0,0,0,0.32)",
+                        borderRadius: "10px",
+                        padding: "12px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          color: posterTheme.accent,
+                          fontWeight: 700,
+                          fontSize: "15px",
+                        }}
+                      >
+                        {posterData.cta}
+                      </div>
+                      <div style={{ fontSize: "12px", marginTop: "4px" }}>
+                        {city} • {phone}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2652,7 +2624,7 @@ Week 4: Conversion & Monthly Review
                     className="primary-btn full"
                     onClick={downloadPosterPNG}
                   >
-                    <Download size={17}/> Download Poster (PNG)
+                    <Download size="{17}"/> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2682,346 +2654,373 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
-              
+
           {active === "WhatsApp & Google Hub" && (
-            <div className="studio-layout">
-              <div className="panel form-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">GOOGLE MAPS & WHATSAPP</span>
-                    <h2>Direct Chat Link & Broadcast</h2>
-                    <p className="muted">
-                      Google Business Profile aur WhatsApp Status ke liye instant tools.
-                    </p>
+            <>
+              <div className="studio-layout">
+                <div className="panel form-panel">
+                  <div className="panel-header">
+                    <div>
+                      <span className="eyebrow">GOOGLE MAPS & WHATSAPP</span>
+                      <h2>Direct Chat Link & Broadcast</h2>
+                      <p className="muted">
+                        Google Business Profile aur WhatsApp Status ke liye
+                        instant tools.
+                      </p>
+                    </div>
+                    <span className="badge">2026 GROWTH</span>
                   </div>
-                  <span className="badge">2026 GROWTH</span>
-                </div>
 
-                <div className="content-piece">
-                  <small>YOUR GOOGLE MAPS WHATSAPP LINK</small>
-                  <p style={{ fontWeight: 700, wordBreak: "break-all" }}>
-                    {`https://wa.me/91${phone.replace(/\D/g, "").slice(-10)}`}
-                  </p>
-                  <p style={{ fontSize: "12px", color: "#64748b", marginTop: "6px" }}>
-                    Is link ko apne Google Business Profile → Edit Profile → Contact → Chat (WhatsApp) mein paste karein taaki Maps par seedha Message button dikhe.
-                  </p>
-                  <button
-                    type="button"
-                    className="secondary-btn"
-                    style={{ marginTop: "10px" }}
-                    onClick={() =>
-                      navigator.clipboard?.writeText(
-                        `https://wa.me/91${phone.replace(/\D/g, "").slice(-10)}`
-                      )
-                    }
-                  >
-                    <Copy size={14} /> Copy WhatsApp Link
-                  </button>
-                </div>
-
-                <div className="content-piece">
-                  <small>QUICK WHATSAPP BROADCAST TEMPLATE</small>
-                  <p style={{ whiteSpace: "pre-line", fontSize: "13px" }}>
-                    {language === "Marathi"
-                      ? `नमस्कार! 🙏 *${business} (${city})* मध्ये नवीन कलेक्शन आणि खास ऑफर्स सुरू झाल्या आहेत!\n\n📍 पत्ता: ${city}\n📞 संपर्क: ${phone}\n\nआजच भेट द्या किंवा या मेसेजला रिप्लाय करा!`
-                      : `Hello! 🙏 New arrivals & special offers are live at *${business} (${city})*!\n\n📍 Location: ${city}\n📞 Call/WhatsApp: ${phone}\n\nVisit us today or reply here for details!`}
-                  </p>
-                  <button
-                    type="button"
-                    className="primary-btn"
-                    style={{ marginTop: "10px" }}
-                    onClick={() => {
-                      const msg =
-                        language === "Marathi"
-                          ? `नमस्कार! 🙏 *${business} (${city})* मध्ये नवीन कलेक्शन आणि खास ऑफर्स सुरू झाल्या आहेत!\n\n📍 पत्ता: ${city}\n📞 संपर्क: ${phone}\n\nआजच भेट द्या किंवा या मेसेजला रिप्लाय करा!`
-                          : `Hello! 🙏 New arrivals & special offers are live at *${business} (${city})*!\n\n📍 Location: ${city}\n📞 Call/WhatsApp: ${phone}\n\nVisit us today or reply here for details!`;
-                      window.open(
-                        `https://wa.me/?text=${encodeURIComponent(msg)}`,
-                        "_blank",
-                        "noopener,noreferrer"
-                      );
-                    }}
-                  >
-                    <Send size={15} /> Share on WhatsApp
-                  </button>
-                </div>
-              </div>
-
-              <div className="panel output-panel">
-                <div className="panel-header">
-                  <div>
-                    <span className="eyebrow">GOOGLE REVIEWS</span>
-                    <h2>Ready-to-Use Review Replies</h2>
-                    <p className="muted">
-                      Customers ke Google reviews par fast reply karke local ranking badhayein.
-                    </p>
-                  </div>
-                </div>
-
-                <div className="generated">
                   <div className="content-piece">
-                    <small>5-STAR REVIEW REPLY ({language.toUpperCase()})</small>
-                    <p style={{ fontSize: "13px" }}>
-                      {language === "Marathi"
-                        ? `खूप खूप धन्यवाद! 🙏 ${business} (${city}) ला भेट दिल्याबद्दल आणि ५-स्टार रिव्ह्यू दिल्याबद्दल आम्ही आभारी आहोत. लवकरच पुन्हा भेट द्या!`
-                        : `Thank you so much for your 5-star review! 🙏 We are glad you loved your experience at ${business} (${city}). Looking forward to serving you again soon!`}
+                    <small>YOUR GOOGLE MAPS WHATSAPP LINK</small>
+                    <p style={{ fontWeight: 700, wordBreak: "break-all" }}>
+                      {`[https://wa.me/91$](https://wa.me/91$){phone.replace(/\D/g, "").slice(-10)}`}
                     </p>
-                    <button
-                      type="button"
-                      className="chip-btn"
-                      style={{ marginTop: "8px" }}
-                      onClick={() =>
-                        navigator.clipboard?.writeText(
-                          language === "Marathi"
-                            ? `खूप खूप धन्यवाद! 🙏 ${business} (${city}) ला भेट दिल्याबद्दल आणि ५-स्टार रिव्ह्यू दिल्याबद्दल आम्ही आभारी आहोत. लवकरच पुन्हा भेट द्या!`
-                            : `Thank you so much for your 5-star review! 🙏 We are glad you loved your experience at ${business} (${city}). Looking forward to serving you again soon!`
-                        )
-                      }
+                    <p
+                      style={{
+                        fontSize: "12px",
+                        color: "#64748b",
+                        marginTop: "6px",
+                      }}
                     >
-                      <Copy size={13} /> Copy Reply
-                    </button>
-                  </div>
-
-                  <div className="content-piece">
-                    <small>ASK CUSTOMER FOR GOOGLE REVIEW (WHATSAPP)</small>
-                    <p style={{ fontSize: "13px" }}>
-                      {language === "Marathi"
-                        ? `नमस्कार! *${business}, ${city}* मधून खरेदी केल्याबद्दल धन्यवाद. तुमचा अनुभव कसा होता हे आम्हाला Google वर रिव्ह्यू देऊन नक्की कळवा! 🙏`
-                        : `Hi! Thank you for visiting *${business}, ${city}*. We would love your feedback—please leave us a quick rating on Google! 🙏`}
+                      Is link ko apne Google Business Profile → Edit Profile →
+                      Contact → Chat (WhatsApp) mein paste karein taaki Maps par
+                      seedha Message button dikhe.
                     </p>
                     <button
                       type="button"
                       className="secondary-btn"
-                      style={{ marginTop: "8px" }}
+                      style={{ marginTop: "10px" }}
+                      onClick={() =>
+                        navigator.clipboard?.writeText(
+                          `[https://wa.me/91$](https://wa.me/91$){phone.replace(/\D/g, "").slice(-10)}`
+                        )
+                      }
+                    >
+                      <Copy size="{14}"/> Copy WhatsApp Link
+                    </button>
+                  </div>
+
+                  <div className="content-piece">
+                    <small>QUICK WHATSAPP BROADCAST TEMPLATE</small>
+                    <p style={{ whiteSpace: "pre-line", fontSize: "13px" }}>
+                      {language === "Marathi"
+                        ? `नमस्कार! 🙏 *${business} (${city})* मध्ये नवीन कलेक्शन आणि खास ऑफर्स सुरू झाल्या आहेत!\n\n📍 पत्ता: ${city}\n📞 संपर्क: ${phone}\n\nआजच भेट द्या किंवा या मेसेजला रिप्लाय करा!`
+                        : `Hello! 🙏 New arrivals & special offers are live at *${business} (${city})*!\n\n📍 Location: ${city}\n📞 Call/WhatsApp: ${phone}\n\nVisit us today or reply here for details!`}
+                    </p>
+                    <button
+                      type="button"
+                      className="primary-btn"
+                      style={{ marginTop: "10px" }}
                       onClick={() => {
-                        const revText =
+                        const msg =
                           language === "Marathi"
-                            ? `नमस्कार! *${business}, ${city}* मधून खरेदी केल्याबद्दल धन्यवाद. तुमचा अनुभव कसा होता हे आम्हाला Google वर रिव्ह्यू देऊन नक्की कळवा! 🙏`
-                            : `Hi! Thank you for visiting *${business}, ${city}*. We would love your feedback—please leave us a quick rating on Google! 🙏`;
+                            ? `नमस्कार! 🙏 *${business} (${city})* मध्ये नवीन कलेक्शन आणि खास ऑफर्स सुरू झाल्या आहेत!\n\n📍 पत्ता: ${city}\n📞 संपर्क: ${phone}\n\nआजच भेट द्या किंवा या मेसेजला रिप्लाय करा!`
+                            : `Hello! 🙏 New arrivals & special offers are live at *${business} (${city})*!\n\n📍 Location: ${city}\n📞 Call/WhatsApp: ${phone}\n\nVisit us today or reply here for details!`;
                         window.open(
-                          `https://wa.me/?text=${encodeURIComponent(revText)}`,
+                          `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(msg)}`,
                           "_blank",
                           "noopener,noreferrer"
                         );
                       }}
                     >
-                      <Send size={14} /> Send Review Request
+                      <Send size="{15}"/> Share on WhatsApp
                     </button>
                   </div>
                 </div>
+
+                <div className="panel output-panel">
+                  <div className="panel-header">
+                    <div>
+                      <span className="eyebrow">GOOGLE REVIEWS</span>
+                      <h2>Ready-to-Use Review Replies</h2>
+                      <p className="muted">
+                        Customers ke Google reviews par fast reply karke local
+                        ranking badhayein.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="generated">
+                    <div className="content-piece">
+                      <small>5-STAR REVIEW REPLY ({language.toUpperCase()})</small>
+                      <p style={{ fontSize: "13px" }}>
+                        {language === "Marathi"
+                          ? `खूप खूप धन्यवाद! 🙏 ${business} (${city}) ला भेट दिल्याबद्दल आणि ५-स्टार रिव्ह्यू दिल्याबद्दल आम्ही आभारी आहोत. लवकरच पुन्हा भेट द्या!`
+                          : `Thank you so much for your 5-star review! 🙏 We are glad you loved your experience at ${business} (${city}). Looking forward to serving you again soon!`}
+                      </p>
+                      <button
+                        type="button"
+                        className="chip-btn"
+                        style={{ marginTop: "8px" }}
+                        onClick={() =>
+                          navigator.clipboard?.writeText(
+                            language === "Marathi"
+                              ? `खूप खूप धन्यवाद! 🙏 ${business} (${city}) ला भेट दिल्याबद्दल आणि ५-स्टार रिव्ह्यू दिल्याबद्दल आम्ही आभारी आहोत. लवकरच पुन्हा भेट द्या!`
+                              : `Thank you so much for your 5-star review! 🙏 We are glad you loved your experience at ${business} (${city}). Looking forward to serving you again soon!`
+                          )
+                        }
+                      >
+                        <Copy size="{13}"/> Copy Reply
+                      </button>
+                    </div>
+
+                    <div className="content-piece">
+                      <small>ASK CUSTOMER FOR GOOGLE REVIEW (WHATSAPP)</small>
+                      <p style={{ fontSize: "13px" }}>
+                        {language === "Marathi"
+                          ? `नमस्कार! *${business}, ${city}* मधून खरेदी केल्याबद्दल धन्यवाद. तुमचा अनुभव कसा होता हे आम्हाला Google वर रिव्ह्यू देऊन नक्की कळवा! 🙏`
+                          : `Hi! Thank you for visiting *${business}, ${city}*. We would love your feedback—please leave us a quick rating on Google! 🙏`}
+                      </p>
+                      <button
+                        type="button"
+                        className="secondary-btn"
+                        style={{ marginTop: "8px" }}
+                        onClick={() => {
+                          const revText =
+                            language === "Marathi"
+                              ? `नमस्कार! *${business}, ${city}* मधून खरेदी केल्याबद्दल धन्यवाद. तुमचा अनुभव कसा होता हे आम्हाला Google वर रिव्ह्यू देऊन नक्की कळवा! 🙏`
+                              : `Hi! Thank you for visiting *${business}, ${city}*. We would love your feedback—please leave us a quick rating on Google! 🙏`;
+                          window.open(
+                            `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(revText)}`,
+                            "_blank",
+                            "noopener,noreferrer"
+                          );
+                        }}
+                      >
+                        <Send size="{14}"/> Send Review Request
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-            </div>
+
+              <div className="panel form-panel" style={{ marginTop: "16px" }}>
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">LEAD CONVERSION</span>
+                    <h2>Customer Follow-Up Message Generator</h2>
+                    <p className="muted">
+                      Purani enquiries ke liye polite WhatsApp reminder aur quick
+                      share.
+                    </p>
+                  </div>
+                  <span className="badge">SALES</span>
+                </div>
+
+                <div className="two-col">
+                  <label className="field">
+                    Customer Name
+                    <input
+                      type="text"
+                      placeholder="e.g. Rahul / Priya"
+                      value={leadName}
+                      onChange={(e) => setLeadName(e.target.value)}
+                    />
+                  </label>
+
+                  <label className="field">
+                    Enquired Item / Service
+                    <input
+                      type="text"
+                      placeholder="e.g. Wedding Suit, Festive Combo"
+                      value={leadItem}
+                      onChange={(e) => setLeadItem(e.target.value)}
+                    />
+                  </label>
+                </div>
+
+                <label className="field">
+                  Follow-Up Stage
+                  <select
+                    value={followUpStage}
+                    onChange={(e) =>
+                      setFollowUpStage(
+                        e.target.value as
+                          | "First Reminder"
+                          | "Offer Update"
+                          | "Final Check-in"
+                      )
+                    }
+                  >
+                    <option value="First Reminder">First Reminder</option>
+                    <option value="Offer Update">Offer Update</option>
+                    <option value="Final Check-in">Final Check-in</option>
+                  </select>
+                </label>
+
+                <div className="content-piece">
+                  <small>READY FOLLOW-UP MESSAGE ({language.toUpperCase()})</small>
+                  <p style={{ whiteSpace: "pre-line", fontSize: "13px" }}>
+                    {buildFollowUpMessage()}
+                  </p>
+                </div>
+
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="secondary-btn"
+                    onClick={() =>
+                      navigator.clipboard?.writeText(buildFollowUpMessage())
+                    }
+                  >
+                    <Copy size="{14}"/> Copy Message
+                  </button>
+
+                  <button
+                    type="button"
+                    className="primary-btn"
+                    onClick={() => {
+                      const cleanPhone = phone.replace(/\D/g, "");
+                      const whatsappUrl = cleanPhone
+                        ? `[https://wa.me/91$](https://wa.me/91$){cleanPhone.slice(-10)}?text=${encodeURIComponent(
+                            buildFollowUpMessage()
+                          )}`
+                        : `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(buildFollowUpMessage())}`;
+                      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+                    }}
+                  >
+                    <Send size="{14}"/> Open in WhatsApp
+                  </button>
+                </div>
+              </div>
+
+              <div className="panel form-panel" style={{ marginTop: "16px" }}>
+                <div className="panel-header">
+                  <div>
+                    <span className="eyebrow">GOOGLE BUSINESS & REVIEWS</span>
+                    <h2>Review QR & AI Reply Assistant</h2>
+                  </div>
+                  <span className="badge">GROWTH</span>
+                </div>
+
+                <div className="two-col">
+                  <div>
+                    <label className="field">
+                      <span>Google Place ID ya Review Link</span>
+                      <input
+                        type="text"
+                        value={reviewInput}
+                        onChange={(e) => setReviewInput(e.target.value)}
+                        placeholder="e.g. ChIJ... ya [https://g.page/r/](https://g.page/r/)..."
+                      />
+                    </label>
+
+                    {googleReviewUrl && (
+                      <div style={{ marginTop: "12px" }}>
+                        <img
+                          src={googleReviewQrUrl}
+                          alt="Google Review QR Code"
+                          width={180}
+                          height={180}
+                        />
+                        <p style={{ wordBreak: "break-all", fontSize: "12px" }}>
+                          {googleReviewUrl}
+                        </p>
+                        <div
+                          style={{
+                            display: "flex",
+                            gap: "8px",
+                            flexWrap: "wrap",
+                          }}
+                        >
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={handleShareReviewQr}
+                          >
+                            {qrCopied ? "Link Copied!" : "Share / Copy QR Link"}
+                          </button>
+                          <a
+                            href={googleReviewQrUrl}
+                            download="google-review-qr.png"
+                            className="btn-secondary"
+                          >
+                            Download QR
+                          </a>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div>
+                    <div className="two-col">
+                      <label className="field">
+                        <span>Customer Rating (1 - 5)</span>
+                        <select
+                          value={customerRating}
+                          onChange={(e) =>
+                            setCustomerRating(Number(e.target.value))
+                          }
+                        >
+                          <option value={5}>5 Stars</option>
+                          <option value={4}>4 Stars</option>
+                          <option value={3}>3 Stars</option>
+                          <option value={2}>2 Stars</option>
+                          <option value={1}>1 Star</option>
+                        </select>
+                      </label>
+
+                      <label className="field">
+                        <span>Reply Language</span>
+                        <select
+                          value={replyLanguage}
+                          onChange={(e) =>
+                            setReplyLanguage(
+                              e.target.value as
+                                | "Hinglish"
+                                | "Marathi"
+                                | "English"
+                            )
+                          }
+                        >
+                          <option value="Hinglish">Hinglish</option>
+                          <option value="Marathi">Marathi</option>
+                          <option value="English">English</option>
+                        </select>
+                      </label>
+                    </div>
+
+                    <label className="field" style={{ marginTop: "8px" }}>
+                      <span>Customer Review Text</span>
+                      <textarea
+                        rows={3}
+                        value={customerReviewText}
+                        onChange={(e) => setCustomerReviewText(e.target.value)}
+                        placeholder="Customer ne kya likha hai yahan paste karein..."
+                      />
+                    </label>
+
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      style={{ marginTop: "8px" }}
+                      onClick={handleGenerateReviewReply}
+                    >
+                      Generate AI Reply
+                    </button>
+
+                    {generatedReply && (
+                      <div style={{ marginTop: "12px" }}>
+                        <p>{generatedReply}</p>
+                        <button
+                          type="button"
+                          className="btn-secondary"
+                          onClick={async () => {
+                            await navigator.clipboard.writeText(generatedReply);
+                            setReplyCopied(true);
+                            setTimeout(() => setReplyCopied(false), 2000);
+                          }}
+                        >
+                          {replyCopied ? "Reply Copied!" : "Copy Reply"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </>
           )}
-          {active === "WhatsApp & Google Hub" && (
-          <div className="panel form-panel" style={{ marginTop: "16px" }}>
-  <div className="panel-header">
-    <div>
-      <span className="eyebrow">LEAD CONVERSION</span>
-      <h2>Customer Follow-Up Message Generator</h2>
-      <p className="muted">
-        Purani enquiries ke liye polite WhatsApp reminder aur quick share.
-      </p>
-    </div>
-    <span className="badge">SALES</span>
-  </div>
-
-  <div className="two-col">
-    <label className="field">
-      Customer Name
-      <input
-        type="text"
-        placeholder="e.g. Rahul / Priya"
-        value={leadName}
-        onChange={(e) => setLeadName(e.target.value)}
-      />
-    </label>
-
-    <label className="field">
-      Enquired Item / Service
-      <input
-        type="text"
-        placeholder="e.g. Wedding Suit, Festive Combo"
-        value={leadItem}
-        onChange={(e) => setLeadItem(e.target.value)}
-      />
-    </label>
-  </div>
-
-  <label className="field">
-    Follow-Up Stage
-    <select
-      value={followUpStage}
-      onChange={(e) =>
-        setFollowUpStage(
-          e.target.value as "First Reminder" | "Offer Update" | "Final Check-in"
-        )
-      }
-    >
-      <option value="First Reminder">First Reminder</option>
-      <option value="Offer Update">Offer Update</option>
-      <option value="Final Check-in">Final Check-in</option>
-    </select>
-  </label>
-
-  <div className="content-piece">
-    <small>READY FOLLOW-UP MESSAGE ({language.toUpperCase()})</small>
-    <p style={{ whiteSpace: "pre-line", fontSize: "13px" }}>
-      {buildFollowUpMessage()}
-    </p>
-  </div>
-
-  <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-    <button
-      type="button"
-      className="secondary-btn"
-      onClick={() => navigator.clipboard?.writeText(buildFollowUpMessage())}
-    >
-      <Copy size={14} /> Copy Message
-    </button>
-
-    <button
-      type="button"
-      className="primary-btn"
-      onClick={() => {
-        const cleanPhone = phone.replace(/\D/g, "");
-        const whatsappUrl = cleanPhone
-          ? `https://wa.me/91${cleanPhone.slice(-10)}?text=${encodeURIComponent(
-              buildFollowUpMessage()
-            )}`
-          : `https://wa.me/?text=${encodeURIComponent(buildFollowUpMessage())}`;
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-      }}
-    >
-      <Send size={14} /> Open in WhatsApp
-    </button>
-  </div>
-</div>
-)}
-{active === "WhatsApp & Google Hub" && (          
-<div className="panel form-panel" style={{ marginTop: "16px" }}>
-  <div className="panel-header">
-    <div>
-      <span className="eyebrow">GOOGLE BUSINESS & REVIEWS</span>
-      <h2>Review QR & AI Reply Assistant</h2>
-    </div>
-    <span className="badge">GROWTH</span>
-  </div>
-
-  <div className="two-col">
-    {/* Left: Review QR Generator & Share */}
-    <div>
-      <label className="field">
-        <span>Google Place ID ya Review Link</span>
-        <input
-          type="text"
-          value={reviewInput}
-          onChange={(e) => setReviewInput(e.target.value)}
-          placeholder="e.g. ChIJ... ya https://g.page/r/..."
-        />
-      </label>
-
-      {googleReviewUrl && (
-        <div style={{ marginTop: "12px" }}>
-          <img
-            src={googleReviewQrUrl}
-            alt="Google Review QR Code"
-            width={180}
-            height={180}
-          />
-          <p style={{ wordBreak: "break-all", fontSize: "12px" }}>
-            {googleReviewUrl}
-          </p>
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleShareReviewQr}
-            >
-              {qrCopied ? "Link Copied!" : "Share / Copy QR Link"}
-            </button>
-            <a
-              href={googleReviewQrUrl}
-              download="google-review-qr.png"
-              className="btn-secondary"
-            >
-              Download QR
-            </a>
-          </div>
-        </div>
-      )}
-    </div>
-
-    {/* Right: AI Review Reply Generator */}
-    <div>
-      <div className="two-col">
-        <label className="field">
-          <span>Customer Rating (1 - 5)</span>
-          <select
-            value={customerRating}
-            onChange={(e) => setCustomerRating(Number(e.target.value))}
-          >
-            <option value={5}>5 Stars</option>
-            <option value={4}>4 Stars</option>
-            <option value={3}>3 Stars</option>
-            <option value={2}>2 Stars</option>
-            <option value={1}>1 Star</option>
-          </select>
-        </label>
-
-        <label className="field">
-          <span>Reply Language</span>
-          <select
-            value={replyLanguage}
-            onChange={(e) =>
-              setReplyLanguage(e.target.value as "Hinglish" | "Marathi" | "English")
-            }
-          >
-            <option value="Hinglish">Hinglish</option>
-            <option value="Marathi">Marathi</option>
-            <option value="English">English</option>
-          </select>
-        </label>
-      </div>
-
-      <label className="field" style={{ marginTop: "8px" }}>
-        <span>Customer Review Text</span>
-        <textarea
-          rows={3}
-          value={customerReviewText}
-          onChange={(e) => setCustomerReviewText(e.target.value)}
-          placeholder="Customer ne kya likha hai yahan paste karein..."
-        />
-      </label>
-
-      <button
-        type="button"
-        className="btn-primary"
-        style={{ marginTop: "8px" }}
-        onClick={handleGenerateReviewReply}
-      >
-        Generate AI Reply
-      </button>
-
-      {generatedReply && (
-        <div style={{ marginTop: "12px" }}>
-          <p>{generatedReply}</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={async () => {
-              await navigator.clipboard.writeText(generatedReply);
-              setReplyCopied(true);
-              setTimeout(() => setReplyCopied(false), 2000);
-            }}
-          >
-            {replyCopied ? "Reply Copied!" : "Copy Reply"}
-          </button>
-        </div>
-      )}
-    </div>
-  </div>
-</div>
-      )}
 
           {active === "Marketing Planner" && (
             <div className="studio-layout">
@@ -3128,8 +3127,8 @@ Week 4: Conversion & Monthly Review
                     <History size="{19}"/> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
-                    Aapke sabhi purane reel scripts, posters, aur 30-day plans yahan safe
-                    hain.
+                    Aapke sabhi purane reel scripts, posters, aur 30-day plans
+                    yahan safe hain.
                   </p>
                 </div>
                 <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
@@ -3146,7 +3145,9 @@ Week 4: Conversion & Monthly Review
                       onClick={() => setHistoryFilter(tab.id)}
                       style={{
                         border:
-                          historyFilter === tab.id ? "2px solid #2563eb" : undefined,
+                          historyFilter === tab.id
+                            ? "2px solid #2563eb"
+                            : undefined,
                         fontWeight: historyFilter === tab.id ? 700 : 500,
                       }}
                     >
@@ -3170,9 +3171,9 @@ Week 4: Conversion & Monthly Review
                 <div className="empty-state">Loading saved items...</div>
               ) : filteredHistory.length === 0 ? (
                 <div className="empty-state">
-                  Abhi is category mein koi saved item nahi hai. AI Content Studio, Poster
-                  Studio, ya Marketing Planner mein kuch banayein—woh apne aap yahan save ho
-                  jayega!
+                  Abhi is category mein koi saved item nahi hai. AI Content Studio,
+                  Poster Studio, ya Marketing Planner mein kuch banayein—woh apne
+                  aap yahan save ho jayega!
                 </div>
               ) : (
                 <div style={{ display: "grid", gap: "14px" }}>
@@ -3181,10 +3182,10 @@ Week 4: Conversion & Monthly Review
                       item.content_type === "reel_and_caption"
                         ? "REEL & CAPTION"
                         : item.content_type === "offer_poster"
-                        ? "POSTER"
-                        : item.content_type === "30_day_plan"
-                        ? "30-DAY PLAN"
-                        : item.content_type.toUpperCase();
+                          ? "POSTER"
+                          : item.content_type === "30_day_plan"
+                            ? "30-DAY PLAN"
+                            : item.content_type.toUpperCase();
 
                     const formatted = formatHistoryText(item);
                     const dateStr = item.created_at
@@ -3216,13 +3217,27 @@ Week 4: Conversion & Monthly Review
                             gap: "8px",
                           }}
                         >
-                          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "8px",
+                            }}
+                          >
                             <span className="badge">{typeBadge}</span>
-                            <span style={{ fontSize: "12px", color: "#6b7280" }}>
+                            <span
+                              style={{ fontSize: "12px", color: "#6b7280" }}
+                            >
                               {item.language} • {dateStr}
                             </span>
                           </div>
-                          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                          <div
+                            style={{
+                              display: "flex",
+                              gap: "8px",
+                              flexWrap: "wrap",
+                            }}
+                          >
                             <button
                               type="button"
                               className="chip-btn"
@@ -3305,11 +3320,20 @@ Week 4: Conversion & Monthly Review
                 ))}
               </select>
               <label>City / area</label>
-              <input value={city} onChange={(e) => setCity(e.target.value)} />
+              <input
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
               <label>Contact phone</label>
-              <input value={phone} onChange={(e) => setPhone(e.target.value)} />
+              <input
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
               <label>Main business goal</label>
-              <select value={goal} onChange={(e) => setGoal(e.target.value)}>
+              <select
+                value={goal}
+                onChange={(e) => setGoal(e.target.value)}
+              >
                 <option>Bring more customers to my shop</option>
                 <option>Increase online enquiries</option>
                 <option>Promote new products</option>
@@ -3347,11 +3371,9 @@ Week 4: Conversion & Monthly Review
                   note={`${pct(posterCount)}% of total content`}
                   icon={<FileImage size="{18}"/>}
                 />
-                <Stat
-                  title="30-Day Plans"
-                  value={String(planCount)}
-                  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays size={18} />}
+                <Stat note="{" planCount title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"
+                  }
+                  icon={<CalendarDays size="{18}"/>}
                 />
               </div>
 
@@ -3366,11 +3388,26 @@ Week 4: Conversion & Monthly Review
                   </div>
 
                   {[
-                    { label: "Reels & Captions", count: reelCount, color: "#2563eb" },
-                    { label: "Offer Posters", count: posterCount, color: "#059669" },
-                    { label: "30-Day Plans", count: planCount, color: "#d97706" },
+                    {
+                      label: "Reels & Captions",
+                      count: reelCount,
+                      color: "#2563eb",
+                    },
+                    {
+                      label: "Offer Posters",
+                      count: posterCount,
+                      color: "#059669",
+                    },
+                    {
+                      label: "30-Day Plans",
+                      count: planCount,
+                      color: "#d97706",
+                    },
                   ].map((row) => (
-                    <div key={row.label} style={{ display: "grid", gap: "5px" }}>
+                    <div
+                      key={row.label}
+                      style={{ display: "grid", gap: "5px" }}
+                    >
                       <div
                         style={{
                           display: "flex",
@@ -3436,7 +3473,7 @@ Week 4: Conversion & Monthly Review
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size={20}/>
+                    <Lightbulb size="{20}"/>
                   </div>
 
                   <Checklist
@@ -3455,9 +3492,7 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist
-                    text={
-                      planCount > 0
+                  <Checklist planCount text="{"> 0
                         ? `Review and execute this week's "${goal}" marketing roadmap tasks`
                         : "Generate a 30-day marketing calendar to stay consistent"
                     }
@@ -3555,8 +3590,12 @@ Week 4: Conversion & Monthly Review
                     lineHeight: 1.5,
                   }}
                 >
-                  Aapki details <b>{business} ({city})</b> ke liye tayar kar di gayi
-                  hain aur WhatsApp compose window khul gayi hai.
+                  Aapki details{" "}
+                  <b>
+                    {business} ({city})
+                  </b>{" "}
+                  ke liye tayar kar di gayi hain aur WhatsApp compose window
+                  khul gayi hai.
                 </p>
                 <button
                   type="button"
@@ -3619,13 +3658,16 @@ Week 4: Conversion & Monthly Review
                   disabled={enquirySubmitting}
                 >
                   <Send size="{15}"/>{" "}
-                  {enquirySubmitting ? "Submitting..." : "Send Enquiry via WhatsApp"}
+                  {enquirySubmitting
+                    ? "Submitting..."
+                    : "Send Enquiry via WhatsApp"}
                 </button>
               </form>
             )}
           </div>
         </div>
       )}
+
       {showUpgradeModal && (
         <div
           style={{
@@ -3654,7 +3696,8 @@ Week 4: Conversion & Monthly Review
                 <span className="eyebrow">PRO SUBSCRIPTION</span>
                 <h2>Unlock Unlimited LocalGrow AI</h2>
                 <p className="muted">
-                  3 free generations complete ho gaye hain. Unlimited access ke liye ₹{PRO_PRICE}/mahina UPI se pay karein.
+                  3 free generations complete ho gaye hain. Unlimited access ke
+                  liye ₹{PRO_PRICE}/mahina UPI se pay karein.
                 </p>
               </div>
             </div>
@@ -3663,9 +3706,16 @@ Week 4: Conversion & Monthly Review
               <img
                 src={upiQrImageUrl}
                 alt="UPI QR Code"
-                style={{ width: "180px", height: "180px", margin: "0 auto", borderRadius: "10px" }}
+                style={{
+                  width: "180px",
+                  height: "180px",
+                  margin: "0 auto",
+                  borderRadius: "10px",
+                }}
               />
-              <p style={{ fontSize: "13px", fontWeight: 700, marginTop: "8px" }}>
+              <p
+                style={{ fontSize: "13px", fontWeight: 700, marginTop: "8px" }}
+              >
                 UPI ID: {UPI_ID}
               </p>
               <p style={{ fontSize: "12px", color: "#64748b" }}>
@@ -3673,15 +3723,26 @@ Week 4: Conversion & Monthly Review
               </p>
             </div>
 
-            <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", marginBottom: "12px" }}>
+            <div
+              style={{
+                display: "flex",
+                gap: "8px",
+                flexWrap: "wrap",
+                marginBottom: "12px",
+              }}
+            >
               <a
-  href="https://rzp.io/rzp/qR2fxGkG"
-  target="_blank"
-  rel="noopener noreferrer"
-  className="btn-primary"
-  style={{ display: "block", textAlign: "center", textDecoration: "none" }}
->
-  Pay ₹299 with Razorpay
+                href="[https://rzp.io/rzp/qR2fxGkG](https://rzp.io/rzp/qR2fxGkG)"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary"
+                style={{
+                  display: "block",
+                  textAlign: "center",
+                  textDecoration: "none",
+                }}
+              >
+                Pay ₹299 with Razorpay
               </a>
 
               <button
@@ -3692,7 +3753,7 @@ Week 4: Conversion & Monthly Review
                     business || ""
                   } (${city || ""}). Kripya Pro code bhej dein.`;
                   window.open(
-                    `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(proofMsg)}`,
+                    `[https://wa.me/$](https://wa.me/$){SUPPORT_WHATSAPP}?text=${encodeURIComponent(proofMsg)}`,
                     "_blank",
                     "noopener,noreferrer"
                   );
@@ -3713,13 +3774,30 @@ Week 4: Conversion & Monthly Review
             </label>
 
             {unlockError && (
-              <p style={{ color: "#dc2626", fontSize: "12px", marginTop: "6px" }}>
+              <p
+                style={{
+                  color: "#dc2626",
+                  fontSize: "12px",
+                  marginTop: "6px",
+                }}
+              >
                 {unlockError}
               </p>
             )}
 
-            <div style={{ display: "flex", gap: "8px", marginTop: "12px", justifyContent: "space-between" }}>
-              <button type="button" className="primary-btn" onClick={handleUnlockPro}>
+            <div
+              style={{
+                display: "flex",
+                gap: "8px",
+                marginTop: "12px",
+                justifyContent: "space-between",
+              }}
+            >
+              <button
+                type="button"
+                className="primary-btn"
+                onClick={handleUnlockPro}
+              >
                 Activate Pro
               </button>
               <button
