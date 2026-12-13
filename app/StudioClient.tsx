@@ -1700,7 +1700,7 @@ Week 4: Conversion & Monthly Review
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`[https://wa.me/?text=](https://wa.me/?text=){text}`, "_blank",
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
