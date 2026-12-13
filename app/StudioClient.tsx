@@ -2810,7 +2810,7 @@ Week 4: Conversion & Monthly Review
                     className="primary-btn full"
                     onClick={downloadPosterPNG}
                   >
-                    <Download size="{17}"/> Download Poster (PNG)
+                    <Download size={17}/> Download Poster (PNG)
                   </button>
                   <div
                     style={{
