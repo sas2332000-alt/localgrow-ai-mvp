@@ -2704,9 +2704,11 @@ Week 4: Conversion & Monthly Review
     style={
       customBgImage
         ? {
-            background: "rgba(10, 15, 28, 0.90)",
+            marginTop: "auto",
+            background: "rgba(10, 15, 28, 0.78)",
             color: "#ffffff",
-            padding: "14px 16px",
+            padding: "10px 14px",
+            borderRadius: "10px",
             textAlign: "center",
           }
         : undefined
