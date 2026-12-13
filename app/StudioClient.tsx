@@ -2012,136 +2012,142 @@ Week 4: Conversion & Monthly Review
           </div>
 
           {active === "Overview" && (
-            <>
-              <div className="notice">
-                <div className="notice-icon">
-                  <Lightbulb size="{19}"/>
-                </div>
-                <div>
-                  <b>
-                    {businessId
-                      ? "Your business is connected to Cloud"
-                      : "Save your business profile"}
-                  </b>
-                  <p>
-                    {businessId
-                      ? "All your AI reel scripts, posters, and 30-day plans are saved in Saved History."
-                      : "Complete your shop profile so your campaigns stay saved."}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (businessId) {
-                      fetchSavedHistory(businessId);
-                      setActive("Saved History");
-                    } else {
-                      setActive("My Business");
-                    }
-                  }}
-                >
-                  {businessId ? "View saved history" : "Set up business"}{" "}
-                  <span>→</span>
-                </button>
-              </div>
-              <div className="stats-grid">
-                <Stat
-                  title="Content created"
-                  value={String(contentCount)}
-                  note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText size={18}/>}
-                />
-                <Stat
-  title="Campaigns"
-  value={contentCount > 0 ? "Active" : "0"}
-  note="Ready to publish"
-  icon={<Zap size={18} />}
-/>
-                <Stat
-                  title="Business profile"
-                  value={businessId ? "Saved" : "Draft"}
-                  note={`${business} · ${city}`}
-                  icon={<Store size={18}/>}
-                />
-                <Stat
-                  title="Growth score"
-                  value={growthScoreValue}
-                  note="Updates as you create"
-                  icon={<BarChart3 size={18}/>}
-                />
-              </div>
-              <div className="section-heading">
-                <div>
-                  <h2>Quick actions</h2>
-                  <p>Get your next marketing task done in minutes.</p>
-                </div>
-              </div>
-              <div className="actions-grid">
-                <Action
-                  icon={<WandSparkles size={18}/>}
-                  title="Write a reel script"
-                  desc="Create a scroll-stopping short video"
-                  tag="POPULAR"
-                  onClick={() => setActive("AI Content Studio")}
-                />
-                <Action
-                  icon={<FileImage size={18}/>}
-                  title="Make an offer poster"
-                  desc="Prepare a promotion for your store"
-                  tag="NEW"
-                  onClick={() => setActive("Poster Studio")}
-                />
-                <Action
-                  icon={<History size={18}/>}
-                  title="Open saved history"
-                  desc="View, copy & reuse past scripts and posters"
-                  onClick={() => {
-                    if (businessId) fetchSavedHistory(businessId);
-                    setActive("Saved History");
-                  }}
-                />
-              </div>
-              <div className="lower-grid">
-                <div className="panel">
-                  <div className="panel-head">
-                    <div>
-                      <h3>Recommended next steps</h3>
-                      <p>A simple checklist to get moving</p>
-                    </div>
-                    <ClipboardList size="{20}"/>
-                  </div>
-                  <Checklist
-  text="Save your business details to cloud"
-  onClick={() => setActive("My Business")}
-/>
-                  <Checklist
-  text="Generate your first reel script"
-  onClick={() => setActive("AI Content Studio")}
-/>
-<Checklist
-  text="Create a downloadable offer poster"
-  onClick={() => setActive("Poster Studio")}
-/>
-                <div className="panel service-panel">
-                  <div className="service-icon">
-                    <Sparkles size="{20}"/>
-                  </div>
-                  <h3>Want us to do the marketing?</h3>
-                  <p>
-                    Get help with reels, posters, social media management and local
-                    campaigns from the LocalGrow team.
-                  </p>
-                  <button
-                    type="button"
-                    className="outline-btn"
-                    onClick={openEnquiryModal}
-                  >
-                    Explore marketing services →
-                  </button>
-                </div>
-              </div>
-            </>
-          )}
+  <>
+    <div className="notice">
+      <div className="notice-icon">
+        <Lightbulb size={19} />
+      </div>
+      <div>
+        <b>
+          {businessId
+            ? "Your business is connected to Cloud"
+            : "Save your business profile"}
+        </b>
+        <p>
+          {businessId
+            ? "All your AI reel scripts, posters, and 30-day plans are saved in Saved History."
+            : "Complete your shop profile so your campaigns stay saved."}
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => {
+          if (businessId) {
+            fetchSavedHistory(businessId);
+            setActive("Saved History");
+          } else {
+            setActive("My Business");
+          }
+        }}
+      >
+        {businessId ? "View saved history" : "Set up business"}{" "}
+        <span>→</span>
+      </button>
+    </div>
+
+    <div className="stats-grid">
+      <Stat
+        title="Content created"
+        value={String(contentCount)}
+        note="Saved in Supabase Cloud"
+        icon={<MessageSquareText size={18} />}
+      />
+      <Stat
+        title="Campaigns"
+        value={contentCount > 0 ? "Active" : "0"}
+        note="Ready to publish"
+        icon={<Zap size={18} />}
+      />
+      <Stat
+        title="Business profile"
+        value={businessId ? "Saved" : "Draft"}
+        note={`${business} · ${city}`}
+        icon={<Store size={18} />}
+      />
+      <Stat
+        title="Growth score"
+        value={growthScoreValue}
+        note="Updates as you create"
+        icon={<BarChart3 size={18} />}
+      />
+    </div>
+
+    <div className="section-heading">
+      <div>
+        <h2>Quick actions</h2>
+        <p>Get your next marketing task done in minutes.</p>
+      </div>
+    </div>
+
+    <div className="actions-grid">
+      <Action
+        icon={<WandSparkles size={18} />}
+        title="Write a reel script"
+        desc="Create a scroll-stopping short video"
+        tag="POPULAR"
+        onClick={() => setActive("AI Content Studio")}
+      />
+      <Action
+        icon={<FileImage size={18} />}
+        title="Make an offer poster"
+        desc="Prepare a promotion for your store"
+        tag="NEW"
+        onClick={() => setActive("Poster Studio")}
+      />
+      <Action
+        icon={<History size={18} />}
+        title="Open saved history"
+        desc="View, copy & reuse past scripts and posters"
+        onClick={() => {
+          if (businessId) fetchSavedHistory(businessId);
+          setActive("Saved History");
+        }}
+      />
+    </div>
+
+    <div className="lower-grid">
+      <div className="panel">
+        <div className="panel-head">
+          <div>
+            <h3>Recommended next steps</h3>
+            <p>A simple checklist to get moving</p>
+          </div>
+          <ClipboardList size={20} />
+        </div>
+        <Checklist
+          text="Save your business details to cloud"
+          onClick={() => setActive("My Business")}
+        />
+        <Checklist
+          text="Generate your first reel script"
+          onClick={() => setActive("AI Content Studio")}
+        />
+        <Checklist
+          text="Create a downloadable offer poster"
+          onClick={() => setActive("Poster Studio")}
+        />
+      </div>
+
+      <div className="panel service-panel">
+        <div className="service-icon">
+          <Sparkles size={20} />
+        </div>
+        <h3>Want us to do the marketing?</h3>
+        <p>
+          Get help with reels, posters, social media management and local
+          campaigns from the LocalGrow team.
+        </p>
+        <button
+          type="button"
+          className="outline-btn"
+          onClick={openEnquiryModal}
+        >
+          Explore marketing services →
+        </button>
+      </div>
+    </div>
+  </>
+)}
 
           {active === "AI Content Studio" && (
             <div className="studio-layout">
