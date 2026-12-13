@@ -1928,7 +1928,7 @@ Week 4: Conversion & Monthly Review
                   }
                 }}
               >
-                <Icon size="{18}"/>
+                <Icon size={18}/>
                 <span>{item.name}</span>
               </button>
             );
@@ -1937,7 +1937,7 @@ Week 4: Conversion & Monthly Review
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size="{18}"/>
+              <CircleHelp size={18}/>
             </div>
             <div>
               <b>Need a hand?</b>
@@ -1945,7 +1945,7 @@ Week 4: Conversion & Monthly Review
             </div>
           </div>
           <button type="button" className="nav-item" onClick={handleLogout}>
-            <LogOut size="{18}"/>
+            <LogOut size={18}/>
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -1985,7 +1985,7 @@ Week 4: Conversion & Monthly Review
               title="Logout"
               onClick={handleLogout}
             >
-              <LogOut size="{18}"/>
+              <LogOut size={18}/>
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -2049,23 +2049,25 @@ Week 4: Conversion & Monthly Review
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText size="{18}"/>}
+                  icon={<MessageSquareText size={18}/>}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
-                  note="Ready to publish"
-                  icon={<Zap size="{18}"/>}
-                />
+                <Stat
+  title="Campaigns"
+  value={contentCount > 0 ? "Active" : "0"}
+  note="Ready to publish"
+  icon={<Zap size={18} />}
+/>
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store size="{18}"/>}
+                  icon={<Store size={18}/>}
                 />
                 <Stat
                   title="Growth score"
                   value={growthScoreValue}
                   note="Updates as you create"
-                  icon={<BarChart3 size="{18}"/>}
+                  icon={<BarChart3 size={18}/>}
                 />
               </div>
               <div className="section-heading">
@@ -2076,21 +2078,21 @@ Week 4: Conversion & Monthly Review
               </div>
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles size="{18}"/>}
+                  icon={<WandSparkles size={18}/>}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage size="{18}"/>}
+                  icon={<FileImage size={18}/>}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History size="{18}"/>}
+                  icon={<History size={18}/>}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -3357,23 +3359,23 @@ Week 4: Conversion & Monthly Review
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp size="{18}"/>}
+                  icon={<TrendingUp size={18}/>}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles size="{18}"/>}
+                  icon={<WandSparkles size={18}/>}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage size="{18}"/>}
+                  icon={<FileImage size={18}/>}
                 />
                 <Stat note="{" planCount title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"
                   }
-                  icon={<CalendarDays size="{18}"/>}
+                  icon={<CalendarDays size={18}/>}
                 />
               </div>
 
@@ -3564,7 +3566,7 @@ Week 4: Conversion & Monthly Review
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size="{18}"/>
+                <X size={18}/>
               </button>
             </div>
 
