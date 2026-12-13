@@ -546,130 +546,6 @@ const handleShareReviewQr = async () => {
   setQrCopied(true);
   setTimeout(() => setQrCopied(false), 2000);
 };
-  // 4. UI JSX Block (apne desired tab ke andar active === "..." condition ke saath rakhein)
-<div className="panel form-panel" style={{ marginTop: "16px" }}>
-  <div className="panel-header">
-    <div>
-      <span className="eyebrow">GOOGLE BUSINESS & REVIEWS</span>
-      <h2>Review QR & AI Reply Assistant</h2>
-    </div>
-    <span className="badge">GROWTH</span>
-  </div>
-
-  <div className="two-col">
-    {/* Left: Review QR Generator & Share */}
-    <div>
-      <label className="field">
-        <span>Google Place ID ya Review Link</span>
-        <input
-          type="text"
-          value={reviewInput}
-          onChange={(e) => setReviewInput(e.target.value)}
-          placeholder="e.g. ChIJ... ya https://g.page/r/..."
-        />
-      </label>
-
-      {googleReviewUrl && (
-        <div style={{ marginTop: "12px" }}>
-          <img
-            src={googleReviewQrUrl}
-            alt="Google Review QR Code"
-            width={180}
-            height={180}
-          />
-          <p style={{ wordBreak: "break-all", fontSize: "12px" }}>
-            {googleReviewUrl}
-          </p>
-          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleShareReviewQr}
-            >
-              {qrCopied ? "Link Copied!" : "Share / Copy QR Link"}
-            </button>
-            <a
-              href={googleReviewQrUrl}
-              download="google-review-qr.png"
-              className="btn-secondary"
-            >
-              Download QR
-            </a>
-          </div>
-        </div>
-      )}
-    </div>
-
-    {/* Right: AI Review Reply Generator */}
-    <div>
-      <div className="two-col">
-        <label className="field">
-          <span>Customer Rating (1 - 5)</span>
-          <select
-            value={customerRating}
-            onChange={(e) => setCustomerRating(Number(e.target.value))}
-          >
-            <option value={5}>5 Stars</option>
-            <option value={4}>4 Stars</option>
-            <option value={3}>3 Stars</option>
-            <option value={2}>2 Stars</option>
-            <option value={1}>1 Star</option>
-          </select>
-        </label>
-
-        <label className="field">
-          <span>Reply Language</span>
-          <select
-            value={replyLanguage}
-            onChange={(e) =>
-              setReplyLanguage(e.target.value as "Hinglish" | "Marathi" | "English")
-            }
-          >
-            <option value="Hinglish">Hinglish</option>
-            <option value="Marathi">Marathi</option>
-            <option value="English">English</option>
-          </select>
-        </label>
-      </div>
-
-      <label className="field" style={{ marginTop: "8px" }}>
-        <span>Customer Review Text</span>
-        <textarea
-          rows={3}
-          value={customerReviewText}
-          onChange={(e) => setCustomerReviewText(e.target.value)}
-          placeholder="Customer ne kya likha hai yahan paste karein..."
-        />
-      </label>
-
-      <button
-        type="button"
-        className="btn-primary"
-        style={{ marginTop: "8px" }}
-        onClick={handleGenerateReviewReply}
-      >
-        Generate AI Reply
-      </button>
-
-      {generatedReply && (
-        <div style={{ marginTop: "12px" }}>
-          <p>{generatedReply}</p>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={async () => {
-              await navigator.clipboard.writeText(generatedReply);
-              setReplyCopied(true);
-              setTimeout(() => setReplyCopied(false), 2000);
-            }}
-          >
-            {replyCopied ? "Reply Copied!" : "Copy Reply"}
-          </button>
-        </div>
-      )}
-    </div>
-  </div>
-</div>
 
 const canRunGeneration = () => {
   if (isProUnlocked) return true;
@@ -827,31 +703,7 @@ const applyFestivalToPosterStudio = () => {
     const cleanName = enquiryName.trim() || business || "Shop Owner";
     const cleanPhone = enquiryPhone.trim() || "Not provided";
     const cleanNotes = enquiryNotes.trim() || "Interested in growing local business";
-    const [selectedFestivalId, setSelectedFestivalId] = useState<string>(festivalPresets[0].id);
-
-const activeFestival =
-  festivalPresets.find((item) => item.id === selectedFestivalId) || festivalPresets[0];
-
-const applyFestivalToContentStudio = () => {
-  const isMr = language === "Marathi";
-  const hook = isMr ? activeFestival.hookMr : activeFestival.hookEn;
-  const caption = isMr ? activeFestival.captionMr : activeFestival.captionEn;
-  const shop = business || "our store";
-  const loc = city ? ` (${city})` : "";
-
-  setTopic(activeFestival.offer);
-  setOutput({
-    hook,
-    script: isMr
-      ? `${hook}\n\n${shop}${loc} मध्ये ${activeFestival.label} निमित्त खास कलेक्शन आलं आहे. आजच भेट द्या!`
-      : `${hook}\n\nCheck out our ${activeFestival.label} specials at ${shop}${loc}. Visit us today!`,
-    caption: `${caption} #${shop.replace(/\s+/g, "")} ${city ? `#${city.replace(/\s+/g, "")}` : ""}`.trim(),
-    hashtags: `#LocalBusiness #FestiveOffer #${activeFestival.label.replace(/[^a-zA-Z0-9]/g, "")}`,
-  });
-  setActive("AI Content Studio");
-};
-
-const applyFestivalToPosterStudio = () => {
+    
   const isMr = language === "Marathi";
   setPosterOffer(activeFestival.offer);
   setPosterData((prev) => ({
@@ -1858,7 +1710,7 @@ Week 4: Conversion & Monthly Review
 
   function handleShareWhatsAppText() {
     const text = encodeURIComponent(buildPosterShareText());
-    window.open(`[https://wa.me/?text=$](https://wa.me/?text=$){text}`, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/?text=${text}`, "_blank", "noopener,noreferrer");
   }
 
   async function handleSharePosterImage() {
@@ -2970,7 +2822,7 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
-          {active === "whatsApp & Google Hub" && (
+          {active === "WhatsApp & Google Hub" && (
           <div className="panel form-panel" style={{ marginTop: "16px" }}>
   <div className="panel-header">
     <div>
