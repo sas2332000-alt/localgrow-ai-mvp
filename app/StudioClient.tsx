@@ -2840,6 +2840,7 @@ Week 4: Conversion & Monthly Review
               </div>
             </div>
           )}
+              
           {active === "WhatsApp & Google Hub" && (
             <div className="studio-layout">
               <div className="panel form-panel">
