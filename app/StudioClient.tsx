@@ -3594,7 +3594,7 @@ Week 4: Conversion & Monthly Review
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size="{20}"/>
+                    <Lightbulb size={20}/>
                   </div>
 
                   <Checklist
