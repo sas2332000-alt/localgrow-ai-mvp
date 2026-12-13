@@ -2678,26 +2678,40 @@ Week 4: Conversion & Monthly Review
                   </div>
                 </div>
                 <div
-                  style={{
-                    position: "relative",
-                    overflow: "hidden",
-                    background: previewBg
-                      ? `linear-gradient(rgba(0,0,0,0.52), rgba(0,0,0,0.52)), url(${previewBg}) center/cover no-repeat`
-                      : `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
-                    border:
-                      posterLayout === "classic"
-                        ? `4px solid ${posterTheme.accent}`
-                        : posterLayout === "bold-banner"
-                        ? "2px solid rgba(255,255,255,0.35)"
-                        : `3px dashed ${posterTheme.accent}`,
-                    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
-                    padding: "28px 20px",
-                    textAlign: "center",
-                    color: posterTheme.text,
-                    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
-                    marginBottom: "16px",
-                  }}
+  style={{
+    position: "relative",
+    overflow: "hidden",
+    display: customBgImage ? "flex" : "block",
+    flexDirection: customBgImage ? "column" : undefined,
+    justifyContent: customBgImage ? "flex-end" : undefined,
+    minHeight: customBgImage ? "360px" : undefined,
+    background: previewBg,
+    border:
+      posterLayout === "classic"
+        ? `4px solid ${posterTheme.accent}`
+        : posterLayout === "bold-banner"
+          ? "2px solid rgba(255,255,255,0.35)"
+          : `3px dashed ${posterTheme.accent}`,
+    borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
+    padding: customBgImage ? "0px" : "28px 20px",
+    textAlign: "center",
+    color: posterTheme.text,
+    boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
+    marginBottom: "16px",
+  }}
                 >
+                  <div
+    style={
+      customBgImage
+        ? {
+            background: "rgba(10, 15, 28, 0.90)",
+            color: "#ffffff",
+            padding: "14px 16px",
+            textAlign: "center",
+          }
+        : undefined
+    }
+  >
                   {businessLogo && (
                     <img
                       src={businessLogo}
