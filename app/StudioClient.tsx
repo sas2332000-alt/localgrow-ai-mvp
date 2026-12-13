@@ -689,7 +689,6 @@ const recordGenerationUse = () => {
   }
 };
 
-const handleUnlockPro = () => {
   const handleUnlockPro = async () => {
   const cleanCode = unlockCodeInput.trim().toUpperCase();
   if (!cleanCode) {
