@@ -703,16 +703,6 @@ const applyFestivalToPosterStudio = () => {
     const cleanName = enquiryName.trim() || business || "Shop Owner";
     const cleanPhone = enquiryPhone.trim() || "Not provided";
     const cleanNotes = enquiryNotes.trim() || "Interested in growing local business";
-    
-  const isMr = language === "Marathi";
-  setPosterOffer(activeFestival.offer);
-  setPosterData((prev) => ({
-    ...prev,
-    headline: activeFestival.label.toUpperCase(),
-    subtext: isMr ? activeFestival.captionMr : activeFestival.captionEn,
-  }));
-  setActive("Poster Studio");
-};
 
     try {
       await supabase.from("service_enquiries").insert({
