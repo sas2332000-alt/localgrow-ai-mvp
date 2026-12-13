@@ -690,8 +690,27 @@ const recordGenerationUse = () => {
 };
 
 const handleUnlockPro = () => {
+  const handleUnlockPro = async () => {
   const cleanCode = unlockCodeInput.trim().toUpperCase();
-  if (cleanCode === "LOCALGROWPRO" || cleanCode === "PRO299") {
+  if (!cleanCode) {
+    setUnlockError("Kripya apna Pro code daalein.");
+    return;
+  }
+
+  try {
+    setUnlockError("");
+    const res = await fetch("/api/unlock-pro", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code: cleanCode }),
+    });
+    const data = await res.json();
+
+    if (!res.ok || !data?.valid) {
+      setUnlockError(data?.message || "Galat ya pehle se use kiya hua code hai.");
+      return;
+    }
+
     setIsProUnlocked(true);
     setShowUpgradeModal(false);
     setUnlockError("");
@@ -700,8 +719,8 @@ const handleUnlockPro = () => {
     } catch {
       // ignore storage errors
     }
-  } else {
-    setUnlockError("Galat code hai. Payment ke baad WhatsApp par apna Pro code lein.");
+  } catch {
+    setUnlockError("Code verify karne mein dikkat aayi. Dobara try karein.");
   }
 };
 
