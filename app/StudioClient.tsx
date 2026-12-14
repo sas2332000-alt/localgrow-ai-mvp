@@ -3853,28 +3853,25 @@ Week 4: Conversion & Monthly Review
               }}
             >
               <button
-  type="button"
-  className="btn-primary"
-  style={{ width: "100%", textAlign: "center" }}
-  onClick={async () => {
-    try {
-      const orderRes = await fetch("/api/razorpay/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-const currentBusinessId =
-  typeof business === "string"
-    ? business
-    : (business as { id?: string } | null)?.id ?? "";
+                type="button"
+                className="btn-primary"
+                style={{ width: "100%", textAlign: "center" }}
+                onClick={async () => {
+                  try {
+                    const currentBusinessId =
+                      typeof business === "string"
+                        ? business
+                        : (business as { id?: string } | null)?.id ?? "";
 
-const orderRes = await fetch("/api/razorpay/order", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    amount: PRO_PRICE,
-    plan: "monthly",
-    businessId: currentBusinessId,
-  }),
-});
+                    const orderRes = await fetch("/api/razorpay/order", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({
+                        amount: PRO_PRICE,
+                        plan: "monthly",
+                        businessId: currentBusinessId,
+                      }),
+                    });
       const orderData = await orderRes.json();
       if (!orderRes.ok || !orderData?.order?.id) {
         alert(orderData?.error || "Order create nahi ho paya");
