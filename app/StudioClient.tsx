@@ -1994,7 +1994,7 @@ Week 4: Conversion & Monthly Review
                   }
                 }}
               >
-                <Icon size={18}"/>
+                <Icon size={18}/>
                 <span>{item.name}</span>
               </button>
             );
