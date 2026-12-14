@@ -15,10 +15,7 @@ export async function POST(req: NextRequest) {
     const falKey = process.env.FAL_KEY;
     if (!falKey) {
       return NextResponse.json(
-        {
-          error:
-            "FAL_KEY missing hai. Vercel Environment Variables mein FAL_KEY set karke redeploy karein.",
-        },
+        { error: "FAL_KEY missing hai. Vercel mein FAL_KEY add karke Redeploy karein." },
         { status: 500 }
       );
     }
@@ -38,7 +35,6 @@ export async function POST(req: NextRequest) {
     });
 
     const data = await response.json();
-
     if (!response.ok) {
       return NextResponse.json(
         { error: data?.detail || data?.error || "AI video generation failed" },
@@ -46,15 +42,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const videoUrl =
-      data?.video?.url ||
-      data?.output?.video_url ||
-      data?.video_url ||
-      "";
-
+    const videoUrl = data?.video?.url || data?.output?.video_url || data?.video_url || "";
     if (!videoUrl) {
       return NextResponse.json(
-        { error: "Response mein videoUrl nahi aaya" },
+        { error: "Video URL response mein nahi mila" },
         { status: 502 }
       );
     }
@@ -62,10 +53,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ videoUrl });
   } catch (err: unknown) {
     return NextResponse.json(
-      {
-        error:
-          err instanceof Error ? err.message : "Error generating AI video",
-      },
+      { error: err instanceof Error ? err.message : "Error generating AI video" },
       { status: 500 }
     );
   }
