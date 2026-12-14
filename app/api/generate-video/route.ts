@@ -17,14 +17,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           error:
-            "FAL_KEY missing hai. Vercel / .env.local mein FAL_KEY add karein.",
+            "FAL_KEY missing hai. Vercel Environment Variables mein FAL_KEY set karke redeploy karein.",
         },
         { status: 500 }
       );
     }
 
-    // fal.ai video endpoint (apne preferred video model endpoint se adjust kar sakte hain)
-    const response = await fetch("https://fal.run/fal-ai/kling-video/v1.6/pro/text-to-video", {
+    const response = await fetch("https://fal.run/fal-ai/veo3.1", {
       method: "POST",
       headers: {
         Authorization: `Key ${falKey}`,
@@ -32,8 +31,9 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         prompt,
-        duration: "5",
         aspect_ratio: "9:16",
+        duration: "8s",
+        generate_audio: true,
       }),
     });
 
@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
 
     if (!videoUrl) {
       return NextResponse.json(
-        { error: "Video URL response mein nahi mila" },
+        { error: "Response mein videoUrl nahi aaya" },
         { status: 502 }
       );
     }
@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error:
-          err instanceof Error ? err.message : "Unexpected error generating video",
+          err instanceof Error ? err.message : "Error generating AI video",
       },
       { status: 500 }
     );
