@@ -385,12 +385,15 @@ export default function StudioClient() {
       }
 
       const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
-const businessRecord =
-  typeof business === "object" && business !== null ? business : null;
+const businessObj =
+  typeof business === "object" && business !== null
+    ? (business as { is_pro?: boolean; pro_expires_at?: string | null })
+    : null;
+
 const activePro =
-  Boolean(businessRecord?.is_pro) &&
-  (!businessRecord?.pro_expires_at ||
-    new Date(businessRecord.pro_expires_at) > new Date());
+  Boolean(businessObj?.is_pro) &&
+  (!businessObj?.pro_expires_at ||
+    new Date(businessObj.pro_expires_at) > new Date());
       if (business) {
         setIsProUnlocked(activePro);
         localStorage.setItem("localgrow_is_pro", String(activePro));
