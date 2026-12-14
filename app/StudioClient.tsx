@@ -605,6 +605,9 @@ export default function StudioClient() {
   const [reelVideoUrl, setReelVideoUrl] = useState<string>("");
   const [reelVideoBuilding, setReelVideoBuilding] = useState<boolean>(false);
   const [reelVideoProgress, setReelVideoProgress] = useState<string>("");
+  const [aiVideoUrl, setAiVideoUrl] = useState<string>("");
+const [aiVideoLoading, setAiVideoLoading] = useState<boolean>(false);
+const [aiVideoError, setAiVideoError] = useState<string>("");
 
   function openEnquiryModal() {
     setEnquiryName(user?.email?.split("@")[0] || "");
@@ -998,6 +1001,38 @@ export default function StudioClient() {
         setAuthChecking(false);
       }
     });
+
+    async function handleGenerateRealisticAiVideo() {
+  if (!output || aiVideoLoading) return;
+  setAiVideoLoading(true);
+  setAiVideoError("");
+
+  try {
+    const visualPrompt =
+      `Realistic vertical 9:16 short reel video for ${business} (${category}) in ${city}. ` +
+      `Scene: ${output.hook}. Story context: ${topic}. ` +
+      `Authentic Indian shop/lifestyle characters, natural lighting, cinematic camera movement, upbeat background music vibe.`;
+
+    const res = await fetch("/api/generate-video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: visualPrompt }),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data?.videoUrl) {
+      throw new Error(data?.error || "Failed to generate realistic AI video");
+    }
+
+    setAiVideoUrl(data.videoUrl);
+  } catch (err: unknown) {
+    setAiVideoError(
+      err instanceof Error ? err.message : "Error creating AI video"
+    );
+  } finally {
+    setAiVideoLoading(false);
+  }
+}
 
     return () => {
       subscription.unsubscribe();
