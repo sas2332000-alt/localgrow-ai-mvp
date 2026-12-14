@@ -698,6 +698,27 @@ export default function StudioClient() {
     reader.readAsDataURL(file);
   }
 
+  function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files || []).slice(0, 5);
+    if (!files.length) return;
+
+    Promise.all(
+      files.map(
+        (file) =>
+          new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () =>
+              resolve(typeof reader.result === "string" ? reader.result : "");
+            reader.onerror = () => resolve("");
+            reader.readAsDataURL(file);
+          })
+      )
+    ).then((loaded) => {
+      const valid = loaded.filter(Boolean);
+      if (valid.length) setReelPhotos(valid);
+    });
+  }
+
   function handleCustomBgUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
