@@ -1024,15 +1024,19 @@ const [aiVideoError, setAiVideoError] = useState<string>("");
       throw new Error(data?.error || "Failed to generate realistic AI video");
     }
 
-    setAiVideoUrl(data.videoUrl);
-  } catch (err: unknown) {
-    setAiVideoError(
-      err instanceof Error ? err.message : "Error creating AI video"
-    );
-  } finally {
-    setAiVideoLoading(false);
-  }
-}
+    {aiVideoUrl && (
+  <video
+    key={aiVideoUrl}
+    src={aiVideoUrl}
+    controls
+    style={{
+      width: "100%",
+      maxWidth: "280px",
+      borderRadius: "12px",
+      border: "1px solid #d1d5db",
+    }}
+  />
+)}
 
     return () => {
       subscription.unsubscribe();
