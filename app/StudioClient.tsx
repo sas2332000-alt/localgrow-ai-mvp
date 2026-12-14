@@ -380,13 +380,26 @@ export default function StudioClient() {
       const savedCount = Number(
         localStorage.getItem("localgrow_used_gens") || "0"
       );
-      const savedPro = localStorage.getItem("localgrow_is_pro") === "true";
-      if (!Number.isNaN(savedCount)) setUsedGenerations(savedCount);
-      setIsProUnlocked(savedPro);
+      if (!Number.isNaN(savedCount)) {
+        setUsedGenerations(savedCount);
+      }
+
+      const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
+      const activePro =
+        Boolean(business?.is_pro) &&
+        (!business?.pro_expires_at ||
+          new Date(business.pro_expires_at) > new Date());
+
+      if (business) {
+        setIsProUnlocked(activePro);
+        localStorage.setItem("localgrow_is_pro", String(activePro));
+      } else {
+        setIsProUnlocked(cachedPro);
+      }
     } catch {
       // ignore storage errors
     }
-  }, []);
+  }, [business]);
 
   const [reviewInput, setReviewInput] = useState("");
 
