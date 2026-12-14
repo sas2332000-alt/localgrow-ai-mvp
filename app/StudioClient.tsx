@@ -360,18 +360,14 @@ export default function StudioClient() {
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
 
-  const [selectedFestivalId, setSelectedFestivalId] = useState<string>(
-    festivalPresets[0].id
-  );
-
-  const activeFestival =
-    festivalPresets.find((item) => item.id === selectedFestivalId) ||
-    festivalPresets[0];
+  const [selectedFestivalId] = useState<string>(festivalPresets[0].id);
+  void selectedFestivalId;
 
   const FREE_GENERATION_LIMIT = 3;
-  const UPI_ID = "https://rzp.io/rzp/qR2fxGkG";
+  const RAZORPAY_LINK = "https://rzp.io/rzp/qR2fxGkG";
+  const UPI_ID = "localgrow@upi";
   const PRO_PRICE = 299;
-  const SUPPORT_WHATSAPP = "7219471213";
+  const SUPPORT_WHATSAPP = "917219471213";
 
   const [usedGenerations, setUsedGenerations] = useState<number>(0);
   const [isProUnlocked, setIsProUnlocked] = useState<boolean>(false);
@@ -489,7 +485,7 @@ export default function StudioClient() {
   };
 
   const handleShareReviewQr = async () => {
-    if (!helperReviewPageUrl) return;
+    if (!googleReviewUrl) return;
     if (navigator.share) {
       try {
         await navigator.share({
@@ -499,7 +495,7 @@ export default function StudioClient() {
         });
         return;
       } catch {
-        // Share cancel hone par copy fallback chalega
+        // Fallback to clipboard copy
       }
     }
     await navigator.clipboard.writeText(googleReviewUrl);
@@ -599,8 +595,6 @@ export default function StudioClient() {
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
 
-  
-
   useEffect(() => {
     const {
       data: { subscription },
@@ -619,221 +613,6 @@ export default function StudioClient() {
       subscription.unsubscribe();
     };
   }, []);
-
-  
-    Promise.all(
-      files.map(
-        (file) =>
-          new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () =>
-              resolve(typeof reader.result === "string" ? reader.result : "");
-            reader.onerror = () => resolve("");
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((loaded) => {
-      const valid = loaded.filter(Boolean);
-      if (valid.length) setReelPhotos(valid);
-    });
-  }
-const [reelPhotos, setReelPhotos] = useState<string[]>([]);
-const [reelVideoUrl, setReelVideoUrl] = useState<string>("");
-const [reelVideoBuilding, setReelVideoBuilding] = useState<boolean>(false);
-const [reelVideoProgress, setReelVideoProgress] = useState<string>("");
-
-function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
-  const files = Array.from(e.target.files || []).slice(0, 5);
-  if (!files.length) return;
-
-  Promise.all(
-    files.map(
-      (file) =>
-        new Promise<string>((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () =>
-            resolve(typeof reader.result === "string" ? reader.result : "");
-          reader.onerror = () => resolve("");
-          reader.readAsDataURL(file);
-        })
-    )
-  ).then((loaded) => {
-    const valid = loaded.filter(Boolean);
-    if (valid.length) setReelPhotos(valid);
-  });
-}
-
-  
-
-    try {
-      const width = 720;
-      const height = 1280;
-      const totalSeconds = 15;
-      const fps = 30;
-      const totalFrames = totalSeconds * fps;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas unavailable");
-
-      if (typeof MediaRecorder === "undefined") {
-        throw new Error("MediaRecorder is not supported in this browser.");
-      }
-
-      const stream = canvas.captureStream(fps);
-      const mimeCandidates = [
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm",
-        "video/mp4",
-      ];
-      const mimeType =
-        mimeCandidates.find((type) => MediaRecorder.isTypeSupported(type)) ||
-        "";
-
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
-
-      const chunks: BlobPart[] = [];
-      recorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          chunks.push(event.data);
-        }
-      };
-
-      const loadedImgs = await Promise.all(
-        reelPhotos.map((src) => loadHtmlImage(src).catch(() => null))
-      );
-      const validImgs = loadedImgs.filter(
-        (img): img is HTMLImageElement => img !== null
-      );
-
-      const scriptParts = output.script
-        .split(/\n+/)
-        .map((line) => line.trim())
-        .filter(
-          (line) =>
-            line.length > 0 &&
-            !/^🎬\s*रील स्क्रिप्ट/i.test(line) &&
-            !/^🎬\s*Reel Script/i.test(line)
-        );
-
-      const scene1Text = output.hook || topic || business;
-      const scene2Text =
-        scriptParts.slice(1, 3).join(" ") ||
-        output.caption ||
-        `${business} (${city}) — ${topic}`;
-      const scene3Text = `${business.toUpperCase()} • ${city}\n${phone || "Visit Store Today"}`;
-
-      const scenes = [
-        { label: "HOOK (0–5s)", text: scene1Text, accent: "#facc15" },
-        { label: "OFFER & DETAILS (5–10s)", text: scene2Text, accent: "#38bdf8" },
-        { label: "VISIT TODAY (10–15s)", text: scene3Text, accent: "#4ade80" },
-      ];
-
-      const stopPromise = new Promise<Blob>((resolve, reject) => {
-        recorder.onstop = () => {
-          const finalMime = recorder.mimeType || mimeType || "video/webm";
-          resolve(new Blob(chunks, { type: finalMime }));
-        };
-        recorder.onerror = () => reject(new Error("Recording failed"));
-      });
-
-      recorder.start(250);
-
-      for (let frame = 0; frame < totalFrames; frame++) {
-        const elapsedSec = frame / fps;
-        const sceneIdx = Math.min(2, Math.floor(elapsedSec / 5));
-        const scene = scenes[sceneIdx];
-
-        if (frame % fps === 0) {
-          setReelVideoProgress(
-            `Rendering ${Math.min(15, Math.floor(elapsedSec) + 1)}s / 15s...`
-          );
-        }
-
-        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, "#0f172a");
-        bgGrad.addColorStop(0.5, "#1e293b");
-        bgGrad.addColorStop(1, "#090d16");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        if (validImgs.length > 0) {
-          const img = validImgs[sceneIdx % validImgs.length];
-          const scale = Math.max(width / img.width, height / img.height);
-          const drawW = img.width * scale;
-          const drawH = img.height * scale;
-          const drawX = (width - drawW) / 2;
-          const drawY = (height - drawH) / 2;
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
-
-          ctx.fillStyle = "rgba(9, 13, 22, 0.58)";
-          ctx.fillRect(0, 0, width, height);
-        }
-
-        const progressRatio = (frame + 1) / totalFrames;
-        ctx.fillStyle = "rgba(255,255,255,0.22)";
-        ctx.fillRect(36, 36, width - 72, 8);
-        ctx.fillStyle = scene.accent;
-        ctx.fillRect(36, 36, (width - 72) * progressRatio, 8);
-
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(36, 68, width - 72, 54);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 22px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(business.toUpperCase(), 54, 102);
-
-        ctx.fillStyle = scene.accent;
-        ctx.font = "bold 20px sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(scene.label, width - 54, 102);
-
-        ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
-        ctx.fillRect(36, 780, width - 72, 390);
-        ctx.strokeStyle = scene.accent;
-        ctx.lineWidth = 4;
-        ctx.strokeRect(36, 780, width - 72, 390);
-
-        ctx.fillStyle = scene.accent;
-        ctx.font = "bold 24px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${category} • ${city}`, width / 2, 830);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 36px sans-serif";
-        wrapCanvasText(
-          ctx,
-          scene.text.slice(0, 220),
-          width / 2,
-          895,
-          width - 120,
-          48
-        );
-
-        await new Promise((r) => setTimeout(r, 1000 / fps));
-      }
-
-      recorder.stop();
-      const videoBlob = await stopPromise;
-      const url = URL.createObjectURL(videoBlob);
-      setReelVideoUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return url;
-      });
-      setReelVideoProgress("15s Reel ready to download!");
-    } catch (err: unknown) {
-      setReelVideoProgress(
-        err instanceof Error ? err.message : "Could not build video."
-      );
-    } finally {
-      setReelVideoBuilding(false);
-    }
-  }
 
   function openEnquiryModal() {
     setEnquiryName(user?.email?.split("@")[0] || "");
@@ -2168,6 +1947,11 @@ Week 4: Conversion & Monthly Review
   const growthScoreValue =
     contentCount > 0 ? `${Math.min(60 + contentCount * 5, 98)}/100` : "—";
 
+  const cleanTenDigitPhone = phone.replace(/\D/g, "").slice(-10);
+  const directWhatsAppLink = cleanTenDigitPhone
+    ? `[https://wa.me/91$](https://wa.me/91$){cleanTenDigitPhone}`
+    : "[https://wa.me/](https://wa.me/)";
+
   return (
     <main className="shell">
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
@@ -2334,9 +2118,9 @@ Week 4: Conversion & Monthly Review
                   note="Saved in Supabase Cloud"
                   icon={<MessageSquareText size="{18}"/>}
                 />
-                <Stat title="Campaigns" value={contentCount > 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap size={18}/>}
+                  icon={<Zap size="{18}"/>}
                 />
                 <Stat
                   title="Business profile"
@@ -2394,18 +2178,12 @@ Week 4: Conversion & Monthly Review
                     </div>
                     <ClipboardList size="{20}"/>
                   </div>
-                  <Checklist
-  text="Save your business details to cloud"
-  onClick={() => setActive("My Business")}
-/>
-<Checklist
-  text="Generate your first reel script"
-  onClick={() => setActive("AI Content Studio")}
-/>
-<Checklist
-  text="Create a downloadable offer poster"
-  onClick={() => setActive("Poster Studio")}
-/>
+                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
+                  />
+                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
+                  />
+                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
+                  />
                 </div>
 
                 <div className="panel service-panel">
@@ -2521,29 +2299,29 @@ Week 4: Conversion & Monthly Review
                   <span className="badge">AI STUDIO</span>
                 </div>
                 {output ? (
-  <div className="generated">
-    <div className="content-piece">
-      <small>REEL HOOK</small>
-      <h3>{output.hook}</h3>
-    </div>
-    <div className="content-piece">
-      <small>SHORT REEL SCRIPT</small>
-      <p style={{ whiteSpace: "pre-line" }}>{output.script}</p>
-    </div>
-    <div className="content-piece">
-      <small>CAPTION</small>
-      <p style={{ whiteSpace: "pre-line" }}>{output.caption}</p>
-    </div>
-    <div className="content-piece">
-      <small>HASHTAGS</small>
-      <p>{output.hashtags}</p>
-    </div>
-  </div>
-) : (
-  <div className="empty-state">
-    Fill in your details and click Generate with AI.
-  </div>
-)}
+                  <div className="generated">
+                    <div className="content-piece">
+                      <small>REEL HOOK</small>
+                      <h3>{output.hook}</h3>
+                    </div>
+                    <div className="content-piece">
+                      <small>SHORT REEL SCRIPT</small>
+                      <p style={{ whiteSpace: "pre-line" }}>{output.script}</p>
+                    </div>
+                    <div className="content-piece">
+                      <small>CAPTION</small>
+                      <p style={{ whiteSpace: "pre-line" }}>{output.caption}</p>
+                    </div>
+                    <div className="content-piece">
+                      <small>HASHTAGS</small>
+                      <p>{output.hashtags}</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    Fill in your details and click Generate with AI.
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -2994,7 +2772,7 @@ Week 4: Conversion & Monthly Review
                   <div className="content-piece">
                     <small>YOUR GOOGLE MAPS WHATSAPP LINK</small>
                     <p style={{ fontWeight: 700, wordBreak: "break-all" }}>
-                      {`[https://wa.me/91$](https://wa.me/91$){phone.replace(/\D/g, "").slice(-10)}`}
+                      {directWhatsAppLink}
                     </p>
                     <p
                       style={{
@@ -3012,9 +2790,7 @@ Week 4: Conversion & Monthly Review
                       className="secondary-btn"
                       style={{ marginTop: "10px" }}
                       onClick={() =>
-                        navigator.clipboard?.writeText(
-                          `[https://wa.me/91$](https://wa.me/91$){phone.replace(/\D/g, "").slice(-10)}`
-                        )
+                        navigator.clipboard?.writeText(directWhatsAppLink)
                       }
                     >
                       <Copy size="{14}"/> Copy WhatsApp Link
@@ -3191,9 +2967,8 @@ Week 4: Conversion & Monthly Review
                     type="button"
                     className="primary-btn"
                     onClick={() => {
-                      const cleanPhone = phone.replace(/\D/g, "");
-                      const whatsappUrl = cleanPhone
-                        ? `[https://wa.me/91$](https://wa.me/91$){cleanPhone.slice(-10)}?text=${encodeURIComponent(
+                      const whatsappUrl = cleanTenDigitPhone
+                        ? `[https://wa.me/91$](https://wa.me/91$){cleanTenDigitPhone}?text=${encodeURIComponent(
                             buildFollowUpMessage()
                           )}`
                         : `[https://wa.me/?text=$](https://wa.me/?text=$){encodeURIComponent(buildFollowUpMessage())}`;
@@ -3691,12 +3466,12 @@ Week 4: Conversion & Monthly Review
                   note={`${pct(posterCount)}% of total content`}
                   icon={<FileImage size="{18}"/>}
                 />
-               <Stat
-  title="30-Day Plans"
-  value={String(planCount)}
-  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
-  icon={<CalendarDays size={18} />}
-/>
+                <Stat note="{" planCount title="30-Day Plans" value="{String(planCount)}"> 0
+                      ? "Strategy active"
+                      : "Create your first plan"
+                  }
+                  icon={<CalendarDays size="{18}"/>}
+                />
               </div>
 
               <div className="lower-grid">
@@ -3814,14 +3589,12 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist
-  text={
-    planCount > 0
-      ? `Review and execute this week's "${goal}" marketing roadmap tasks`
-      : "Generate a 30-day marketing calendar to stay consistent"
-  }
-  onClick={() => setActive("Marketing Planner")}
-/>
+                  <Checklist planCount text="{"> 0
+                        ? `Review and execute this week's "${goal}" marketing roadmap tasks`
+                        : "Generate a 30-day marketing calendar to stay consistent"
+                    }
+                    onClick={() => setActive("Marketing Planner")}
+                  />
                   <button
                     type="button"
                     className="secondary-btn"
@@ -4055,7 +3828,7 @@ Week 4: Conversion & Monthly Review
               }}
             >
               <a
-                href="[https://rzp.io/rzp/qR2fxGkG](https://rzp.io/rzp/qR2fxGkG)"
+                href={RAZORPAY_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary"
@@ -4065,14 +3838,14 @@ Week 4: Conversion & Monthly Review
                   textDecoration: "none",
                 }}
               >
-                Pay ₹299 with Razorpay
+                Pay ₹{PRO_PRICE} with Razorpay
               </a>
 
               <button
                 type="button"
                 className="secondary-btn"
                 onClick={() => {
-                  const proofMsg = `Namaste! Maine LocalGrow AI Pro (₹${PRO_PRICE}/mo) ke liye UPI payment kar diya hai. Mera business: ${
+                  const proofMsg = `Namaste! Maine LocalGrow AI Pro (₹${PRO_PRICE}/mo) ke liye payment kar diya hai. Mera business: ${
                     business || ""
                   } (${city || ""}). Kripya Pro code bhej dein.`;
                   window.open(
