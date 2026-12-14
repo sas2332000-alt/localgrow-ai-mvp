@@ -485,9 +485,7 @@ export default function StudioClient() {
     }
 
     setGeneratedReply(draft);
-    if (typeof recordGenerationUse === "function") {
-      recordGenerationUse();
-    }
+    recordGenerationUse();
   };
 
   const handleShareReviewQr = async () => {
@@ -606,99 +604,58 @@ export default function StudioClient() {
   const [reelVideoBuilding, setReelVideoBuilding] = useState<boolean>(false);
   const [reelVideoProgress, setReelVideoProgress] = useState<string>("");
   const [aiVideoUrl, setAiVideoUrl] = useState<string>("");
-const [aiVideoLoading, setAiVideoLoading] = useState<boolean>(false);
-const [aiVideoError, setAiVideoError] = useState<string>("");
+  const [aiVideoLoading, setAiVideoLoading] = useState<boolean>(false);
+  const [aiVideoError, setAiVideoError] = useState<string>("");
 
-  function openEnquiryModal() {
-    setEnquiryName(user?.email?.split("@")[0] || "");
-    setEnquiryPhone(phone === "+91 98765 43210" ? "" : phone);
-    setEnquirySubmitted(false);
-    setEnquiryOpen(true);
-  }
-
-  const buildFollowUpMessage = () => {
-    const customer =
-      leadName.trim() || (language === "Marathi" ? "मित्र" : "there");
-    const item =
-      leadItem.trim() ||
-      (language === "Marathi"
-        ? "तुम्ही विचारलेली माहिती"
-        : "the item you enquired about");
-    const shop = business || "our store";
-    const loc = city ? ` (${city})` : "";
-    const contact = phone ? `\n📞 ${phone}` : "";
-
-    if (language === "Marathi") {
-      if (followUpStage === "Offer Update") {
-        return `नमस्कार ${customer} 🙏\n*${shop}${loc}* कडून खास अपडेट — *${item}* साठी आजच खास ऑफर / नवीन पर्याय उपलब्ध आहेत.\n\nतुम्हाला आवडल्यास आज भेट द्या किंवा या मेसेजला रिप्लाय करा.${contact}`;
+  useEffect(() => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      const currentUser = session?.user ?? null;
+      setUser(currentUser);
+      if (currentUser) {
+        loadUserData(currentUser.id);
+      } else {
+        setBusinessId(undefined);
+        setAuthChecking(false);
       }
-      if (followUpStage === "Final Check-in") {
-        return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून एक शेवटची विचारपूस — *${item}* बाबत काही प्रश्न किंवा मदत हवी असल्यास नक्की कळवा. आम्ही नेहमी सेवेत आहोत!${contact}`;
-      }
-      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून बोलत आहोत. तुम्ही *${item}* बद्दल विचारणा केली होती—तुम्हाला काही अधिक माहिती किंवा पर्याय पाहायचे असतील तर नक्की कळवा.${contact}`;
-    }
+    });
 
-    if (followUpStage === "Offer Update") {
-      return `Hi ${customer} 🙏\nQuick update from *${shop}${loc}* — we have a special offer / fresh options ready for *${item}*.\n\nFeel free to drop by or reply here if you'd like to check it out.${contact}`;
-    }
-    if (followUpStage === "Final Check-in") {
-      return `Hi ${customer} 🙏\nJust a quick final check-in from *${shop}${loc}* regarding *${item}*. Let us know if you have any questions or need help—happy to assist anytime!${contact}`;
-    }
-    return `Hi ${customer} 🙏\nFollowing up from *${shop}${loc}* regarding *${item}*. Let me know if you'd like more details, pricing, or options!${contact}`;
-  };
+    return () => {
+      subscription.unsubscribe();
+    };
+  }, []);
 
-  async function handleEnquirySubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setEnquirySubmitting(true);
-
-    const cleanName = enquiryName.trim() || business || "Shop Owner";
-    const cleanPhone = enquiryPhone.trim() || "Not provided";
-    const cleanNotes =
-      enquiryNotes.trim() || "Interested in growing local business";
+  async function handleGenerateRealisticAiVideo() {
+    if (!output || aiVideoLoading) return;
+    setAiVideoLoading(true);
+    setAiVideoError("");
 
     try {
-      await supabase.from("service_enquiries").insert({
-        user_id: user?.id,
-        business_id: businessId,
-        contact_name: cleanName,
-        phone: cleanPhone,
-        business_name: business,
-        city,
-        service_type: enquiryService,
-        notes: cleanNotes,
+      const visualPrompt =
+        `Realistic vertical 9:16 short reel video for ${business} (${category}) in ${city}. ` +
+        `Scene: ${output.hook}. Story context: ${topic}. ` +
+        `Authentic Indian shop/lifestyle characters, natural lighting, cinematic camera movement, upbeat background music vibe.`;
+
+      const res = await fetch("/api/generate-video", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: visualPrompt }),
       });
-    } catch {
-      // Optional table
-    }
 
-    const summaryText =
-      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
-      `• Name: ${cleanName}\n` +
-      `• Business: ${business} (${category}, ${city})\n` +
-      `• Phone: ${cleanPhone}\n` +
-      `• Service: ${enquiryService}\n` +
-      `• Notes: ${cleanNotes}`;
-
-    window.open(
-      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-
-    setEnquirySubmitting(false);
-    setEnquirySubmitted(true);
-  }
-
-  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        setBusinessLogo(reader.result);
+      const data = await res.json();
+      if (!res.ok || !data?.videoUrl) {
+        throw new Error(data?.error || "Failed to generate realistic AI video");
       }
-    };
-    reader.readAsDataURL(file);
+
+      setAiVideoUrl(String(data.videoUrl));
+    } catch (err: unknown) {
+      setAiVideoError(
+        err instanceof Error ? err.message : "Error creating AI video"
+      );
+    } finally {
+      setAiVideoLoading(false);
+    }
   }
 
   function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
@@ -897,6 +854,98 @@ const [aiVideoError, setAiVideoError] = useState<string>("");
     }
   }
 
+  function openEnquiryModal() {
+    setEnquiryName(user?.email?.split("@")[0] || "");
+    setEnquiryPhone(phone === "+91 98765 43210" ? "" : phone);
+    setEnquirySubmitted(false);
+    setEnquiryOpen(true);
+  }
+
+  const buildFollowUpMessage = () => {
+    const customer =
+      leadName.trim() || (language === "Marathi" ? "मित्र" : "there");
+    const item =
+      leadItem.trim() ||
+      (language === "Marathi"
+        ? "तुम्ही विचारलेली माहिती"
+        : "the item you enquired about");
+    const shop = business || "our store";
+    const loc = city ? ` (${city})` : "";
+    const contact = phone ? `\n📞 ${phone}` : "";
+
+    if (language === "Marathi") {
+      if (followUpStage === "Offer Update") {
+        return `नमस्कार ${customer} 🙏\n*${shop}${loc}* कडून खास अपडेट — *${item}* साठी आजच खास ऑफर / नवीन पर्याय उपलब्ध आहेत.\n\nतुम्हाला आवडल्यास आज भेट द्या किंवा या मेसेजला रिप्लाय करा.${contact}`;
+      }
+      if (followUpStage === "Final Check-in") {
+        return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून एक शेवटची विचारपूस — *${item}* बाबत काही प्रश्न किंवा मदत हवी असल्यास नक्की कळवा. आम्ही नेहमी सेवेत आहोत!${contact}`;
+      }
+      return `नमस्कार ${customer} 🙏\n*${shop}${loc}* मधून बोलत आहोत. तुम्ही *${item}* बद्दल विचारणा केली होती—तुम्हाला काही अधिक माहिती किंवा पर्याय पाहायचे असतील तर नक्की कळवा.${contact}`;
+    }
+
+    if (followUpStage === "Offer Update") {
+      return `Hi ${customer} 🙏\nQuick update from *${shop}${loc}* — we have a special offer / fresh options ready for *${item}*.\n\nFeel free to drop by or reply here if you'd like to check it out.${contact}`;
+    }
+    if (followUpStage === "Final Check-in") {
+      return `Hi ${customer} 🙏\nJust a quick final check-in from *${shop}${loc}* regarding *${item}*. Let us know if you have any questions or need help—happy to assist anytime!${contact}`;
+    }
+    return `Hi ${customer} 🙏\nFollowing up from *${shop}${loc}* regarding *${item}*. Let me know if you'd like more details, pricing, or options!${contact}`;
+  };
+
+  async function handleEnquirySubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setEnquirySubmitting(true);
+
+    const cleanName = enquiryName.trim() || business || "Shop Owner";
+    const cleanPhone = enquiryPhone.trim() || "Not provided";
+    const cleanNotes =
+      enquiryNotes.trim() || "Interested in growing local business";
+
+    try {
+      await supabase.from("service_enquiries").insert({
+        user_id: user?.id,
+        business_id: businessId,
+        contact_name: cleanName,
+        phone: cleanPhone,
+        business_name: business,
+        city,
+        service_type: enquiryService,
+        notes: cleanNotes,
+      });
+    } catch {
+      // Optional table
+    }
+
+    const summaryText =
+      `Hello LocalGrow AI Team! New Marketing Enquiry:\n` +
+      `• Name: ${cleanName}\n` +
+      `• Business: ${business} (${category}, ${city})\n` +
+      `• Phone: ${cleanPhone}\n` +
+      `• Service: ${enquiryService}\n` +
+      `• Notes: ${cleanNotes}`;
+
+    window.open(
+      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    setEnquirySubmitting(false);
+    setEnquirySubmitted(true);
+  }
+
+  function handleLogoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setBusinessLogo(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
   function handleCustomBgUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -978,73 +1027,6 @@ const [aiVideoError, setAiVideoError] = useState<string>("");
       cta: tpl.cta,
     });
   }
-
-  useEffect(() => {
-  const {
-    data: { subscription },
-  } = supabase.auth.onAuthStateChange((_event, session) => {
-    if (!session?.user) {
-      setBusinessId("");
-    }
-  });
-
-  return () => {
-    subscription.unsubscribe();
-  };
-}, []);
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      if (currentUser) {
-        loadUserData(currentUser.id);
-      } else {
-        setAuthChecking(false);
-      }
-    });
-
-    async function handleGenerateRealisticAiVideo() {
-  if (!output || aiVideoLoading) return;
-  setAiVideoLoading(true);
-  setAiVideoError("");
-
-  try {
-    const visualPrompt =
-      `Realistic vertical 9:16 short reel video for ${business} (${category}) in ${city}. ` +
-      `Scene: ${output.hook}. Story context: ${topic}. ` +
-      `Authentic Indian shop/lifestyle characters, natural lighting, cinematic camera movement, upbeat background music vibe.`;
-
-    const res = await fetch("/api/generate-video", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: visualPrompt }),
-    });
-
-    const data = await res.json();
-    if (!res.ok || !data?.videoUrl) {
-      throw new Error(data?.error || "Failed to generate realistic AI video");
-    }
-
-    {aiVideoUrl && (
-  <video
-    key={aiVideoUrl}
-    src={aiVideoUrl}
-    controls
-    style={{
-      width: "100%",
-      maxWidth: "280px",
-      borderRadius: "12px",
-      border: "1px solid #d1d5db",
-    }}
-  />
-)}
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
 
   async function fetchSavedHistory(bizId: string) {
     setHistoryLoading(true);
@@ -1276,205 +1258,6 @@ const [aiVideoError, setAiVideoError] = useState<string>("");
     const shop = business.trim() || "आमचे शॉप";
     const loc = city.trim() || "गारगोटी";
     const itemTopic = topic.trim() || "नवीन कलेक्शन आणि खास ऑफर";
-
-    function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []).slice(0, 5);
-    if (!files.length) return;
-
-    Promise.all(
-      files.map(
-        (file) =>
-          new Promise<string>((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () =>
-              resolve(typeof reader.result === "string" ? reader.result : "");
-            reader.onerror = () => resolve("");
-            reader.readAsDataURL(file);
-          })
-      )
-    ).then((loaded) => {
-      const valid = loaded.filter(Boolean);
-      if (valid.length) setReelPhotos(valid);
-    });
-  }
-
-  async function handleGenerate15SecReelVideo() {
-    if (!output || reelVideoBuilding) return;
-    setReelVideoBuilding(true);
-    setReelVideoProgress("Preparing 15s vertical reel...");
-
-    try {
-      const width = 720;
-      const height = 1280;
-      const totalSeconds = 15;
-      const fps = 30;
-      const totalFrames = totalSeconds * fps;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas unavailable");
-
-      if (typeof MediaRecorder === "undefined") {
-        throw new Error("MediaRecorder is not supported in this browser.");
-      }
-
-      const stream = canvas.captureStream(fps);
-      const mimeCandidates = [
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm",
-        "video/mp4",
-      ];
-      const mimeType =
-        mimeCandidates.find((type) => MediaRecorder.isTypeSupported(type)) ||
-        "";
-
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
-
-      const chunks: BlobPart[] = [];
-      recorder.ondataavailable = (event) => {
-        if (event.data && event.data.size > 0) {
-          chunks.push(event.data);
-        }
-      };
-
-      const loadedImgs = await Promise.all(
-        reelPhotos.map((src) => loadHtmlImage(src).catch(() => null))
-      );
-      const validImgs = loadedImgs.filter(
-        (img): img is HTMLImageElement => img !== null
-      );
-
-      const scriptParts = output.script
-        .split(/\n+/)
-        .map((line) => line.trim())
-        .filter(
-          (line) =>
-            line.length > 0 &&
-            !/^🎬\s*रील स्क्रिप्ट/i.test(line) &&
-            !/^🎬\s*Reel Script/i.test(line)
-        );
-
-      const scene1Text = output.hook || topic || business;
-      const scene2Text =
-        scriptParts.slice(1, 3).join(" ") ||
-        output.caption ||
-        `${business} (${city}) — ${topic}`;
-      const scene3Text = `${business.toUpperCase()} • ${city}\n${phone || "Visit Store Today"}`;
-
-      const scenes = [
-        { label: "HOOK (0–5s)", text: scene1Text, accent: "#facc15" },
-        { label: "OFFER & DETAILS (5–10s)", text: scene2Text, accent: "#38bdf8" },
-        { label: "VISIT TODAY (10–15s)", text: scene3Text, accent: "#4ade80" },
-      ];
-
-      const stopPromise = new Promise<Blob>((resolve, reject) => {
-        recorder.onstop = () => {
-          const finalMime = recorder.mimeType || mimeType || "video/webm";
-          resolve(new Blob(chunks, { type: finalMime }));
-        };
-        recorder.onerror = () => reject(new Error("Recording failed"));
-      });
-
-      recorder.start(250);
-
-      for (let frame = 0; frame < totalFrames; frame++) {
-        const elapsedSec = frame / fps;
-        const sceneIdx = Math.min(2, Math.floor(elapsedSec / 5));
-        const scene = scenes[sceneIdx];
-
-        if (frame % fps === 0) {
-          setReelVideoProgress(
-            `Rendering ${Math.min(15, Math.floor(elapsedSec) + 1)}s / 15s...`
-          );
-        }
-
-        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-        bgGrad.addColorStop(0, "#0f172a");
-        bgGrad.addColorStop(0.5, "#1e293b");
-        bgGrad.addColorStop(1, "#090d16");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        if (validImgs.length > 0) {
-          const img = validImgs[sceneIdx % validImgs.length];
-          const scale = Math.max(width / img.width, height / img.height);
-          const drawW = img.width * scale;
-          const drawH = img.height * scale;
-          const drawX = (width - drawW) / 2;
-          const drawY = (height - drawH) / 2;
-          ctx.drawImage(img, drawX, drawY, drawW, drawH);
-
-          ctx.fillStyle = "rgba(9, 13, 22, 0.58)";
-          ctx.fillRect(0, 0, width, height);
-        }
-
-        // Top progress bar (15s timeline)
-        const progressRatio = (frame + 1) / totalFrames;
-        ctx.fillStyle = "rgba(255,255,255,0.22)";
-        ctx.fillRect(36, 36, width - 72, 8);
-        ctx.fillStyle = scene.accent;
-        ctx.fillRect(36, 36, (width - 72) * progressRatio, 8);
-
-        // Business & Scene Pill
-        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(36, 68, width - 72, 54);
-        ctx.fillStyle = "#f8fafc";
-        ctx.font = "bold 22px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(business.toUpperCase(), 54, 102);
-
-        ctx.fillStyle = scene.accent;
-        ctx.font = "bold 20px sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText(scene.label, width - 54, 102);
-
-        // Lower Caption Card
-        ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
-        ctx.fillRect(36, 780, width - 72, 390);
-        ctx.strokeStyle = scene.accent;
-        ctx.lineWidth = 4;
-        ctx.strokeRect(36, 780, width - 72, 390);
-
-        ctx.fillStyle = scene.accent;
-        ctx.font = "bold 24px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${category} • ${city}`, width / 2, 830);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 36px sans-serif";
-        wrapCanvasText(
-          ctx,
-          scene.text.slice(0, 220),
-          width / 2,
-          895,
-          width - 120,
-          48
-        );
-
-        await new Promise((r) => setTimeout(r, 1000 / fps));
-      }
-
-      recorder.stop();
-      const videoBlob = await stopPromise;
-      const url = URL.createObjectURL(videoBlob);
-      setReelVideoUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return url;
-      });
-      setReelVideoProgress("15s Reel ready to download!");
-    } catch (err: unknown) {
-      setReelVideoProgress(
-        err instanceof Error ? err.message : "Could not build video."
-      );
-    } finally {
-      setReelVideoBuilding(false);
-    }
-  }
 
     function extractTextFromUnknown(val: unknown): string {
       if (!val) return "";
@@ -1960,7 +1743,6 @@ Week 4: Conversion & Monthly Review
       }
     }
 
-    // Jab background photo ho: photo clear dikhegi aur text neeche dark banner mein aayega
     if (hasBgImage) {
       const bannerTop = 665;
       const bannerGrad = ctx.createLinearGradient(0, bannerTop - 60, 0, 1080);
@@ -1970,7 +1752,6 @@ Week 4: Conversion & Monthly Review
       ctx.fillStyle = bannerGrad;
       ctx.fillRect(0, bannerTop - 60, 1080, 1080 - (bannerTop - 60));
 
-      // Top-left logo (agar upload kiya hai)
       if (businessLogo) {
         try {
           const logoImg = await loadHtmlImage(businessLogo);
@@ -1986,7 +1767,6 @@ Week 4: Conversion & Monthly Review
         }
       }
 
-      // Top-right badge pill
       ctx.fillStyle = posterTheme.accent;
       ctx.fillRect(680, 48, 352, 48);
       ctx.fillStyle = "#111827";
@@ -1994,7 +1774,6 @@ Week 4: Conversion & Monthly Review
       ctx.textAlign = "center";
       ctx.fillText(posterData.badge.toUpperCase(), 856, 80);
 
-      // Bottom Banner Content
       ctx.textAlign = "center";
       ctx.fillStyle = posterTheme.accent;
       ctx.font = "900 48px sans-serif";
@@ -2018,7 +1797,6 @@ Week 4: Conversion & Monthly Review
         36
       );
 
-      // Bottom divider + Shop Name, CTA & Phone
       ctx.strokeStyle = "rgba(255,255,255,0.22)";
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2040,7 +1818,6 @@ Week 4: Conversion & Monthly Review
       return;
     }
 
-    // Default layout (jab background photo na ho)
     if (posterLayout === "classic") {
       ctx.strokeStyle = posterTheme.accent;
       ctx.lineWidth = 14;
@@ -2452,7 +2229,7 @@ Week 4: Conversion & Monthly Review
                   }
                 }}
               >
-                <Icon size={18}/>
+                <Icon size="{18}"/>
                 <span>{item.name}</span>
               </button>
             );
@@ -2461,7 +2238,7 @@ Week 4: Conversion & Monthly Review
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size={18}/>
+              <CircleHelp size="{18}"/>
             </div>
             <div>
               <b>Need a hand?</b>
@@ -2469,7 +2246,7 @@ Week 4: Conversion & Monthly Review
             </div>
           </div>
           <button type="button" className="nav-item" onClick={handleLogout}>
-            <LogOut size={18}/>
+            <LogOut size="{18}"/>
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -2509,7 +2286,7 @@ Week 4: Conversion & Monthly Review
               title="Logout"
               onClick={handleLogout}
             >
-              <LogOut size={18}/>
+              <LogOut size="{18}"/>
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -2536,142 +2313,134 @@ Week 4: Conversion & Monthly Review
           </div>
 
           {active === "Overview" && (
-  <>
-    <div className="notice">
-      <div className="notice-icon">
-        <Lightbulb size={19} />
-      </div>
-      <div>
-        <b>
-          {businessId
-            ? "Your business is connected to Cloud"
-            : "Save your business profile"}
-        </b>
-        <p>
-          {businessId
-            ? "All your AI reel scripts, posters, and 30-day plans are saved in Saved History."
-            : "Complete your shop profile so your campaigns stay saved."}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          if (businessId) {
-            fetchSavedHistory(businessId);
-            setActive("Saved History");
-          } else {
-            setActive("My Business");
-          }
-        }}
-      >
-        {businessId ? "View saved history" : "Set up business"}{" "}
-        <span>→</span>
-      </button>
-    </div>
+            <>
+              <div className="notice">
+                <div className="notice-icon">
+                  <Lightbulb size="{19}"/>
+                </div>
+                <div>
+                  <b>
+                    {businessId
+                      ? "Your business is connected to Cloud"
+                      : "Save your business profile"}
+                  </b>
+                  <p>
+                    {businessId
+                      ? "All your AI reel scripts, posters, and 30-day plans are saved in Saved History."
+                      : "Complete your shop profile so your campaigns stay saved."}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (businessId) {
+                      fetchSavedHistory(businessId);
+                      setActive("Saved History");
+                    } else {
+                      setActive("My Business");
+                    }
+                  }}
+                >
+                  {businessId ? "View saved history" : "Set up business"}{" "}
+                  <span>→</span>
+                </button>
+              </div>
 
-    <div className="stats-grid">
-      <Stat
-        title="Content created"
-        value={String(contentCount)}
-        note="Saved in Supabase Cloud"
-        icon={<MessageSquareText size={18} />}
-      />
-      <Stat
-        title="Campaigns"
-        value={contentCount > 0 ? "Active" : "0"}
-        note="Ready to publish"
-        icon={<Zap size={18} />}
-      />
-      <Stat
-        title="Business profile"
-        value={businessId ? "Saved" : "Draft"}
-        note={`${business} · ${city}`}
-        icon={<Store size={18} />}
-      />
-      <Stat
-        title="Growth score"
-        value={growthScoreValue}
-        note="Updates as you create"
-        icon={<BarChart3 size={18} />}
-      />
-    </div>
+              <div className="stats-grid">
+                <Stat
+                  title="Content created"
+                  value={String(contentCount)}
+                  note="Saved in Supabase Cloud"
+                  icon={<MessageSquareText size="{18}"/>}
+                />
+                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
+                  note="Ready to publish"
+                  icon={<Zap size="{18}"/>}
+                />
+                <Stat
+                  title="Business profile"
+                  value={businessId ? "Saved" : "Draft"}
+                  note={`${business} · ${city}`}
+                  icon={<Store size="{18}"/>}
+                />
+                <Stat
+                  title="Growth score"
+                  value={growthScoreValue}
+                  note="Updates as you create"
+                  icon={<BarChart3 size="{18}"/>}
+                />
+              </div>
 
-    <div className="section-heading">
-      <div>
-        <h2>Quick actions</h2>
-        <p>Get your next marketing task done in minutes.</p>
-      </div>
-    </div>
+              <div className="section-heading">
+                <div>
+                  <h2>Quick actions</h2>
+                  <p>Get your next marketing task done in minutes.</p>
+                </div>
+              </div>
 
-    <div className="actions-grid">
-      <Action
-        icon={<WandSparkles size={18} />}
-        title="Write a reel script"
-        desc="Create a scroll-stopping short video"
-        tag="POPULAR"
-        onClick={() => setActive("AI Content Studio")}
-      />
-      <Action
-        icon={<FileImage size={18} />}
-        title="Make an offer poster"
-        desc="Prepare a promotion for your store"
-        tag="NEW"
-        onClick={() => setActive("Poster Studio")}
-      />
-      <Action
-        icon={<History size={18} />}
-        title="Open saved history"
-        desc="View, copy & reuse past scripts and posters"
-        onClick={() => {
-          if (businessId) fetchSavedHistory(businessId);
-          setActive("Saved History");
-        }}
-      />
-    </div>
+              <div className="actions-grid">
+                <Action
+                  icon={<WandSparkles size="{18}"/>}
+                  title="Write a reel script"
+                  desc="Create a scroll-stopping short video"
+                  tag="POPULAR"
+                  onClick={() => setActive("AI Content Studio")}
+                />
+                <Action
+                  icon={<FileImage size="{18}"/>}
+                  title="Make an offer poster"
+                  desc="Prepare a promotion for your store"
+                  tag="NEW"
+                  onClick={() => setActive("Poster Studio")}
+                />
+                <Action
+                  icon={<History size="{18}"/>}
+                  title="Open saved history"
+                  desc="View, copy & reuse past scripts and posters"
+                  onClick={() => {
+                    if (businessId) fetchSavedHistory(businessId);
+                    setActive("Saved History");
+                  }}
+                />
+              </div>
 
-    <div className="lower-grid">
-      <div className="panel">
-        <div className="panel-head">
-          <div>
-            <h3>Recommended next steps</h3>
-            <p>A simple checklist to get moving</p>
-          </div>
-          <ClipboardList size={20} />
-        </div>
-        <Checklist
-          text="Save your business details to cloud"
-          onClick={() => setActive("My Business")}
-        />
-        <Checklist
-          text="Generate your first reel script"
-          onClick={() => setActive("AI Content Studio")}
-        />
-        <Checklist
-          text="Create a downloadable offer poster"
-          onClick={() => setActive("Poster Studio")}
-        />
-      </div>
+              <div className="lower-grid">
+                <div className="panel">
+                  <div className="panel-head">
+                    <div>
+                      <h3>Recommended next steps</h3>
+                      <p>A simple checklist to get moving</p>
+                    </div>
+                    <ClipboardList size="{20}"/>
+                  </div>
+                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
+                  />
+                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
+                  />
+                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
+                  />
+                </div>
 
-      <div className="panel service-panel">
-        <div className="service-icon">
-          <Sparkles size={20} />
-        </div>
-        <h3>Want us to do the marketing?</h3>
-        <p>
-          Get help with reels, posters, social media management and local
-          campaigns from the LocalGrow team.
-        </p>
-        <button
-          type="button"
-          className="outline-btn"
-          onClick={openEnquiryModal}
-        >
-          Explore marketing services →
-        </button>
-      </div>
-    </div>
-  </>
-)}
+                <div className="panel service-panel">
+                  <div className="service-icon">
+                    <Sparkles size="{20}"/>
+                  </div>
+                  <h3>Want us to do the marketing?</h3>
+                  <p>
+                    Get help with reels, posters, social media management and local
+                    campaigns from the LocalGrow team.
+                  </p>
+                  <button
+                    type="button"
+                    className="outline-btn"
+                    onClick={openEnquiryModal}
+                  >
+                    Explore marketing services →
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
 
           {active === "AI Content Studio" && (
             <div className="studio-layout">
@@ -2754,6 +2523,7 @@ Week 4: Conversion & Monthly Review
                   {loading ? "Generating..." : "Generate with AI"}
                 </button>
               </div>
+
               <div className="panel output-panel">
                 <div className="panel-header">
                   <div>
@@ -2809,16 +2579,8 @@ Week 4: Conversion & Monthly Review
                         <FileImage size="{16}"/> Turn into Poster →
                       </button>
                     </div>
-                  </div>
-                ) : (
-                  <div className="empty-state">
-                    Fill in your details and click Generate with AI.
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-          <div
+
+                    <div
                       style={{
                         borderTop: "1px solid #e5e7eb",
                         paddingTop: "14px",
@@ -2862,12 +2624,13 @@ Week 4: Conversion & Monthly Review
                             className="secondary-btn"
                             style={{ textDecoration: "none" }}
                           >
-                            <Download size={15} /> Download 15s Video
+                            <Download size="{15}"/> Download 15s Video
                           </a>
                         )}
                       </div>
                       {reelVideoUrl && (
                         <video
+                          key={reelVideoUrl}
                           src={reelVideoUrl}
                           controls
                           style={{
@@ -2879,6 +2642,53 @@ Week 4: Conversion & Monthly Review
                         />
                       )}
                     </div>
+
+                    <div
+                      style={{
+                        borderTop: "1px solid #e5e7eb",
+                        paddingTop: "14px",
+                        marginTop: "6px",
+                        display: "grid",
+                        gap: "10px",
+                      }}
+                    >
+                      <small style={{ fontWeight: 700, color: "#111827" }}>
+                        REALISTIC AI VIDEO GENERATOR (FAL API)
+                      </small>
+                      <button
+                        type="button"
+                        className="primary-btn"
+                        onClick={handleGenerateRealisticAiVideo}
+                        disabled={aiVideoLoading}
+                      >
+                        {aiVideoLoading
+                          ? "Generating Realistic AI Video..."
+                          : "Generate Realistic AI Video"}
+                      </button>
+                      {aiVideoError && <div className="error-box">{aiVideoError}</div>}
+                      {aiVideoUrl && (
+                        <video
+                          key={aiVideoUrl}
+                          src={aiVideoUrl}
+                          controls
+                          style={{
+                            width: "100%",
+                            maxWidth: "280px",
+                            borderRadius: "12px",
+                            border: "1px solid #d1d5db",
+                          }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    Fill in your details and click Generate with AI.
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {active === "Poster Studio" && (
             <div className="studio-layout">
@@ -4009,26 +3819,23 @@ Week 4: Conversion & Monthly Review
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp size={18}/>}
+                  icon={<TrendingUp size="{18}"/>}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles size={18}/>}
+                  icon={<WandSparkles size="{18}"/>}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage size={18}/>}
+                  icon={<FileImage size="{18}"/>}
                 />
-                <Stat
-  title="30-Day Plans"
-  value={String(planCount)}
-  note={planCount > 0 ? "Strategy active" : "Create your first plan"}
-  icon={<CalendarDays size={18} />}
-/>
+                <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
+                  icon={<CalendarDays size="{18}"/>}
+                />
               </div>
 
               <div className="lower-grid">
@@ -4146,14 +3953,12 @@ Week 4: Conversion & Monthly Review
                     }
                     onClick={() => setActive("Poster Studio")}
                   />
-                  <Checklist
-  text={
-    planCount > 0
-      ? `Review and execute this week's "${goal}" marketing roadmap tasks`
-      : "Generate a 30-day marketing calendar to stay consistent"
-  }
-  onClick={() => setActive("Marketing Planner")}
-/>
+                  <Checklist planCount text="{"> 0
+                        ? `Review and execute this week's "${goal}" marketing roadmap tasks`
+                        : "Generate a 30-day marketing calendar to stay consistent"
+                    }
+                    onClick={() => setActive("Marketing Planner")}
+                  />
 
                   <button
                     type="button"
@@ -4220,7 +4025,7 @@ Week 4: Conversion & Monthly Review
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size={18}/>
+                <X size="{18}"/>
               </button>
             </div>
 
