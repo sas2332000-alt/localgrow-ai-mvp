@@ -3866,9 +3866,17 @@ Week 4: Conversion & Monthly Review
           plan: "monthly",
           businessId: currentBusinessId,
           const currentBusinessId =
-  typeof business === "string"
-    ? business
-    : (business as { id?: string } | null)?.id ?? "";
+        typeof business === "string"
+          ? business
+          : (business as { id?: string } | null)?.id ?? "";
+
+      const orderRes = await fetch("/api/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: PRO_PRICE,
+          plan: "monthly",
+          businessId: currentBusinessId,
         }),
       });
       const orderData = await orderRes.json();
