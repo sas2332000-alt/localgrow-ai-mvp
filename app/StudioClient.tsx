@@ -2176,19 +2176,25 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size="{20}"/>
+                    <ClipboardList size={20} />
                   </div>
-                  <Checklist onClick="{()" text="Save your business details to cloud"> setActive("My Business")}
-                  />
-                  <Checklist onClick="{()" text="Generate your first reel script"> setActive("AI Content Studio")}
-                  />
-                  <Checklist onClick="{()" text="Create a downloadable offer poster"> setActive("Poster Studio")}
-                  />
+                  <Checklist
+  onClick={() => setActive("My Business")}
+  text="Save your business details to cloud"
+/>
+<Checklist
+  onClick={() => setActive("AI Content Studio")}
+  text="Generate your first reel script"
+/>
+<Checklist
+  onClick={() => setActive("Poster Studio")}
+  text="Create a downloadable offer poster"
+/>
                 </div>
 
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles size="{20}"/>
+                    <Sparkles size={20} />
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
