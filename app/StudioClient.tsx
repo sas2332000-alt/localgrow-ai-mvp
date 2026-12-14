@@ -719,6 +719,181 @@ export default function StudioClient() {
     });
   }
 
+  async function handleGenerate15SecReelVideo() {
+    if (!output || reelVideoBuilding) return;
+    setReelVideoBuilding(true);
+    setReelVideoProgress("Preparing 15s vertical reel...");
+
+    try {
+      const width = 720;
+      const height = 1280;
+      const totalSeconds = 15;
+      const fps = 30;
+      const totalFrames = totalSeconds * fps;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas unavailable");
+
+      if (typeof MediaRecorder === "undefined") {
+        throw new Error("MediaRecorder is not supported in this browser.");
+      }
+
+      const stream = canvas.captureStream(fps);
+      const mimeCandidates = [
+        "video/webm;codecs=vp9",
+        "video/webm;codecs=vp8",
+        "video/webm",
+        "video/mp4",
+      ];
+      const mimeType =
+        mimeCandidates.find((type) => MediaRecorder.isTypeSupported(type)) ||
+        "";
+
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+
+      const loadedImgs = await Promise.all(
+        reelPhotos.map((src) => loadHtmlImage(src).catch(() => null))
+      );
+      const validImgs = loadedImgs.filter(
+        (img): img is HTMLImageElement => img !== null
+      );
+
+      const scriptParts = output.script
+        .split(/\n+/)
+        .map((line) => line.trim())
+        .filter(
+          (line) =>
+            line.length > 0 &&
+            !/^🎬\s*रील स्क्रिप्ट/i.test(line) &&
+            !/^🎬\s*Reel Script/i.test(line)
+        );
+
+      const scene1Text = output.hook || topic || business;
+      const scene2Text =
+        scriptParts.slice(1, 3).join(" ") ||
+        output.caption ||
+        `${business} (${city}) — ${topic}`;
+      const scene3Text = `${business.toUpperCase()} • ${city}\n${phone || "Visit Store Today"}`;
+
+      const scenes = [
+        { label: "HOOK (0–5s)", text: scene1Text, accent: "#facc15" },
+        { label: "OFFER & DETAILS (5–10s)", text: scene2Text, accent: "#38bdf8" },
+        { label: "VISIT TODAY (10–15s)", text: scene3Text, accent: "#4ade80" },
+      ];
+
+      const stopPromise = new Promise<Blob>((resolve, reject) => {
+        recorder.onstop = () => {
+          const finalMime = recorder.mimeType || mimeType || "video/webm";
+          resolve(new Blob(chunks, { type: finalMime }));
+        };
+        recorder.onerror = () => reject(new Error("Recording failed"));
+      });
+
+      recorder.start(250);
+
+      for (let frame = 0; frame < totalFrames; frame++) {
+        const elapsedSec = frame / fps;
+        const sceneIdx = Math.min(2, Math.floor(elapsedSec / 5));
+        const scene = scenes[sceneIdx];
+
+        if (frame % fps === 0) {
+          setReelVideoProgress(
+            `Rendering ${Math.min(15, Math.floor(elapsedSec) + 1)}s / 15s...`
+          );
+        }
+
+        const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+        bgGrad.addColorStop(0, "#0f172a");
+        bgGrad.addColorStop(0.5, "#1e293b");
+        bgGrad.addColorStop(1, "#090d16");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, width, height);
+
+        if (validImgs.length > 0) {
+          const img = validImgs[sceneIdx % validImgs.length];
+          const scale = Math.max(width / img.width, height / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const drawX = (width - drawW) / 2;
+          const drawY = (height - drawH) / 2;
+          ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+          ctx.fillStyle = "rgba(9, 13, 22, 0.58)";
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        const progressRatio = (frame + 1) / totalFrames;
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(36, 36, width - 72, 8);
+        ctx.fillStyle = scene.accent;
+        ctx.fillRect(36, 36, (width - 72) * progressRatio, 8);
+
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(36, 68, width - 72, 54);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 22px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(business.toUpperCase(), 54, 102);
+
+        ctx.fillStyle = scene.accent;
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(scene.label, width - 54, 102);
+
+        ctx.fillStyle = "rgba(9, 13, 22, 0.88)";
+        ctx.fillRect(36, 780, width - 72, 390);
+        ctx.strokeStyle = scene.accent;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(36, 780, width - 72, 390);
+
+        ctx.fillStyle = scene.accent;
+        ctx.font = "bold 24px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(`${category} • ${city}`, width / 2, 830);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 36px sans-serif";
+        wrapCanvasText(
+          ctx,
+          scene.text.slice(0, 220),
+          width / 2,
+          895,
+          width - 120,
+          48
+        );
+
+        await new Promise((r) => setTimeout(r, 1000 / fps));
+      }
+
+      recorder.stop();
+      const videoBlob = await stopPromise;
+      const url = URL.createObjectURL(videoBlob);
+      setReelVideoUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return url;
+      });
+      setReelVideoProgress("15s Reel ready to download!");
+    } catch (err: unknown) {
+      setReelVideoProgress(
+        err instanceof Error ? err.message : "Could not build video."
+      );
+    } finally {
+      setReelVideoBuilding(false);
+    }
+  }
+
   function handleCustomBgUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
