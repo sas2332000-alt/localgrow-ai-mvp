@@ -620,10 +620,7 @@ export default function StudioClient() {
     };
   }, []);
 
-  function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files || []).slice(0, 5);
-    if (!files.length) return;
-
+  
     Promise.all(
       files.map(
         (file) =>
@@ -640,11 +637,33 @@ export default function StudioClient() {
       if (valid.length) setReelPhotos(valid);
     });
   }
+const [reelPhotos, setReelPhotos] = useState<string[]>([]);
+const [reelVideoUrl, setReelVideoUrl] = useState<string>("");
+const [reelVideoBuilding, setReelVideoBuilding] = useState<boolean>(false);
+const [reelVideoProgress, setReelVideoProgress] = useState<string>("");
 
-  async function handleGenerate15SecReelVideo() {
-    if (!output || reelVideoBuilding) return;
-    setReelVideoBuilding(true);
-    setReelVideoProgress("Preparing 15s vertical reel...");
+function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  const files = Array.from(e.target.files || []).slice(0, 5);
+  if (!files.length) return;
+
+  Promise.all(
+    files.map(
+      (file) =>
+        new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () =>
+            resolve(typeof reader.result === "string" ? reader.result : "");
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(file);
+        })
+    )
+  ).then((loaded) => {
+    const valid = loaded.filter(Boolean);
+    if (valid.length) setReelPhotos(valid);
+  });
+}
+
+  
 
     try {
       const width = 720;
