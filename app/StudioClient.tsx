@@ -3923,10 +3923,23 @@ Week 4: Conversion & Monthly Review
   }}
 >
   Pay ₹{PRO_PRICE} with Razorpay
-</button>
-                Send Payment Proof on WhatsApp
-              </button>
-            </div>
+    </button>
+    <button
+      type="button"
+      className="secondary-btn"
+      onClick={() => {
+        window.open(
+          `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
+            "Hi, I paid ₹299 for LocalGrow AI Pro."
+          )}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      }}
+    >
+      Send Payment Proof on WhatsApp
+    </button>
+  </div>
 
             <label className="field">
               Enter Pro Unlock Code (after payment)
