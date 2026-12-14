@@ -599,13 +599,7 @@ export default function StudioClient() {
   const [enquirySubmitting, setEnquirySubmitting] = useState(false);
   const [enquirySubmitted, setEnquirySubmitted] = useState(false);
 
-  const [reelPhotos, setReelPhotos] = useState<string[]>([]);
-  const [reelVideoUrl, setReelVideoUrl] = useState<string>("");
-  const [reelVideoBuilding, setReelVideoBuilding] = useState<boolean>(false);
-  const [reelVideoProgress, setReelVideoProgress] = useState<string>("");
-  const [aiVideoUrl, setAiVideoUrl] = useState<string>("");
-  const [aiVideoLoading, setAiVideoLoading] = useState<boolean>(false);
-  const [aiVideoError, setAiVideoError] = useState<string>("");
+  
 
   useEffect(() => {
     const {
@@ -625,38 +619,6 @@ export default function StudioClient() {
       subscription.unsubscribe();
     };
   }, []);
-
-  async function handleGenerateRealisticAiVideo() {
-    if (!output || aiVideoLoading) return;
-    setAiVideoLoading(true);
-    setAiVideoError("");
-
-    try {
-      const visualPrompt =
-        `Realistic vertical 9:16 short reel video for ${business} (${category}) in ${city}. ` +
-        `Scene: ${output.hook}. Story context: ${topic}. ` +
-        `Authentic Indian shop/lifestyle characters, natural lighting, cinematic camera movement, upbeat background music vibe.`;
-
-      const res = await fetch("/api/generate-video", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: visualPrompt }),
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data?.videoUrl) {
-        throw new Error(data?.error || "Failed to generate realistic AI video");
-      }
-
-      setAiVideoUrl(String(data.videoUrl));
-    } catch (err: unknown) {
-      setAiVideoError(
-        err instanceof Error ? err.message : "Error creating AI video"
-      );
-    } finally {
-      setAiVideoLoading(false);
-    }
-  }
 
   function handleReelPhotosUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(e.target.files || []).slice(0, 5);
@@ -2659,35 +2621,7 @@ Week 4: Conversion & Monthly Review
                       }}
                     >
                       <small style={{ fontWeight: 700, color: "#111827" }}>
-                        REALISTIC AI VIDEO GENERATOR (FAL API)
-                      </small>
-                      <button
-                        type="button"
-                        className="primary-btn"
-                        onClick={handleGenerateRealisticAiVideo}
-                        disabled={aiVideoLoading}
-                      >
-                        {aiVideoLoading
-                          ? "Generating Realistic AI Video..."
-                          : "Generate Realistic AI Video"}
-                      </button>
-                      {aiVideoError && <div className="error-box">{aiVideoError}</div>}
-                      {aiVideoUrl && (
-                        <video
-                          key={aiVideoUrl}
-                          src={aiVideoUrl}
-                          controls
-                          style={{
-                            width: "100%",
-                            maxWidth: "280px",
-                            borderRadius: "12px",
-                            border: "1px solid #d1d5db",
-                          }}
-                        />
-                      )}
-                    </div>
-                  </div>
-                ) : (
+                        
                   <div className="empty-state">
                     Fill in your details and click Generate with AI.
                   </div>
