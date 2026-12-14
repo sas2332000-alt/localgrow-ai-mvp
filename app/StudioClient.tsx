@@ -3852,34 +3852,78 @@ Week 4: Conversion & Monthly Review
                 marginBottom: "12px",
               }}
             >
-              <a
-                href={RAZORPAY_LINK}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary"
-                style={{
-                  display: "block",
-                  textAlign: "center",
-                  textDecoration: "none",
-                }}
-              >
-                Pay ₹{PRO_PRICE} with Razorpay
-              </a>
-
               <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => {
-                  const proofMsg = `Namaste! Maine LocalGrow AI Pro (₹${PRO_PRICE}/mo) ke liye payment kar diya hai. Mera business: ${
-                    business || ""
-                  } (${city || ""}). Kripya Pro code bhej dein.`;
-                  window.open(
-                    `[https://wa.me/$](https://wa.me/$){SUPPORT_WHATSAPP}?text=${encodeURIComponent(proofMsg)}`,
-                    "_blank",
-                    "noopener,noreferrer"
-                  );
-                }}
-              >
+  type="button"
+  className="btn-primary"
+  style={{ width: "100%", textAlign: "center" }}
+  onClick={async () => {
+    try {
+      const orderRes = await fetch("/api/razorpay/order", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          amount: PRO_PRICE,
+          plan: "monthly",
+          businessId: activeBusinessId,
+        }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderRes.ok || !orderData?.order?.id) {
+        alert(orderData?.error || "Order create nahi ho paya");
+        return;
+      }
+
+      const RazorpayCtor = (window as unknown as {
+        Razorpay?: new (opts: Record<string, unknown>) => { open: () => void };
+      }).Razorpay;
+
+      if (!RazorpayCtor) {
+        alert("Razorpay SDK load nahi hua — page refresh karein");
+        return;
+      }
+
+      const rzp = new RazorpayCtor({
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: orderData.order.amount,
+        currency: "INR",
+        name: "LocalGrow AI",
+        description: "LocalGrow AI Pro Monthly",
+        order_id: orderData.order.id,
+        handler: async (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
+          const verifyRes = await fetch("/api/razorpay/verify", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ...response,
+              businessId: activeBusinessId,
+              plan: "monthly",
+            }),
+          });
+          const verifyData = await verifyRes.json();
+          if (verifyRes.ok && verifyData?.success) {
+            localStorage.setItem("localgrow_is_pro", "true");
+            setIsProUnlocked(true);
+            if (typeof refreshBusiness === "function") {
+              await refreshBusiness();
+            }
+          } else {
+            alert(verifyData?.error || "Payment verify nahi ho paya");
+          }
+        },
+      });
+
+      rzp.open();
+    } catch {
+      alert("Payment start karne mein error aaya");
+    }
+  }}
+>
+  Pay ₹{PRO_PRICE} with Razorpay
+</button>
                 Send Payment Proof on WhatsApp
               </button>
             </div>
