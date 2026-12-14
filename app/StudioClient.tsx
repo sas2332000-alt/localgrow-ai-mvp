@@ -1501,6 +1501,8 @@ Week 4: Conversion & Monthly Review
 
     const activeBgSrc =
       customBgImage || occasionBackgrounds[selectedOccasionId] || "";
+    let hasBgImage = false;
+
     if (activeBgSrc) {
       try {
         const bgImg = await loadHtmlImage(activeBgSrc);
@@ -1510,13 +1512,93 @@ Week 4: Conversion & Monthly Review
         const drawX = (1080 - drawW) / 2;
         const drawY = (1080 - drawH) / 2;
         ctx.drawImage(bgImg, drawX, drawY, drawW, drawH);
-        ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
-        ctx.fillRect(0, 0, 1080, 1080);
+        hasBgImage = true;
       } catch {
-        // Fallback to gradient
+        hasBgImage = false;
       }
     }
 
+    // Jab background photo ho: photo clear dikhegi aur text neeche dark banner mein aayega
+    if (hasBgImage) {
+      const bannerTop = 665;
+      const bannerGrad = ctx.createLinearGradient(0, bannerTop - 60, 0, 1080);
+      bannerGrad.addColorStop(0, "rgba(10, 15, 28, 0)");
+      bannerGrad.addColorStop(0.22, "rgba(10, 15, 28, 0.88)");
+      bannerGrad.addColorStop(1, "rgba(10, 15, 28, 0.96)");
+      ctx.fillStyle = bannerGrad;
+      ctx.fillRect(0, bannerTop - 60, 1080, 1080 - (bannerTop - 60));
+
+      // Top-left logo (agar upload kiya hai)
+      if (businessLogo) {
+        try {
+          const logoImg = await loadHtmlImage(businessLogo);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(88, 88, 46, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(logoImg, 42, 42, 92, 92);
+          ctx.restore();
+        } catch {
+          // Ignore logo error
+        }
+      }
+
+      // Top-right badge pill
+      ctx.fillStyle = posterTheme.accent;
+      ctx.fillRect(680, 48, 352, 48);
+      ctx.fillStyle = "#111827";
+      ctx.font = "bold 22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(posterData.badge.toUpperCase(), 856, 80);
+
+      // Bottom Banner Content
+      ctx.textAlign = "center";
+      ctx.fillStyle = posterTheme.accent;
+      ctx.font = "900 48px sans-serif";
+      const endHeadlineY = wrapCanvasText(
+        ctx,
+        posterData.headline,
+        540,
+        740,
+        940,
+        56
+      );
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "28px sans-serif";
+      wrapCanvasText(
+        ctx,
+        posterData.subtext,
+        540,
+        endHeadlineY + 42,
+        920,
+        36
+      );
+
+      // Bottom divider + Shop Name, CTA & Phone
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(80, 955);
+      ctx.lineTo(1000, 955);
+      ctx.stroke();
+
+      ctx.fillStyle = posterTheme.accent;
+      ctx.font = "bold 30px sans-serif";
+      ctx.fillText(
+        `${business.toUpperCase()}  •  ${posterData.cta}`,
+        540,
+        1002
+      );
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "24px sans-serif";
+      ctx.fillText(`${city}  •  ${phone}`, 540, 1040);
+      return;
+    }
+
+    // Default layout (jab background photo na ho)
     if (posterLayout === "classic") {
       ctx.strokeStyle = posterTheme.accent;
       ctx.lineWidth = 14;
@@ -2507,11 +2589,15 @@ Week 4: Conversion & Monthly Review
                   style={{
                     position: "relative",
                     overflow: "hidden",
-                    display: customBgImage ? "flex" : "block",
-                    flexDirection: customBgImage ? "column" : undefined,
-                    justifyContent: customBgImage ? "flex-end" : undefined,
-                    minHeight: customBgImage ? "360px" : undefined,
-                    background: previewBg,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: previewBg ? "flex-end" : "center",
+                    minHeight: "420px",
+                    backgroundImage: previewBg
+                      ? `url("${previewBg}")`
+                      : `linear-gradient(135deg, ${posterTheme.bg1}, ${posterTheme.bg2})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
                     border:
                       posterLayout === "classic"
                         ? `4px solid ${posterTheme.accent}`
@@ -2519,28 +2605,70 @@ Week 4: Conversion & Monthly Review
                           ? "2px solid rgba(255,255,255,0.35)"
                           : `3px dashed ${posterTheme.accent}`,
                     borderRadius: posterLayout === "spotlight" ? "28px" : "16px",
-                    padding: customBgImage ? "0px" : "28px 20px",
+                    padding: previewBg ? "0px" : "28px 20px",
                     textAlign: "center",
                     color: posterTheme.text,
                     boxShadow: "0 10px 25px rgba(0,0,0,0.15)",
                     marginBottom: "16px",
                   }}
                 >
+                  {previewBg && (
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "14px",
+                        left: "14px",
+                        right: "14px",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      {businessLogo ? (
+                        <img
+                          src={businessLogo}
+                          alt="Business Logo"
+                          style={{
+                            width: "44px",
+                            height: "44px",
+                            borderRadius: "999px",
+                            objectFit: "cover",
+                            border: `2px solid ${posterTheme.accent}`,
+                          }}
+                        />
+                      ) : (
+                        <span />
+                      )}
+                      <span
+                        style={{
+                          background: posterTheme.accent,
+                          color: "#111827",
+                          fontWeight: 800,
+                          fontSize: "11px",
+                          padding: "4px 12px",
+                          borderRadius: "999px",
+                        }}
+                      >
+                        {posterData.badge}
+                      </span>
+                    </div>
+                  )}
+
                   <div
                     style={
-                      customBgImage
+                      previewBg
                         ? {
-                            marginTop: "auto",
-                            background: "rgba(10, 15, 28, 0.78)",
+                            background:
+                              "linear-gradient(to top, rgba(10, 15, 28, 0.96) 75%, rgba(10, 15, 28, 0.78) 92%, rgba(10, 15, 28, 0) 100%)",
                             color: "#ffffff",
-                            padding: "10px 14px",
-                            borderRadius: "10px",
+                            padding: "28px 16px 14px",
                             textAlign: "center",
                           }
                         : undefined
                     }
                   >
-                    {businessLogo && (
+                    {!previewBg && businessLogo && (
                       <img
                         src={businessLogo}
                         alt="Business Logo"
@@ -2555,44 +2683,48 @@ Week 4: Conversion & Monthly Review
                         }}
                       />
                     )}
-                    <div
-                      style={{
-                        fontWeight: 800,
-                        fontSize: "18px",
-                        letterSpacing: "1px",
-                      }}
-                    >
-                      {business.toUpperCase()}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: "12px",
-                        opacity: 0.88,
-                        marginBottom: "16px",
-                      }}
-                    >
-                      {category} • {city}
-                    </div>
-                    <span
-                      style={{
-                        background: posterTheme.accent,
-                        color: "#111827",
-                        fontWeight: 800,
-                        fontSize: "12px",
-                        padding: "5px 14px",
-                        borderRadius: "999px",
-                        display: "inline-block",
-                        marginBottom: "14px",
-                      }}
-                    >
-                      {posterData.badge}
-                    </span>
+                    {!previewBg && (
+                      <>
+                        <div
+                          style={{
+                            fontWeight: 800,
+                            fontSize: "18px",
+                            letterSpacing: "1px",
+                          }}
+                        >
+                          {business.toUpperCase()}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "12px",
+                            opacity: 0.88,
+                            marginBottom: "16px",
+                          }}
+                        >
+                          {category} • {city}
+                        </div>
+                        <span
+                          style={{
+                            background: posterTheme.accent,
+                            color: "#111827",
+                            fontWeight: 800,
+                            fontSize: "12px",
+                            padding: "5px 14px",
+                            borderRadius: "999px",
+                            display: "inline-block",
+                            marginBottom: "14px",
+                          }}
+                        >
+                          {posterData.badge}
+                        </span>
+                      </>
+                    )}
                     <h2
                       style={{
                         color: posterTheme.accent,
-                        fontSize: "30px",
+                        fontSize: previewBg ? "22px" : "30px",
                         fontWeight: 900,
-                        margin: "8px 0 12px",
+                        margin: "4px 0 6px",
                         lineHeight: 1.2,
                       }}
                     >
@@ -2600,32 +2732,36 @@ Week 4: Conversion & Monthly Review
                     </h2>
                     <p
                       style={{
-                        fontSize: "15px",
+                        fontSize: previewBg ? "13px" : "15px",
                         opacity: 0.95,
-                        maxWidth: "340px",
-                        margin: "0 auto 20px",
-                        lineHeight: 1.5,
+                        maxWidth: "360px",
+                        margin: previewBg ? "0 auto 10px" : "0 auto 20px",
+                        lineHeight: 1.45,
                       }}
                     >
                       {posterData.subtext}
                     </p>
                     <div
                       style={{
-                        background: "rgba(0,0,0,0.32)",
+                        background: previewBg
+                          ? "rgba(255,255,255,0.08)"
+                          : "rgba(0,0,0,0.32)",
                         borderRadius: "10px",
-                        padding: "12px",
+                        padding: previewBg ? "8px 10px" : "12px",
                       }}
                     >
                       <div
                         style={{
                           color: posterTheme.accent,
                           fontWeight: 700,
-                          fontSize: "15px",
+                          fontSize: previewBg ? "13px" : "15px",
                         }}
                       >
-                        {posterData.cta}
+                        {previewBg
+                          ? `${business.toUpperCase()} • ${posterData.cta}`
+                          : posterData.cta}
                       </div>
-                      <div style={{ fontSize: "12px", marginTop: "4px" }}>
+                      <div style={{ fontSize: "12px", marginTop: "3px" }}>
                         {city} • {phone}
                       </div>
                     </div>
