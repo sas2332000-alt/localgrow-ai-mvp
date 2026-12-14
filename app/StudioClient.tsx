@@ -3911,11 +3911,8 @@ Week 4: Conversion & Monthly Review
           const verifyData = await verifyRes.json();
           if (verifyRes.ok && verifyData?.success) {
             localStorage.setItem("localgrow_is_pro", "true");
-            setIsProUnlocked(true);
-            if (typeof refreshBusiness === "function") {
-              await refreshBusiness();
-            }
-          } else {
+        setIsProUnlocked(true);
+      } else {
             alert(verifyData?.error || "Payment verify nahi ho paya");
           }
         },
