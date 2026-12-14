@@ -980,15 +980,18 @@ const [aiVideoError, setAiVideoError] = useState<string>("");
   }
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      const currentUser = session?.user ?? null;
-      setUser(currentUser);
-      if (currentUser) {
-        loadUserData(currentUser.id);
-      } else {
-        setAuthChecking(false);
-      }
-    });
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    if (!session?.user) {
+      setBusinessId("");
+    }
+  });
+
+  return () => {
+    subscription.unsubscribe();
+  };
+}, []);
 
     const {
       data: { subscription },
