@@ -3861,23 +3861,20 @@ Week 4: Conversion & Monthly Review
       const orderRes = await fetch("/api/razorpay/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: PRO_PRICE,
-          plan: "monthly",
-          const currentBusinessId =
-        typeof business === "string"
-          ? business
-          : (business as { id?: string } | null)?.id ?? "";
+const currentBusinessId =
+  typeof business === "string"
+    ? business
+    : (business as { id?: string } | null)?.id ?? "";
 
-      const orderRes = await fetch("/api/razorpay/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          amount: PRO_PRICE,
-          plan: "monthly",
-          businessId: currentBusinessId,
-        }),
-      });
+const orderRes = await fetch("/api/razorpay/order", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    amount: PRO_PRICE,
+    plan: "monthly",
+    businessId: currentBusinessId,
+  }),
+});
       const orderData = await orderRes.json();
       if (!orderRes.ok || !orderData?.order?.id) {
         alert(orderData?.error || "Order create nahi ho paya");
