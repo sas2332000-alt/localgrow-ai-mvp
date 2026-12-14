@@ -2502,130 +2502,29 @@ Week 4: Conversion & Monthly Review
                   <span className="badge">AI STUDIO</span>
                 </div>
                 {output ? (
-                  <div className="generated">
-                    <div className="content-piece">
-                      <small>REEL HOOK</small>
-                      <h3>{output.hook}</h3>
-                    </div>
-                    <div className="content-piece">
-                      <small>SHORT REEL SCRIPT</small>
-                      <p style={{ whiteSpace: "pre-line" }}>{output.script}</p>
-                    </div>
-                    <div className="content-piece">
-                      <small>CAPTION</small>
-                      <p style={{ whiteSpace: "pre-line" }}>{output.caption}</p>
-                    </div>
-                    <div className="content-piece">
-                      <small>HASHTAGS</small>
-                      <p>{output.hashtags}</p>
-                    </div>
-                    <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                      <button
-                        type="button"
-                        className="secondary-btn"
-                        onClick={() =>
-                          navigator.clipboard?.writeText(
-                            `${output.hook}\n\n${output.script}\n\n${output.caption}\n\n${output.hashtags}`
-                          )
-                        }
-                      >
-                        Copy content
-                      </button>
-                      <button
-                        type="button"
-                        className="primary-btn"
-                        onClick={() => {
-                          setPosterOffer(topic);
-                          setPosterData((prev) => ({
-                            ...prev,
-                            headline: topic.toUpperCase(),
-                            subtext: output.caption.slice(0, 110),
-                          }));
-                          setActive("Poster Studio");
-                        }}
-                      >
-                        <FileImage size="{16}"/> Turn into Poster →
-                      </button>
-                    </div>
-
-                    <div
-                      style={{
-                        borderTop: "1px solid #e5e7eb",
-                        paddingTop: "14px",
-                        marginTop: "6px",
-                        display: "grid",
-                        gap: "10px",
-                      }}
-                    >
-                      <small style={{ fontWeight: 700, color: "#111827" }}>
-                        FREE 15-SEC REEL VIDEO MAKER (NO API COST)
-                      </small>
-                      <label className="field">
-                        <span>Upload up to 5 Shop / Product Photos (Optional)</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          multiple
-                          onChange={handleReelPhotosUpload}
-                        />
-                      </label>
-                      {reelPhotos.length > 0 && (
-                        <div style={{ fontSize: "12px", color: "#059669" }}>
-                          {reelPhotos.length} photo(s) selected for slide transitions.
-                        </div>
-                      )}
-                      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                        <button
-                          type="button"
-                          className="primary-btn"
-                          onClick={handleGenerate15SecReelVideo}
-                          disabled={reelVideoBuilding}
-                        >
-                          {reelVideoBuilding
-                            ? reelVideoProgress || "Building 15s Video..."
-                            : "Create 15s Reel Video"}
-                        </button>
-                        {reelVideoUrl && (
-                          <a
-                            href={reelVideoUrl}
-                            download={`${(business || "Reel").replace(/\s+/g, "_")}_15s_Reel.webm`}
-                            className="secondary-btn"
-                            style={{ textDecoration: "none" }}
-                          >
-                            <Download size="{15}"/> Download 15s Video
-                          </a>
-                        )}
-                      </div>
-                      {reelVideoUrl && (
-                        <video
-                          key={reelVideoUrl}
-                          src={reelVideoUrl}
-                          controls
-                          style={{
-                            width: "100%",
-                            maxWidth: "280px",
-                            borderRadius: "12px",
-                            border: "1px solid #d1d5db",
-                          }}
-                        />
-                      )}
-                    </div>
-
-                    <div
-                      style={{
-                        borderTop: "1px solid #e5e7eb",
-                        paddingTop: "14px",
-                        marginTop: "6px",
-                        display: "grid",
-                        gap: "10px",
-                      }}
-                    >
-                      <small style={{ fontWeight: 700, color: "#111827" }}>
-                        
-                  <div className="empty-state">
-                    Fill in your details and click Generate with AI.
-                  </div>
-                )}
+  <div className="generated">
+    <div className="content-piece">
+      <small>REEL HOOK</small>
+      <h3>{output.hook}</h3>
+    </div>
+    <div className="content-piece">
+      <small>SHORT REEL SCRIPT</small>
+      <p style={{ whiteSpace: "pre-line" }}>{output.script}</p>
+    </div>
+    <div className="content-piece">
+      <small>CAPTION</small>
+      <p style={{ whiteSpace: "pre-line" }}>{output.caption}</p>
+    </div>
+    <div className="content-piece">
+      <small>HASHTAGS</small>
+      <p>{output.hashtags}</p>
+    </div>
+  </div>
+) : (
+  <div className="empty-state">
+    Fill in your details and click Generate with AI.
+  </div>
+)}
               </div>
             </div>
           )}
