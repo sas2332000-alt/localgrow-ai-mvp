@@ -3864,7 +3864,6 @@ Week 4: Conversion & Monthly Review
         body: JSON.stringify({
           amount: PRO_PRICE,
           plan: "monthly",
-          businessId: currentBusinessId,
           const currentBusinessId =
         typeof business === "string"
           ? business
