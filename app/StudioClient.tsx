@@ -2205,22 +2205,22 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size={20}"/>
+                    <ClipboardList size={20}/>
                   </div>
-                  <Checklist onClick="{()"> setActive("My Business")}
+                  <Checklist onClick={() => setActive("My Business")}
                     text="Save your business details to cloud"
                   />
-                  <Checklist onClick="{()"> setActive("AI Content Studio")}
+                  <Checklist onClick={() => setActive("AI Content Studio")}
                     text="Generate your first reel script"
                   />
-                  <Checklist onClick="{()"> setActive("Poster Studio")}
+                  <Checklist onClick={() => setActive("Poster Studio")}
                     text="Create a downloadable offer poster"
                   />
                 </div>
 
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles size={20}"/>
+                    <Sparkles size={20}/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -2364,7 +2364,7 @@ Week 4: Conversion & Monthly Review
                 <div className="panel-head">
                   <div>
                     <h3>
-                      <FileImage size={19}"/> AI Poster Studio
+                      <FileImage size={19}/> AI Poster Studio
                     </h3>
                     <p>Generate ready-to-share offer posters.</p>
                   </div>
@@ -2754,7 +2754,7 @@ Week 4: Conversion & Monthly Review
                     className="primary-btn full"
                     onClick={downloadPosterPNG}
                   >
-                    <Download size={17}"/> Download Poster (PNG)
+                    <Download size={17}/> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2825,7 +2825,7 @@ Week 4: Conversion & Monthly Review
                         navigator.clipboard?.writeText(directWhatsAppLink)
                       }
                     >
-                      <Copy size={14}"/> Copy WhatsApp Link
+                      <Copy size={14}/> Copy WhatsApp Link
                     </button>
                   </div>
 
@@ -2852,7 +2852,7 @@ Week 4: Conversion & Monthly Review
                         );
                       }}
                     >
-                      <Send size={15}"/> Share on WhatsApp
+                      <Send size={15}/> Share on WhatsApp
                     </button>
                   </div>
                 </div>
@@ -2889,7 +2889,7 @@ Week 4: Conversion & Monthly Review
                           )
                         }
                       >
-                        <Copy size={13}"/> Copy Reply
+                        <Copy size={13}/> Copy Reply
                       </button>
                     </div>
 
@@ -2916,7 +2916,7 @@ Week 4: Conversion & Monthly Review
                           );
                         }}
                       >
-                        <Send size={14}"/> Send Review Request
+                        <Send size={14}/> Send Review Request
                       </button>
                     </div>
                   </div>
@@ -2992,7 +2992,7 @@ Week 4: Conversion & Monthly Review
                       navigator.clipboard?.writeText(buildFollowUpMessage())
                     }
                   >
-                    <Copy size={14}"/> Copy Message
+                    <Copy size={14}/> Copy Message
                   </button>
 
                   <button
@@ -3007,7 +3007,7 @@ Week 4: Conversion & Monthly Review
                       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
                     }}
                   >
-                    <Send size={14}"/> Open in WhatsApp
+                    <Send size={14}/> Open in WhatsApp
                   </button>
                 </div>
               </div>
@@ -3251,7 +3251,7 @@ Week 4: Conversion & Monthly Review
               >
                 <div>
                   <h3>
-                    <History size={19}"/> Saved History ({filteredHistory.length})
+                    <History size={19}/> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
                     Aapke sabhi purane reel scripts, posters, aur 30-day plans
@@ -3288,7 +3288,7 @@ Week 4: Conversion & Monthly Review
                       onClick={() => fetchSavedHistory(businessId)}
                       title="Refresh history"
                     >
-                      <RefreshCw size={14}"/> Refresh
+                      <RefreshCw size={14}/> Refresh
                     </button>
                   )}
                 </div>
@@ -3381,7 +3381,7 @@ Week 4: Conversion & Monthly Review
                                 setTimeout(() => setCopiedItemId(null), 2000);
                               }}
                             >
-                              <Copy size={13}"/>{" "}
+                              <Copy size={13}/>{" "}
                               {copiedItemId === item.id ? "Copied!" : "Copy"}
                             </button>
                             <button
@@ -3390,7 +3390,7 @@ Week 4: Conversion & Monthly Review
                               onClick={() => handleDeleteHistoryItem(item.id)}
                               style={{ color: "#dc2626" }}
                             >
-                              <Trash2 size={13}"/> Delete
+                              <Trash2 size={13}/> Delete
                             </button>
                           </div>
                         </div>
@@ -3427,7 +3427,7 @@ Week 4: Conversion & Monthly Review
               <div className="panel-head">
                 <div>
                   <h3>
-                    <Store size={19}"/> Business profile
+                    <Store size={19}/> Business profile
                   </h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
@@ -3510,7 +3510,7 @@ Week 4: Conversion & Monthly Review
                       <h3>Content & Language Mix</h3>
                       <p>Breakdown of your saved marketing assets</p>
                     </div>
-                    <BarChart3 size={20}"/>
+                    <BarChart3 size={20}/>
                   </div>
 
                   {[
@@ -3599,7 +3599,7 @@ Week 4: Conversion & Monthly Review
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size={20}"/>
+                    <Lightbulb size={20}/>
                   </div>
 
                   <Checklist
@@ -3704,7 +3704,7 @@ Week 4: Conversion & Monthly Review
                     fontWeight: 700,
                   }}
                 >
-                  <CheckCircle2 size={20}"/>
+                  <CheckCircle2 size={20}/>
                   <span>Enquiry Ready & Sent!</span>
                 </div>
                 <p
@@ -3782,7 +3782,7 @@ Week 4: Conversion & Monthly Review
                   className="primary-btn full"
                   disabled={enquirySubmitting}
                 >
-                  <Send size={15}"/>{" "}
+                  <Send size={15}/>{" "}
                   {enquirySubmitting
                     ? "Submitting..."
                     : "Send Enquiry via WhatsApp"}
