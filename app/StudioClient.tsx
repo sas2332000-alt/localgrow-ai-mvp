@@ -2110,7 +2110,7 @@ Week 4: Conversion & Monthly Review
             <>
               <div className="notice">
                 <div className="notice-icon">
-                  <Lightbulb size={19}"/>
+                  <Lightbulb size={19} />
                 </div>
                 <div>
                   <b>
