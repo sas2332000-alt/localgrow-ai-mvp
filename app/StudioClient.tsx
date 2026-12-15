@@ -404,6 +404,33 @@ const activePro =
       // ignore storage errors
     }
   }, [business]);
+  const FREE_LIMIT = 3;
+
+const getUsedGenerations = (): number => {
+  if (typeof window === "undefined") return 0;
+  const raw = window.localStorage.getItem("localgrow_used_gens");
+  const parsed = Number(raw ?? "0");
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+};
+
+const canRunPaidFeature = (): boolean => {
+  if (isProUnlocked) return true;
+  const used = getUsedGenerations();
+  if (used >= FREE_LIMIT) {
+    setShowUpgradeModal(true);
+    return false;
+  }
+  return true;
+};
+
+const recordPaidGeneration = (): void => {
+  if (isProUnlocked || typeof window === "undefined") return;
+  const nextCount = getUsedGenerations() + 1;
+  window.localStorage.setItem("localgrow_used_gens", String(nextCount));
+  if (nextCount >= FREE_LIMIT) {
+    setShowUpgradeModal(true);
+  }
+};
 
   const [reviewInput, setReviewInput] = useState("");
 
