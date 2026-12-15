@@ -1805,7 +1805,7 @@ Week 4: Conversion & Monthly Review
           fontFamily: "sans-serif",
         }}
       >
-        <Loader2 className="animate-spin" size={28}"/>
+        <Loader2 className="animate-spin" size={28} />
       </div>
     );
   }
