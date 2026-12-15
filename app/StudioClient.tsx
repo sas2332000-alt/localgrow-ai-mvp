@@ -2071,7 +2071,7 @@ Week 4: Conversion & Monthly Review
           </div>
           <div className="top-actions">
             <div className="trial-pill">
-              <Cloud size={14}"/> {businessId ? "Cloud Synced" : "Local"} •{" "}
+              <Cloud size={14} /> {businessId ? "Cloud Synced" : "Local"} •{" "}
               {contentCount} created
             </div>
             <button
