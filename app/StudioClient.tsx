@@ -1420,6 +1420,7 @@ Week 4: Conversion & Monthly Review
   }
 
   async function handleGeneratePoster() {
+    if (!canRunPaidFeature()) return;
     setPosterLoading(true);
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
