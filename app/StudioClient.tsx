@@ -407,43 +407,43 @@ export default function StudioClient() {
   }
 }, [business]);
 
-  const activateProAfterPayment = async (razorpayResponse: {
+  const activateProAfterPayment = async (
+  razorpayResponse: {
     razorpay_order_id?: string;
     razorpay_payment_id?: string;
     razorpay_signature?: string;
-  }) => {
+  },
+  targetBusinessId?: string
+) => {
+  try {
+    localStorage.setItem("localgrow_is_pro", "true");
+  } catch {
+    // ignore storage errors
+  }
+  setIsProUnlocked(true);
+  setShowUpgradeModal(false);
+
+  const resolvedBizId =
+    targetBusinessId || businessId || (await ensureBusinessExists());
+
+  if (isValidUuid(resolvedBizId)) {
     try {
-      localStorage.setItem("localgrow_is_pro", "true");
-    } catch {
-      // ignore storage errors
+      await fetch("/api/razorpay/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...razorpayResponse,
+          plan: "monthly",
+          businessId: resolvedBizId.trim(),
+        }),
+      });
+    } catch (err) {
+      console.error("Verify sync error:", err);
     }
-    setIsProUnlocked(true);
-    setShowUpgradeModal(false);
+  }
 
-    const candidateId =
-      businessId ||
-      (typeof business === "object" && business !== null
-        ? (business as { id?: string }).id
-        : "") ||
-      "";
-
-    if (isValidUuid(candidateId)) {
-      try {
-        await fetch("/api/razorpay/verify", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...razorpayResponse,
-            businessId: candidateId.trim(),
-          }),
-        });
-      } catch (err) {
-        console.error("Verify sync error:", err);
-      }
-    }
-
-    alert("Payment successful! Pro unlocked.");
-  };
+  alert("Payment successful! Pro unlocked.");
+};
 
   const canRunGeneration = () => {
     if (isProUnlocked) return true;
@@ -3870,12 +3870,7 @@ Week 4: Conversion & Monthly Review
                 style={{ width: "100%", textAlign: "center" }}
                 onClick={async () => {
                   try {
-                    const currentBusinessId =
-                      businessId ||
-                      (typeof business === "object" && business !== null
-                        ? (business as { id?: string }).id
-                        : "") ||
-                      "";
+                    const activeBizId = await ensureBusinessExists();
 
                     const orderRes = await fetch("/api/razorpay/order", {
                       method: "POST",
@@ -3883,8 +3878,8 @@ Week 4: Conversion & Monthly Review
                       body: JSON.stringify({
                         amount: PRO_PRICE,
                         plan: "monthly",
-                        businessId: isValidUuid(currentBusinessId)
-                          ? currentBusinessId.trim()
+                        businessId: isValidUuid(activeBizId)
+                          ? activeBizId.trim()
                           : null,
                       }),
                     });
@@ -3921,7 +3916,7 @@ Week 4: Conversion & Monthly Review
                         razorpay_payment_id: string;
                         razorpay_signature: string;
                       }) => {
-                        await activateProAfterPayment(response);
+                        await activateProAfterPayment(response, activeBizId);
                       },
                     });
 
