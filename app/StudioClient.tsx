@@ -2064,7 +2064,7 @@ Week 4: Conversion & Monthly Review
             className="hamburger"
             onClick={() => setMobileOpen(true)}
           >
-            <Menu size={20}"/>
+            <Menu size={20} />
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
