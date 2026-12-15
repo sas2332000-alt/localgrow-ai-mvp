@@ -3971,6 +3971,13 @@ Week 4: Conversion & Monthly Review
           razorpay_payment_id: string;
           razorpay_signature: string;
         }) => {
+          handler: async (response: {
+  razorpay_order_id: string;
+  razorpay_payment_id: string;
+  razorpay_signature: string;
+}) => {
+  await activateProAfterPayment(response);
+  // ...baaki existing code ya neeche ki lines...
           const verifyRes = await fetch("/api/razorpay/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
