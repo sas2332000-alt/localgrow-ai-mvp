@@ -1986,7 +1986,7 @@ Week 4: Conversion & Monthly Review
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size={21}"/>
+            <Sparkles size={21} />
           </div>
           <div>
             <b>LocalGrow</b>
