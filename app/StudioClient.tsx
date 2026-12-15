@@ -378,35 +378,34 @@ export default function StudioClient() {
   const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
 
   useEffect(() => {
-    try {
-      const savedCount = Number(
-        localStorage.getItem("localgrow_used_gens") || "0"
-      );
-      if (!Number.isNaN(savedCount)) {
-        setUsedGenerations(savedCount);
-      }
-
-      const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
-      const businessObj =
-        typeof business === "object" && business !== null
-          ? (business as { is_pro?: boolean; pro_expires_at?: string | null })
-          : null;
-
-      const activePro =
-        Boolean(businessObj?.is_pro) &&
-        (!businessObj?.pro_expires_at ||
-          new Date(businessObj.pro_expires_at) > new Date());
-
-      if (businessObj?.is_pro !== undefined) {
-        setIsProUnlocked(activePro);
-        localStorage.setItem("localgrow_is_pro", String(activePro));
-      } else {
-        setIsProUnlocked(cachedPro);
-      }
-    } catch {
-      // ignore storage errors
+  try {
+    const savedCount = Number(
+      localStorage.getItem("localgrow_used_gens") || "0"
+    );
+    if (!Number.isNaN(savedCount)) {
+      setUsedGenerations(savedCount);
     }
-  }, [business]);
+
+    const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
+    const businessObj =
+      typeof business === "object" && business !== null
+        ? (business as { is_pro?: boolean; pro_expires_at?: string | null })
+        : null;
+
+    const dbPro =
+      Boolean(businessObj?.is_pro) &&
+      (!businessObj?.pro_expires_at ||
+        new Date(businessObj.pro_expires_at) > new Date());
+
+    const finalPro = cachedPro || dbPro;
+    setIsProUnlocked(finalPro);
+    if (finalPro) {
+      localStorage.setItem("localgrow_is_pro", "true");
+    }
+  } catch {
+    // ignore storage errors
+  }
+}, [business]);
 
   const activateProAfterPayment = async (razorpayResponse: {
     razorpay_order_id?: string;
@@ -844,14 +843,19 @@ export default function StudioClient() {
         .maybeSingle();
 
       if (biz) {
-        setBusinessId(biz.id);
-        setBusiness(biz.name || "My Shop");
-        setCategory(biz.category || "Clothing & Fashion");
-        setCity(biz.city || "Gargoti");
-        if (biz.goal) setGoal(biz.goal);
+  setBusinessId(biz.id);
+  setBusiness(biz.name || "My Shop");
+  setCategory(biz.category || "Clothing & Fashion");
+  setCity(biz.city || "Gargoti");
+  if (biz.goal) setGoal(biz.goal);
 
-        await fetchSavedHistory(biz.id);
-      }
+  if (biz.is_pro) {
+    setIsProUnlocked(true);
+    localStorage.setItem("localgrow_is_pro", "true");
+  }
+
+  await fetchSavedHistory(biz.id);
+}
     } catch {
       // No business saved yet
     } finally {
