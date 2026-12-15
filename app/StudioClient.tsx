@@ -2102,7 +2102,7 @@ Week 4: Conversion & Monthly Review
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size={17}"/> Create with AI
+              <Plus size={17} /> Create with AI
             </button>
           </div>
 
