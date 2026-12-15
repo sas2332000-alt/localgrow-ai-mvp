@@ -418,6 +418,42 @@ const canRunPaidFeature = (): boolean => {
   const used = getUsedGenerations();
   if (used >= FREE_LIMIT) {
     setShowUpgradeModal(true);
+    const isValidUuid = (val: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    val.trim()
+  );
+
+const activateProAfterPayment = async (razorpayResponse: {
+  razorpay_order_id?: string;
+  razorpay_payment_id?: string;
+  razorpay_signature?: string;
+}) => {
+  localStorage.setItem("localgrow_is_pro", "true");
+  setIsProUnlocked(true);
+  setShowUpgradeModal(false);
+
+  const rawBusinessId =
+    typeof business === "string"
+      ? business
+      : (business as { id?: string } | null)?.id ?? "";
+
+  if (isValidUuid(rawBusinessId)) {
+    try {
+      await fetch("/api/razorpay/verify", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...razorpayResponse,
+          businessId: rawBusinessId.trim(),
+        }),
+      });
+    } catch (err) {
+      console.error("Verify sync error:", err);
+    }
+  }
+
+  alert("Payment successful! Pro unlocked.");
+};
     return false;
   }
   return true;
