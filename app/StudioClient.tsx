@@ -853,6 +853,16 @@ export default function StudioClient() {
     setIsProUnlocked(true);
     localStorage.setItem("localgrow_is_pro", "true");
   }
+        const hasActivePro =
+  Boolean(biz.is_pro) &&
+  (!biz.pro_expires_at || new Date(biz.pro_expires_at) > new Date());
+
+setIsProUnlocked(hasActivePro);
+try {
+  localStorage.setItem("localgrow_is_pro", String(hasActivePro));
+} catch {
+  // ignore
+}
 
   await fetchSavedHistory(biz.id);
 }
