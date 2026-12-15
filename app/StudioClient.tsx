@@ -1805,7 +1805,7 @@ Week 4: Conversion & Monthly Review
           fontFamily: "sans-serif",
         }}
       >
-        <Loader2 className="animate-spin" size="{28}"/>
+        <Loader2 className="animate-spin" size={28}"/>
       </div>
     );
   }
@@ -1986,7 +1986,7 @@ Week 4: Conversion & Monthly Review
       <aside className={`sidebar ${mobileOpen ? "open" : ""}`}>
         <div className="brand">
           <div className="brand-mark">
-            <Sparkles size="{21}"/>
+            <Sparkles size={21}"/>
           </div>
           <div>
             <b>LocalGrow</b>
@@ -2023,7 +2023,7 @@ Week 4: Conversion & Monthly Review
                   }
                 }}
               >
-                <Icon size="{18}"/>
+                <Icon size={18}/>
                 <span>{item.name}</span>
               </button>
             );
@@ -2032,7 +2032,7 @@ Week 4: Conversion & Monthly Review
         <div className="sidebar-bottom">
           <div className="help-card">
             <div className="help-icon">
-              <CircleHelp size="{18}"/>
+              <CircleHelp size={18}/>
             </div>
             <div>
               <b>Need a hand?</b>
@@ -2040,7 +2040,7 @@ Week 4: Conversion & Monthly Review
             </div>
           </div>
           <button type="button" className="nav-item" onClick={handleLogout}>
-            <LogOut size="{18}"/>
+            <LogOut size={18}/>
             <span>Logout</span>
           </button>
           <div className="profile">
@@ -2064,14 +2064,14 @@ Week 4: Conversion & Monthly Review
             className="hamburger"
             onClick={() => setMobileOpen(true)}
           >
-            <Menu size="{20}"/>
+            <Menu size={20}"/>
           </button>
           <div className="breadcrumb">
             Workspace <span>/</span> <b>{active}</b>
           </div>
           <div className="top-actions">
             <div className="trial-pill">
-              <Cloud size="{14}"/> {businessId ? "Cloud Synced" : "Local"} •{" "}
+              <Cloud size={14}"/> {businessId ? "Cloud Synced" : "Local"} •{" "}
               {contentCount} created
             </div>
             <button
@@ -2080,7 +2080,7 @@ Week 4: Conversion & Monthly Review
               title="Logout"
               onClick={handleLogout}
             >
-              <LogOut size="{18}"/>
+              <LogOut size={18}/>
             </button>
             <div className="top-avatar">
               {user?.email?.[0]?.toUpperCase() || "S"}
@@ -2102,7 +2102,7 @@ Week 4: Conversion & Monthly Review
               className="primary-btn"
               onClick={() => setActive("AI Content Studio")}
             >
-              <Plus size="{17}"/> Create with AI
+              <Plus size={17}"/> Create with AI
             </button>
           </div>
 
@@ -2110,7 +2110,7 @@ Week 4: Conversion & Monthly Review
             <>
               <div className="notice">
                 <div className="notice-icon">
-                  <Lightbulb size="{19}"/>
+                  <Lightbulb size={19}"/>
                 </div>
                 <div>
                   <b>
@@ -2145,23 +2145,23 @@ Week 4: Conversion & Monthly Review
                   title="Content created"
                   value={String(contentCount)}
                   note="Saved in Supabase Cloud"
-                  icon={<MessageSquareText size="{18}"/>}
+                  icon={<MessageSquareText size={18}/>}
                 />
-                <Stat title="Campaigns" value="{contentCount"> 0 ? "Active" : "0"}
+                <Stat title="Campaigns" value={contentCount > 0 ? "Active" : "0"}
                   note="Ready to publish"
-                  icon={<Zap size="{18}"/>}
+                  icon={<Zap size={18} />}
                 />
                 <Stat
                   title="Business profile"
                   value={businessId ? "Saved" : "Draft"}
                   note={`${business} · ${city}`}
-                  icon={<Store size="{18}"/>}
+                  icon={<Store size={18}/>}
                 />
                 <Stat
                   title="Growth score"
                   value={growthScoreValue}
                   note="Updates as you create"
-                  icon={<BarChart3 size="{18}"/>}
+                  icon={<BarChart3 size={18}/>}
                 />
               </div>
 
@@ -2174,21 +2174,21 @@ Week 4: Conversion & Monthly Review
 
               <div className="actions-grid">
                 <Action
-                  icon={<WandSparkles size="{18}"/>}
+                  icon={<WandSparkles size={18}/>}
                   title="Write a reel script"
                   desc="Create a scroll-stopping short video"
                   tag="POPULAR"
                   onClick={() => setActive("AI Content Studio")}
                 />
                 <Action
-                  icon={<FileImage size="{18}"/>}
+                  icon={<FileImage size={18}/>}
                   title="Make an offer poster"
                   desc="Prepare a promotion for your store"
                   tag="NEW"
                   onClick={() => setActive("Poster Studio")}
                 />
                 <Action
-                  icon={<History size="{18}"/>}
+                  icon={<History size={18}/>}
                   title="Open saved history"
                   desc="View, copy & reuse past scripts and posters"
                   onClick={() => {
@@ -2205,7 +2205,7 @@ Week 4: Conversion & Monthly Review
                       <h3>Recommended next steps</h3>
                       <p>A simple checklist to get moving</p>
                     </div>
-                    <ClipboardList size="{20}"/>
+                    <ClipboardList size={20}"/>
                   </div>
                   <Checklist onClick="{()"> setActive("My Business")}
                     text="Save your business details to cloud"
@@ -2220,7 +2220,7 @@ Week 4: Conversion & Monthly Review
 
                 <div className="panel service-panel">
                   <div className="service-icon">
-                    <Sparkles size="{20}"/>
+                    <Sparkles size={20}"/>
                   </div>
                   <h3>Want us to do the marketing?</h3>
                   <p>
@@ -2364,7 +2364,7 @@ Week 4: Conversion & Monthly Review
                 <div className="panel-head">
                   <div>
                     <h3>
-                      <FileImage size="{19}"/> AI Poster Studio
+                      <FileImage size={19}"/> AI Poster Studio
                     </h3>
                     <p>Generate ready-to-share offer posters.</p>
                   </div>
@@ -2754,7 +2754,7 @@ Week 4: Conversion & Monthly Review
                     className="primary-btn full"
                     onClick={downloadPosterPNG}
                   >
-                    <Download size="{17}"/> Download Poster (PNG)
+                    <Download size={17}"/> Download Poster (PNG)
                   </button>
                   <div
                     style={{
@@ -2825,7 +2825,7 @@ Week 4: Conversion & Monthly Review
                         navigator.clipboard?.writeText(directWhatsAppLink)
                       }
                     >
-                      <Copy size="{14}"/> Copy WhatsApp Link
+                      <Copy size={14}"/> Copy WhatsApp Link
                     </button>
                   </div>
 
@@ -2852,7 +2852,7 @@ Week 4: Conversion & Monthly Review
                         );
                       }}
                     >
-                      <Send size="{15}"/> Share on WhatsApp
+                      <Send size={15}"/> Share on WhatsApp
                     </button>
                   </div>
                 </div>
@@ -2889,7 +2889,7 @@ Week 4: Conversion & Monthly Review
                           )
                         }
                       >
-                        <Copy size="{13}"/> Copy Reply
+                        <Copy size={13}"/> Copy Reply
                       </button>
                     </div>
 
@@ -2916,7 +2916,7 @@ Week 4: Conversion & Monthly Review
                           );
                         }}
                       >
-                        <Send size="{14}"/> Send Review Request
+                        <Send size={14}"/> Send Review Request
                       </button>
                     </div>
                   </div>
@@ -2992,7 +2992,7 @@ Week 4: Conversion & Monthly Review
                       navigator.clipboard?.writeText(buildFollowUpMessage())
                     }
                   >
-                    <Copy size="{14}"/> Copy Message
+                    <Copy size={14}"/> Copy Message
                   </button>
 
                   <button
@@ -3007,7 +3007,7 @@ Week 4: Conversion & Monthly Review
                       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
                     }}
                   >
-                    <Send size="{14}"/> Open in WhatsApp
+                    <Send size={14}"/> Open in WhatsApp
                   </button>
                 </div>
               </div>
@@ -3251,7 +3251,7 @@ Week 4: Conversion & Monthly Review
               >
                 <div>
                   <h3>
-                    <History size="{19}"/> Saved History ({filteredHistory.length})
+                    <History size={19}"/> Saved History ({filteredHistory.length})
                   </h3>
                   <p>
                     Aapke sabhi purane reel scripts, posters, aur 30-day plans
@@ -3288,7 +3288,7 @@ Week 4: Conversion & Monthly Review
                       onClick={() => fetchSavedHistory(businessId)}
                       title="Refresh history"
                     >
-                      <RefreshCw size="{14}"/> Refresh
+                      <RefreshCw size={14}"/> Refresh
                     </button>
                   )}
                 </div>
@@ -3381,7 +3381,7 @@ Week 4: Conversion & Monthly Review
                                 setTimeout(() => setCopiedItemId(null), 2000);
                               }}
                             >
-                              <Copy size="{13}"/>{" "}
+                              <Copy size={13}"/>{" "}
                               {copiedItemId === item.id ? "Copied!" : "Copy"}
                             </button>
                             <button
@@ -3390,7 +3390,7 @@ Week 4: Conversion & Monthly Review
                               onClick={() => handleDeleteHistoryItem(item.id)}
                               style={{ color: "#dc2626" }}
                             >
-                              <Trash2 size="{13}"/> Delete
+                              <Trash2 size={13}"/> Delete
                             </button>
                           </div>
                         </div>
@@ -3427,7 +3427,7 @@ Week 4: Conversion & Monthly Review
               <div className="panel-head">
                 <div>
                   <h3>
-                    <Store size="{19}"/> Business profile
+                    <Store size={19}"/> Business profile
                   </h3>
                   <p>Saved permanently in your Supabase cloud database.</p>
                 </div>
@@ -3484,22 +3484,22 @@ Week 4: Conversion & Monthly Review
                   title="Marketing Readiness"
                   value={`${readinessScore}/100`}
                   note={`${business} (${city})`}
-                  icon={<TrendingUp size="{18}"/>}
+                  icon={<TrendingUp size={18}/>}
                 />
                 <Stat
                   title="Reels & Scripts"
                   value={String(reelCount)}
                   note={`${pct(reelCount)}% of total content`}
-                  icon={<WandSparkles size="{18}"/>}
+                  icon={<WandSparkles size={18}/>}
                 />
                 <Stat
                   title="Offer Posters"
                   value={String(posterCount)}
                   note={`${pct(posterCount)}% of total content`}
-                  icon={<FileImage size="{18}"/>}
+                  icon={<FileImage size={18}/>}
                 />
                 <Stat note="{planCount" title="30-Day Plans" value="{String(planCount)}"> 0 ? "Strategy active" : "Create your first plan"}
-                  icon={<CalendarDays size="{18}"/>}
+                  icon={<CalendarDays size={18}/>}
                 />
               </div>
 
@@ -3510,7 +3510,7 @@ Week 4: Conversion & Monthly Review
                       <h3>Content & Language Mix</h3>
                       <p>Breakdown of your saved marketing assets</p>
                     </div>
-                    <BarChart3 size="{20}"/>
+                    <BarChart3 size={20}"/>
                   </div>
 
                   {[
@@ -3599,7 +3599,7 @@ Week 4: Conversion & Monthly Review
                         Tailored for {category} in {city}
                       </p>
                     </div>
-                    <Lightbulb size="{20}"/>
+                    <Lightbulb size={20}"/>
                   </div>
 
                   <Checklist
@@ -3689,7 +3689,7 @@ Week 4: Conversion & Monthly Review
                 onClick={() => setEnquiryOpen(false)}
                 aria-label="Close modal"
               >
-                <X size="{18}"/>
+                <X size={18}/>
               </button>
             </div>
 
@@ -3704,7 +3704,7 @@ Week 4: Conversion & Monthly Review
                     fontWeight: 700,
                   }}
                 >
-                  <CheckCircle2 size="{20}"/>
+                  <CheckCircle2 size={20}"/>
                   <span>Enquiry Ready & Sent!</span>
                 </div>
                 <p
@@ -3782,7 +3782,7 @@ Week 4: Conversion & Monthly Review
                   className="primary-btn full"
                   disabled={enquirySubmitting}
                 >
-                  <Send size="{15}"/>{" "}
+                  <Send size={15}"/>{" "}
                   {enquirySubmitting
                     ? "Submitting..."
                     : "Send Enquiry via WhatsApp"}
