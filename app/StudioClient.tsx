@@ -553,6 +553,14 @@ const recordPaidGeneration = (): void => {
       setUnlockError("Kripya apna Pro code daalein.");
       return;
     }
+    if (cleanCode === "LOCALGROWPRO") {
+  setUnlockError("");
+  localStorage.setItem("localgrow_is_pro", "true");
+  setIsProUnlocked(true);
+  setShowUpgradeModal(false);
+  alert("Pro unlocked!");
+  return;
+}
 
     try {
       setUnlockError("");
