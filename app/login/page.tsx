@@ -48,21 +48,21 @@ export default function LoginPage() {
   }
 
   if (!isAuthenticated) {
-    return (
-      <main className="min-h-screen bg-neutral-50 px-4 py-10">
-        <div className="mx-auto mb-6 flex max-w-md items-center justify-between text-sm">
-          <Link href="/" className="font-medium text-emerald-700 underline">
-            ← Home
-          </Link>
-          <span className="text-neutral-500">Local Grow AI</span>
-        </div>
-        <AuthCard
-          supabase={supabase}
-          onSuccess={() => setIsAuthenticated(true)}
-        />
-      </main>
-    );
-  }
+        return (
+          <main className="auth-page">
+            <div className="auth-topbar">
+              <Link href="/" className="auth-home-link">
+                ← Home
+              </Link>
+              <span className="auth-brand-label">Local Grow AI</span>
+            </div>
+            <AuthCard
+              supabase={supabase}
+              onSuccess={() => setIsAuthenticated(true)}
+            />
+          </main>
+        );
+      }
 
   return <StudioClient />;
 }
