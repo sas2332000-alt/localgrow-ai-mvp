@@ -5,6 +5,14 @@ export const metadata: Metadata = {
   title: "Local Grow AI — Aapki Dukaan Ke Liye Reel, Poster Aur Google Review",
   description:
     "Local dukaan ke liye roz ka reel idea, offer poster, WhatsApp & Google Hub aur Marketing Planner. Launch Offer: Sirf ₹149/month (pehle ₹299). Pehla demo free.",
+  openGraph: {
+    title: "Local Grow AI — Aapki Dukaan Ke Liye Reel, Poster Aur Google Review",
+    description:
+      "AI Content Studio, Poster Studio, WhatsApp & Google Hub aur Marketing Planner — Launch Offer ₹149/month (pehle ₹299).",
+    url: "https://localgrowai.online",
+    siteName: "Local Grow AI",
+    type: "website",
+  },
 };
 
 const WHATSAPP_NUMBER = "917219471213";
@@ -50,7 +58,7 @@ const faqs = [
   },
   {
     q: "Pehle paisa dena padega?",
-    a: "Nahi. Pehla demo bilkul free hai. Pasand aaye tabhi ₹299/month wala plan lo.",
+    a: "Nahi. Pehla demo bilkul free hai. Pasand aaye tabhi Launch Offer mein ₹149/month wala plan lo.",
   },
   {
     q: "Meri dukaan chhoti hai, kaam karega?",
@@ -118,8 +126,8 @@ export default function HomePage() {
               </div>
 
               <div className="lp-trust">
-                Pehla demo bilkul free · Koi card nahi chahiye · ₹299/month
-                Pro Plan · Marathi/Hindi support
+                Pehla demo bilkul free · Launch Offer: ₹149/month (Regular ₹299)
+                · Marathi/Hindi support
               </div>
             </div>
 
@@ -253,10 +261,22 @@ export default function HomePage() {
               </div>
 
               <div className="lp-price-card featured">
-                <span className="lp-tag">MOST POPULAR</span>
+                <span className="lp-tag">
+                  LAUNCH OFFER • PEHLE 50 DUKAANON KE LIYE
+                </span>
                 <h3>Pro Plan</h3>
                 <div className="lp-price">
-                  ₹299<span>/month</span>
+                  <span
+                    style={{
+                      textDecoration: "line-through",
+                      fontSize: "20px",
+                      marginRight: "8px",
+                      color: "#94a3b8",
+                    }}
+                  >
+                    ₹299
+                  </span>
+                  ₹149<span>/month</span>
                 </div>
                 <p>
                   AI Content Studio, Poster Studio, WhatsApp &amp; Google Hub aur
