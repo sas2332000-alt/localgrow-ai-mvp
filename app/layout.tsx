@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LocalGrow AI",
-  description: "AI Content & Poster Studio for local businesses",
+  title: "Local Grow AI — Aapki Dukaan Ke Liye Reel, Poster Aur Google Review",
+  description:
+    "AI Content Studio, Poster Studio, WhatsApp & Google Hub aur Marketing Planner — ₹299/month. Pehla demo free.",
 };
 
 export default function RootLayout({
@@ -13,14 +13,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
-        {children}
-        <Script
-          src="https://checkout.razorpay.com/v1/checkout.js"
-          strategy="afterInteractive"
-        />
-      </body>
+    <html lang="hi">
+      <body>{children}</body>
     </html>
   );
 }
