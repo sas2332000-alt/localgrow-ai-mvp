@@ -89,8 +89,16 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
     : "Login karein";
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-xl border bg-white p-6 shadow-sm">
-      <div className="mb-4 flex gap-2 rounded-lg bg-neutral-100 p-1 text-sm">
+    <div className="auth-card">
+      <div className="auth-logo-row">
+        <span className="auth-logo-badge">LG</span>
+        <div>
+          <b>Local Grow AI</b>
+          <small>Gargoti • Kolhapur</small>
+        </div>
+      </div>
+
+      <div className="auth-tabs">
         <button
           type="button"
           onClick={() => {
@@ -98,9 +106,7 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
             setError(null);
             setMessage(null);
           }}
-          className={`flex-1 rounded-md py-1.5 font-medium ${
-            mode === "login" ? "bg-white text-neutral-900 shadow-xs" : "text-neutral-600"
-          }`}
+          className={`auth-tab ${mode === "login" ? "active" : ""}`}
         >
           Login
         </button>
@@ -111,16 +117,14 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
             setError(null);
             setMessage(null);
           }}
-          className={`flex-1 rounded-md py-1.5 font-medium ${
-            mode === "signup" ? "bg-white text-neutral-900 shadow-xs" : "text-neutral-600"
-          }`}
+          className={`auth-tab ${mode === "signup" ? "active" : ""}`}
         >
           Sign Up
         </button>
       </div>
 
-      <h1 className="text-xl font-bold text-neutral-900">{titleText}</h1>
-      <p className="mt-1 text-xs text-neutral-500">
+      <h1 className="auth-title">{titleText}</h1>
+      <p className="auth-subtitle">
         {mode === "signup"
           ? "Apni dukaan ke workspace ke liye naya account banayein."
           : mode === "forgot"
@@ -128,11 +132,9 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
           : "Email aur password daal kar Studio kholein."}
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-4 space-y-3">
-        <div>
-          <label htmlFor="auth-email" className="block text-xs font-medium text-neutral-700">
-            Email
-          </label>
+      <form onSubmit={handleSubmit} className="auth-form">
+        <div className="auth-field">
+          <label htmlFor="auth-email">Email</label>
           <input
             id="auth-email"
             type="email"
@@ -140,19 +142,14 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="shop@example.com"
-            className="mt-1 w-full rounded-md border px-3 py-2 text-sm"
+            className="auth-input"
           />
         </div>
 
         {mode !== "forgot" && (
-          <div>
-            <label
-              htmlFor="auth-password"
-              className="block text-xs font-medium text-neutral-700"
-            >
-              Password
-            </label>
-            <div className="relative mt-1">
+          <div className="auth-field">
+            <label htmlFor="auth-password">Password</label>
+            <div className="auth-password-wrap">
               <input
                 id="auth-password"
                 type={showPassword ? "text" : "password"}
@@ -161,12 +158,12 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Kam se kam 6 characters"
-                className="w-full rounded-md border px-3 py-2 pr-16 text-sm"
+                className="auth-input"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute top-1/2 right-2 -translate-y-1/2 rounded px-2 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-100"
+                className="auth-toggle-btn"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
@@ -174,27 +171,15 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
           </div>
         )}
 
-        {error && (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">
-            {error}
-          </p>
-        )}
-        {message && (
-          <p className="rounded-md bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
-            {message}
-          </p>
-        )}
+        {error && <p className="auth-error">{error}</p>}
+        {message && <p className="auth-success">{message}</p>}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-        >
+        <button type="submit" disabled={loading} className="auth-submit">
           {submitText}
         </button>
       </form>
 
-      <div className="mt-4 flex items-center justify-between text-xs text-neutral-600">
+      <div className="auth-footer-links">
         {mode !== "forgot" ? (
           <button
             type="button"
@@ -203,7 +188,7 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
               setError(null);
               setMessage(null);
             }}
-            className="underline hover:text-neutral-900"
+            className="auth-link-btn"
           >
             Forgot password?
           </button>
@@ -215,7 +200,7 @@ export default function AuthCard({ supabase, onSuccess }: AuthCardProps) {
               setError(null);
               setMessage(null);
             }}
-            className="underline hover:text-neutral-900"
+            className="auth-link-btn"
           >
             Login par wapas jao
           </button>
