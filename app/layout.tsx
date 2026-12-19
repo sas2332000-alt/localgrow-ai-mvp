@@ -14,6 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="hi">
+      <head>
+  <link rel="stylesheet" href="/style.css" />
+</head>
       <body>{children}</body>
     </html>
   );
