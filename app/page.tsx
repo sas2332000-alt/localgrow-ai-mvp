@@ -4,7 +4,8 @@ import Link from "next/link";
 export const metadata: Metadata = {
   title: "Local Grow AI — Aapki Dukaan Ke Liye Reel, Poster Aur Google Review",
   description:
-    "Local dukaan ke liye roz ka reel idea, offer poster, WhatsApp & Google Hub aur Marketing Planner. Sirf ₹299/month. Pehla demo free.",
+    description:
+  "Local dukaan ke liye roz ka reel idea, offer poster, WhatsApp & Google Hub aur Marketing Planner. Launch Offer: Sirf ₹149/month (pehle ₹299). Pehla demo free.",
 };
 
 const WHATSAPP_NUMBER = "917219471213";
