@@ -1,8 +1,10 @@
 "use client";
-
+import { Video } from "lucide-react";
+import AnimatedReelPanel from "./components/AnimatedReelPanel";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
+import AnimatedReelPanel from "./components/AnimatedReelPanel";
 import {
   BarChart3,
   CalendarDays,
@@ -375,6 +377,7 @@ export default function StudioClient() {
 
   const [usedGenerations, setUsedGenerations] = useState<number>(0);
   const [isProUnlocked, setIsProUnlocked] = useState<boolean>(false);
+  const [reelCredits, setReelCredits] = useState<number>(1);
   const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
 
   useEffect(() => {
@@ -1929,6 +1932,7 @@ Week 4: Conversion & Monthly Review
     { name: "Saved History", icon: History },
     { name: "My Business", icon: Store },
     { name: "Growth Insights", icon: BarChart3 },
+    { name: "Animated Reels", icon: Video },
   ];
 
   const previewBg =
@@ -3538,6 +3542,21 @@ Week 4: Conversion & Monthly Review
                           fontSize: "13px",
                           fontWeight: 600,
                         }}
+                        {active === "Animated Reels" && user && (
+  <AnimatedReelPanel
+    userId={user.id}
+    businessId={businessId}
+    shopName={business}
+    city={city}
+    businessType={category}
+    language={language}
+    defaultHook={output?.hook || topic}
+    defaultCaption={output?.caption || ""}
+    defaultLogoUrl={businessLogo}
+    credits={reelCredits}
+    onCreditsChange={setReelCredits}
+  />
+)}
                       >
                         <span>{row.label}</span>
                         <span>
