@@ -4,7 +4,6 @@ import AnimatedReelPanel from "./components/AnimatedReelPanel";
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 import type { User } from "@supabase/supabase-js";
-import AnimatedReelPanel from "./components/AnimatedReelPanel";
 import {
   BarChart3,
   CalendarDays,
