@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabase";
+import { supabase } from "../../lib/supabase";
 import { Copy, Download, Loader2, RefreshCw, Video } from "lucide-react";
 
 type ReelJobRow = {
