@@ -366,7 +366,7 @@ export default function StudioClient() {
   const [errorMsg, setErrorMsg] = useState("");
   const [contentCount, setContentCount] = useState(0);
 
-  const [selectedFestivalId] = useState<string>(festivalPresets[0].id);
+  const [selectedFestivalId] = useState<string>("AI Content Studio");
   void selectedFestivalId;
 
   const FREE_GENERATION_LIMIT = 3;
@@ -3567,21 +3567,6 @@ Week 4: Conversion & Monthly Review
                       </div>
                     </div>
                   ))}
-                  {active === "Animated Reels" && user && (
-  <AnimatedReelPanel
-    userId={user.id}
-    businessId={businessId}
-    shopName={business}
-    city={city}
-    businessType={category}
-    language={language}
-    defaultHook={output?.hook || topic}
-    defaultCaption={output?.caption || ""}
-    defaultLogoUrl={businessLogo}
-    credits={reelCredits}
-    onCreditsChange={setReelCredits}
-  />
-)}
 
                   <div
                     style={{
@@ -3809,6 +3794,21 @@ Week 4: Conversion & Monthly Review
           </div>
         </div>
       )}
+      {active === "Animated Reels" && user && (
+  <AnimatedReelPanel
+    userId={user.id}
+    businessId={businessId}
+    shopName={business}
+    city={city}
+    businessType={category}
+    language={language}
+    defaultHook={output?.hook || topic}
+    defaultCaption={output?.caption || ""}
+    defaultLogoUrl={businessLogo}
+    credits={reelCredits}
+    onCreditsChange={setReelCredits}
+  />
+)}
 
       {showUpgradeModal && (
         <div
