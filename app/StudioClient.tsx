@@ -692,9 +692,10 @@ export default function StudioClient() {
       `• Notes: ${cleanNotes}`;
 
     window.open(
-      `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
-  `Hi, I paid ₹${PRO_PRICE} for LocalGrow AI Pro.`
-)}`
+      `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(summaryText)}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
 
     setEnquirySubmitting(false);
     setEnquirySubmitted(true);
