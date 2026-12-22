@@ -378,17 +378,17 @@ export default function StudioClient() {
   const [showUpgradeModal, setShowUpgradeModal] = useState<boolean>(false);
 
   useEffect(() => {
-  try {
-    const savedCount = Number(
-      localStorage.getItem("localgrow_used_gens") || "0"
-    );
-    if (!Number.isNaN(savedCount)) {
-      setUsedGenerations(savedCount);
+    try {
+      const savedCount = Number(
+        localStorage.getItem("localgrow_used_gens") || "0"
+      );
+      if (!Number.isNaN(savedCount)) {
+        setUsedGenerations(savedCount);
+      }
+    } catch {
+      // ignore storage errors
     }
-  } catch {
-    // ignore storage errors
-  }
-}, []);
+  }, []);
 
     const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
     const businessObj =
