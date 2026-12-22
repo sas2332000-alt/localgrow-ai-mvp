@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
     const templateType = String(body.templateType || "problem_solution").trim();
 
     // 1. Check & debit 1 credit from businesses.reel_credits
-   let { data: biz } = await admin
+   let { data: biz, error: bizErr } = await admin
   .from("businesses")
   .select("id, owner_id, reel_credits")
   .eq("id", businessId)
@@ -102,16 +102,17 @@ if (!biz) {
     .from("businesses")
     .select("id, owner_id, reel_credits")
     .eq("owner_id", ownerId)
-    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   biz = fallback.data ?? null;
-}
-if (!biz) {
-  return NextResponse.json(
-    { error: "Business not found." },
-    { status: 404 }
-  );
+  if (!biz) {
+    return NextResponse.json(
+      {
+        error: `Business not found. ownerId=${ownerId} | businessId=${businessId} | err1=${bizErr?.message || "none"} | err2=${fallback.error?.message || "none"}`,
+      },
+      { status: 404 }
+    );
+  }
 }
     const currentCredits = Number(biz.reel_credits ?? 0);
     if (currentCredits < 1) {
