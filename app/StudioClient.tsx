@@ -3542,21 +3542,6 @@ Week 4: Conversion & Monthly Review
                           fontSize: "13px",
                           fontWeight: 600,
                         }}
-                        {active === "Animated Reels" && user && (
-  <AnimatedReelPanel
-    userId={user.id}
-    businessId={businessId}
-    shopName={business}
-    city={city}
-    businessType={category}
-    language={language}
-    defaultHook={output?.hook || topic}
-    defaultCaption={output?.caption || ""}
-    defaultLogoUrl={businessLogo}
-    credits={reelCredits}
-    onCreditsChange={setReelCredits}
-  />
-)}
                       >
                         <span>{row.label}</span>
                         <span>
@@ -3583,6 +3568,21 @@ Week 4: Conversion & Monthly Review
                       </div>
                     </div>
                   ))}
+                  {active === "Animated Reels" && user && (
+  <AnimatedReelPanel
+    userId={user.id}
+    businessId={businessId}
+    shopName={business}
+    city={city}
+    businessType={category}
+    language={language}
+    defaultHook={output?.hook || topic}
+    defaultCaption={output?.caption || ""}
+    defaultLogoUrl={businessLogo}
+    credits={reelCredits}
+    onCreditsChange={setReelCredits}
+  />
+)}
 
                   <div
                     style={{
