@@ -107,7 +107,12 @@ if (!biz) {
     .maybeSingle();
   biz = fallback.data ?? null;
 }
-
+if (!biz) {
+  return NextResponse.json(
+    { error: "Business not found." },
+    { status: 404 }
+  );
+}
     const currentCredits = Number(biz.reel_credits ?? 0);
     if (currentCredits < 1) {
       return NextResponse.json(
