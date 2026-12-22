@@ -370,7 +370,7 @@ export default function StudioClient() {
 
   const FREE_GENERATION_LIMIT = 3;
   const UPI_ID = "localgrow@upi";
-  const PRO_PRICE = 299;
+  const PRO_PRICE = 149;
   const SUPPORT_WHATSAPP = "917219471213";
 
   const [usedGenerations, setUsedGenerations] = useState<number>(0);
@@ -385,6 +385,10 @@ export default function StudioClient() {
     if (!Number.isNaN(savedCount)) {
       setUsedGenerations(savedCount);
     }
+  } catch {
+    // ignore storage errors
+  }
+}, []);
 
     const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
     const businessObj =
@@ -709,10 +713,9 @@ export default function StudioClient() {
       `• Notes: ${cleanNotes}`;
 
     window.open(
-      `https://wa.me/?text=${encodeURIComponent(summaryText)}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+      `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(
+  `Hi, I paid ₹${PRO_PRICE} for LocalGrow AI Pro.`
+)}`
 
     setEnquirySubmitting(false);
     setEnquirySubmitted(true);
@@ -848,21 +851,18 @@ export default function StudioClient() {
   setCategory(biz.category || "Clothing & Fashion");
   setCity(biz.city || "Gargoti");
   if (biz.goal) setGoal(biz.goal);
+  if (biz.phone) setPhone(biz.phone);
 
-  if (biz.is_pro) {
-    setIsProUnlocked(true);
-    localStorage.setItem("localgrow_is_pro", "true");
+  const hasActivePro =
+    Boolean(biz.is_pro) &&
+    (!biz.pro_expires_at || new Date(biz.pro_expires_at) > new Date());
+
+  setIsProUnlocked(hasActivePro);
+  try {
+    localStorage.setItem("localgrow_is_pro", String(hasActivePro));
+  } catch {
+    // ignore
   }
-        const hasActivePro =
-  Boolean(biz.is_pro) &&
-  (!biz.pro_expires_at || new Date(biz.pro_expires_at) > new Date());
-
-setIsProUnlocked(hasActivePro);
-try {
-  localStorage.setItem("localgrow_is_pro", String(hasActivePro));
-} catch {
-  // ignore
-}
 
   await fetchSavedHistory(biz.id);
 }
