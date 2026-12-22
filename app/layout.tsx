@@ -15,6 +15,7 @@ export default function RootLayout({
     <html lang="hi">
       <head>
         <link rel="stylesheet" href="/style.css" />
+        <script src="https://checkout.razorpay.com/v1/checkout.js" async />
       </head>
       <body>{children}</body>
     </html>
