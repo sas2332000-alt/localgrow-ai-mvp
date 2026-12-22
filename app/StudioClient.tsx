@@ -390,27 +390,6 @@ export default function StudioClient() {
     }
   }, []);
 
-    const cachedPro = localStorage.getItem("localgrow_is_pro") === "true";
-    const businessObj =
-      typeof business === "object" && business !== null
-        ? (business as { is_pro?: boolean; pro_expires_at?: string | null })
-        : null;
-
-    const dbPro =
-      Boolean(businessObj?.is_pro) &&
-      (!businessObj?.pro_expires_at ||
-        new Date(businessObj.pro_expires_at) > new Date());
-
-    const finalPro = cachedPro || dbPro;
-    setIsProUnlocked(finalPro);
-    if (finalPro) {
-      localStorage.setItem("localgrow_is_pro", "true");
-    }
-  } catch {
-    // ignore storage errors
-  }
-}, [business]);
-
   const activateProAfterPayment = async (
   razorpayResponse: {
     razorpay_order_id?: string;
