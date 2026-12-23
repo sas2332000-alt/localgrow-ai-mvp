@@ -97,7 +97,6 @@ if (!admin) {
       return NextResponse.json({ error: checked.error }, { status: 400 });
     }
 
-    const admin = createClient(supabaseUrl, serviceRoleKey);
     const businessId = String(body.businessId).trim();
     const ownerId = String(body.ownerId).trim();
     const templateType = String(body.templateType || "problem_solution").trim();
