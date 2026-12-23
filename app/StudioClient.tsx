@@ -3794,7 +3794,7 @@ Week 4: Conversion & Monthly Review
           </div>
         </div>
       )}
-      {active === "Animated Reels" && user && (
+      {false && active === "Animated Reels" && user && (
   <AnimatedReelPanel
     userId={user.id}
     businessId={businessId}
