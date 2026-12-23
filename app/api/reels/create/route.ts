@@ -83,12 +83,13 @@ if (!admin) {
   );
 }
   try {
-    if (!supabaseUrl || !serviceRoleKey) {
-      return NextResponse.json(
-        { error: "Server Supabase env vars missing." },
-        { status: 500 }
-      );
-    }
+   const admin = getAdminClient();
+if (!admin) {
+  return NextResponse.json(
+    { error: "Server Supabase env vars missing." },
+    { status: 500 }
+  );
+}
 
     const body = (await req.json()) as Record<string, unknown>;
     const checked = validateReelInput(body);
