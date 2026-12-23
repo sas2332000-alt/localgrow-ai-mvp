@@ -3,7 +3,16 @@ import { createClient } from "@supabase/supabase-js";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
+if (!serviceRoleKey) {
+  return NextResponse.json(
+    { error: "Server config error: SUPABASE_SERVICE_ROLE_KEY is missing." },
+    { status: 500 }
+  );
+}
+const admin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  serviceRoleKey
+);
 const ALLOWED_TEMPLATES = new Set([
   "problem_solution",
   "offer_reel",
