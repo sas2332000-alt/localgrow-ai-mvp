@@ -3794,7 +3794,8 @@ Week 4: Conversion & Monthly Review
           </div>
         </div>
       )}
-      {false && active === "Animated Reels" && user && (
+      {/* Animated Reels temporary off
+{active === "Animated Reels" && user && (
   <AnimatedReelPanel
     userId={user.id}
     businessId={businessId}
@@ -3809,6 +3810,7 @@ Week 4: Conversion & Monthly Review
     onCreditsChange={setReelCredits}
   />
 )}
+*/}
 
       {showUpgradeModal && (
         <div
