@@ -37,18 +37,39 @@ export async function POST(req: Request) {
     }
 
     const businessId = String(body.businessId ?? "").trim();
-    const ownerId = String(body.ownerId ?? "").trim();
-    const logoUrl = String(body.logoUrl ?? "").trim();
-    const productPhotoUrl = String(body.productPhotoUrl ?? "").trim();
-    const hook = String(body.hook ?? "").trim();
-    const voiceoverText = String(body.voiceoverText ?? "").trim();
+    const ownerId = String(body.ownerId ?? body.userId ?? "").trim();
+    const logoUrl = String(body.logoUrl ?? body.logo_url ?? "").trim();
+    const productPhotoUrl = String(
+      body.productPhotoUrl ?? body.product_photo_url ?? ""
+    ).trim();
     const caption = String(body.caption ?? "").trim();
-    const endCardCta = String(body.endCardCta ?? "").trim();
-    const offerExpiry = String(body.offerExpiry ?? "").trim();
+    const endCardCta = String(
+      body.endCardCta ?? body.end_card_cta ?? ""
+    ).trim();
+    const offerExpiry = String(
+      body.offerExpiry ?? body.offer_expiry ?? ""
+    ).trim();
     const language = String(body.language ?? "Marathi").trim();
-    const shopName = String(body.shopName ?? "").trim();
+    const shopName = String(body.shopName ?? body.shop_name ?? "").trim();
     const city = String(body.city ?? "").trim();
-    const businessType = String(body.businessType ?? "").trim();
+    const businessType = String(
+      body.businessType ?? body.business_type ?? ""
+    ).trim();
+
+    const hook = String(
+      body.hook ?? body.title ?? body.defaultHook ?? caption ?? shopName ?? ""
+    ).trim();
+
+    const voiceoverText = String(
+      body.voiceoverText ??
+        body.voiceover_text ??
+        body.voiceover ??
+        body.script ??
+        body.text ??
+        caption ??
+        hook ??
+        ""
+    ).trim();
 
     if (!ownerId) {
       return NextResponse.json({ error: "ownerId is required." }, { status: 400 });
