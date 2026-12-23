@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-if (!serviceRoleKey) {
-  return NextResponse.json(
-    { error: "Server config error: SUPABASE_SERVICE_ROLE_KEY is missing." },
-    { status: 500 }
-  );
+function getAdminClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!supabaseUrl || !serviceRoleKey) {
+    return null;
+  }
+  return createClient(supabaseUrl, serviceRoleKey);
 }
-const admin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  serviceRoleKey
-);
 const ALLOWED_TEMPLATES = new Set([
   "problem_solution",
   "offer_reel",
@@ -79,6 +75,13 @@ function validateReelInput(body: Record<string, unknown>) {
 }
 
 export async function POST(req: NextRequest) {
+  const admin = getAdminClient();
+if (!admin) {
+  return NextResponse.json(
+    { error: "Server config error: SUPABASE_SERVICE_ROLE_KEY is missing." },
+    { status: 500 }
+  );
+}
   try {
     if (!supabaseUrl || !serviceRoleKey) {
       return NextResponse.json(
